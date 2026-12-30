@@ -295,6 +295,8 @@ font { background: transparent !important; box-shadow: none !important; }
 .plate .fat { grid-column: span 2; display: none; }
 .body-stats summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; min-height: 28px; } .body-stats summary::-webkit-details-marker { display: none; }
 .body-stats[open] summary .muted { display: none; } .body-stats > .card { background: transparent; border: none; padding: 10px 0 0; box-shadow: none; }
+.qa.off { opacity: 0.45; }
+.spin { width: 36px; height: 36px; border-radius: 50%; border: 4px solid #333; border-top-color: var(--orange); animation: qaspin 0.8s linear infinite; } @keyframes qaspin { to { transform: rotate(360deg); } }
 .fg { background: var(--dark); border: 1px solid #2a2a2a; border-radius: 12px; margin-top: 8px; }
 .fg summary { display: flex; gap: 10px; align-items: center; padding: 12px; cursor: pointer; list-style: none; } .fg summary::-webkit-details-marker { display: none; }
 .fg summary small { display: block; color: var(--grey); font-size: 0.74rem; margin-top: 2px; } .fg-ic { font-size: 1.5rem; }
@@ -470,6 +472,7 @@ async function callCoachAdmin(body) {
     throw new Error(msg);
   }
   if (data && data.error) throw new Error(data.error);
+  if (!data || data.ok !== true) throw new Error('The "add clients" function in Supabase isn\'t set up right (it\'s still the sample code). Nothing was created — ask for help to fix it.');
   return data;
 }
 
@@ -1516,7 +1519,7 @@ function paintLibrary() {
   }
   const q = LIB_Q.toLowerCase(), list = EXERCISES.filter(x => !q || (x.name + ' ' + x.muscle_group).toLowerCase().includes(q));
   const groups = {}; list.forEach(x => (groups[x.muscle_group || 'Other'] = groups[x.muscle_group || 'Other'] || []).push(x));
-  body.innerHTML = '<div class="row"><input class="in grow" id="libQ" placeholder="Search ' + EXERCISES.length + ' exercises" value="' + esc(LIB_Q) + '"/><button class="btn" onclick="editExercise()">+ New</button></div>' +
+  body.innerHTML = '<div class="row"><input class="in grow" id="libQ" placeholder="Search ' + EXERCISES.length + ' exercises" value="' + esc(LIB_Q) + '"/><button class="btn ghost" onclick="openQuickAdd()" title="Add from a photo, screenshot, text or links">⚡ Quick add</button><button class="btn" onclick="editExercise()">+ New</button></div>' +
     (EXERCISES.length ? '' : '<div class="card" style="margin-top:12px;"><p class="muted">Your library is empty. Start with ready-made exercises, HIIT workouts and 2, 3 and 4-day phased templates — you can edit everything after.</p><button class="btn block" style="margin-top:10px;" onclick="seedStarter(this)">Add starter library & templates</button></div>') +
     '<div id="libList">' + Object.keys(groups).sort().map(g => '<div class="grp">' + esc(g) + '</div>' + groups[g].map(x =>
       '<button class="card li" onclick="editExercise(' + x.id + ')"><b>' + esc(x.name) + '</b>' + (x.instructions ? '<span class="muted">' + esc(x.instructions.slice(0, 90)) + (x.instructions.length > 90 ? '…' : '') + '</span>' : '') + '</button>').join('')).join('') + '</div>' +
@@ -1524,6 +1527,70 @@ function paintLibrary() {
   const inp = $('libQ'); inp.oninput = () => { LIB_Q = inp.value; const pos = inp.selectionStart; paintLibrary(); const n = $('libQ'); n.focus(); n.setSelectionRange(pos, pos); };
 }
 const MUSCLES = ['Legs', 'Glutes', 'Back', 'Chest', 'Shoulders', 'Arms', 'Core', 'Full body', 'Conditioning', 'Warm-up', 'Cool-down'];
+/* ── ⚡ Quick add: photo / screenshot / pasted text & links → reviewed list → saved in one tap ── */
+let QA = [];
+function openQuickAdd() {
+  openSheet('<div class="eyebrow">Library</div><h2 style="margin-top:4px;">⚡ Quick add exercises</h2><p class="muted" style="font-size:0.82rem;">Snap or upload a photo/screenshot, or paste names, descriptions and links. You check everything before it saves.</p>' +
+    '<label class="btn block" style="margin-top:14px;cursor:pointer;">📷 Scan a photo or screenshot<input type="file" accept="image/*" id="qaImg" hidden/></label>' +
+    '<div class="grp" style="margin-top:16px;">or paste</div><textarea class="in" id="qaText" rows="6" placeholder="One per line, for example:\nGoblet Squat - hold a dumbbell at your chest and squat\nhttps://youtube.com/shorts/…\nHip Thrust: back on a bench, drive hips up"></textarea>' +
+    '<button class="btn ghost block" style="margin-top:10px;" id="qaGo">Find exercises</button><div class="msg err" id="qaMsg"></div>');
+  $('qaImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; qaWorking('Reading your photo…'); try { const img = await shrinkImage(f); await qaAI({ image: img.b64, mime: 'image/jpeg' }, null); } catch (err) { qaError(err, null); } };
+  $('qaGo').onclick = async () => { const t = $('qaText').value.trim(); if (!t) { $('qaMsg').textContent = 'Paste something first.'; return; } qaWorking('Finding exercises…'); try { await qaAI({ text: t }, t); } catch (err) { qaError(err, t); } };
+}
+function qaWorking(msg) { openSheet('<div style="text-align:center;padding:30px 0;"><div class="spin" style="margin:0 auto 14px;"></div><b>' + esc(msg) + '</b><p class="muted" style="font-size:0.8rem;margin-top:6px;">About 5–10 seconds.</p></div>'); }
+async function qaAI(payload, text) {
+  const data = await callAI(Object.assign({ kind: 'exercise' }, payload));
+  let list = (data && data.exercises) || [];
+  if (!list.length && text) list = await qaParse(text);
+  if (!list.length) throw new Error('No exercises found in that. Try a clearer photo, or paste the names.');
+  qaReview(list);
+}
+async function qaError(err, text) {
+  const raw = String(err && err.message || ''), off = /not found|404|Failed to send|FunctionsFetchError|FunctionsRelayError|switched on|GEMINI/i.test(raw);
+  if (text && off) { const list = await qaParse(text); if (list.length) { qaReview(list, true); return; } }
+  openSheet('<div class="eyebrow" style="color:var(--red)">Couldn\'t finish that</div><h2 style="margin-top:4px;">' + (off ? 'Photo scan needs AI turned on' : 'No worries') + '</h2><p class="muted">' +
+    (off ? 'Scanning photos uses the free Google AI key (the same one as the food photo scan). Until it\'s set up, paste the text instead — that works now.' : esc(friendlyErr(err))) + '</p>' +
+    '<button class="btn block" style="margin-top:16px;" onclick="openQuickAdd()">Back</button>');
+}
+async function qaParse(text) {
+  const out = [], urlRe = /https?:\/\/\S+/i;
+  for (const line of text.split(/\n+/).map(l => l.trim()).filter(Boolean)) {
+    const url = (line.match(urlRe) || [''])[0].replace(/[),.]+$/, ''), rest = line.replace(urlRe, '').trim().replace(/^[-•*\d.)\s]+/, '');
+    let name = '', ins = '';
+    const m = rest.match(/^(.{2,60}?)\s*(?:[-–—:|]|\s{2,})\s*(.+)$/); if (m) { name = m[1].trim(); ins = m[2].trim(); } else name = rest;
+    if (!name && url) { try { const j = await (await fetch('https://noembed.com/embed?url=' + encodeURIComponent(url))).json(); name = String(j.title || '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80); } catch (e) {} }
+    if (!name && url && out.length && !out[out.length - 1].video_url) { out[out.length - 1].video_url = url; continue; }
+    if (name) out.push({ name: name.slice(0, 80), muscle_group: qaGuess(name + ' ' + ins), instructions: ins.slice(0, 500), video_url: url, easier: '', home_alt: '', swaps: [], cues: [] });
+  }
+  return out;
+}
+function qaGuess(t) {
+  t = t.toLowerCase();
+  const map = [['Glutes', /glute|hip thrust|bridge|kickback|abduct|clam/], ['Legs', /squat|lunge|leg|calf|split|step.?up|deadlift|rdl|hamstring|quad/], ['Back', /row|pull|lat|deadlift|back ext|face pull/], ['Chest', /bench|chest|push.?up|fly|press up|dip/],
+    ['Shoulders', /shoulder|overhead|lateral raise|arnold|delt|military/], ['Arms', /curl|tricep|bicep|skull|extension|hammer/], ['Core', /plank|crunch|core|ab |abs|dead bug|twist|hollow|leg raise|carry/], ['Conditioning', /burpee|jump|sprint|climber|jack|swing|sled|bike|run/], ['Warm-up', /warm|activation|band walk|circle/], ['Cool-down', /stretch|cool|breath|foam/]];
+  for (const [g, re] of map) if (re.test(t)) return g; return 'Full body';
+}
+function qaReview(list, offline) {
+  const have = new Set(EXERCISES.map(e => e.name.trim().toLowerCase()));
+  QA = list.map(x => Object.assign({}, x, { dup: have.has(String(x.name).trim().toLowerCase()), on: !have.has(String(x.name).trim().toLowerCase()) }));
+  openSheet('<div class="eyebrow">⚡ Quick add</div><h2 style="margin-top:4px;">Found ' + QA.length + ' exercise' + (QA.length === 1 ? '' : 's') + '</h2>' +
+    '<p class="muted" style="font-size:0.8rem;">' + (offline ? 'Read from your text (AI isn\'t on, so swaps and cues are blank — add them later if you want). ' : '') + 'Fix anything, untick what you don\'t want, then save.</p>' +
+    QA.map((x, i) => '<div class="card qa' + (x.on ? '' : ' off') + '" id="qa' + i + '"><label class="row" style="gap:10px;align-items:center;"><input type="checkbox" ' + (x.on ? 'checked' : '') + ' onchange="QA[' + i + '].on=this.checked;$(\'qa' + i + '\').classList.toggle(\'off\',!this.checked)" style="width:22px;height:22px;"/><b class="grow">' + (x.dup ? '<span class="muted" style="font-size:0.72rem;">Already in library · </span>' : '') + 'Exercise ' + (i + 1) + '</b></label>' +
+      '<input class="in" style="margin-top:8px;" value="' + esc(x.name) + '" oninput="QA[' + i + '].name=this.value" placeholder="Name"/>' +
+      '<select class="in" style="margin-top:6px;" onchange="QA[' + i + '].muscle_group=this.value">' + MUSCLES.map(m => '<option' + (m === x.muscle_group ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>' +
+      '<textarea class="in" style="margin-top:6px;" rows="2" oninput="QA[' + i + '].instructions=this.value" placeholder="Short instructions">' + esc(x.instructions || '') + '</textarea>' +
+      '<input class="in" style="margin-top:6px;" value="' + esc(x.video_url || '') + '" oninput="QA[' + i + '].video_url=this.value" placeholder="Video link (optional)"/>' +
+      ((x.easier || x.home_alt || (x.swaps || []).length) ? '<p class="muted" style="font-size:0.72rem;margin-top:6px;">' + [x.easier ? '🪶 ' + esc(x.easier) : '', x.home_alt ? '🏠 ' + esc(x.home_alt) : '', (x.swaps || []).length ? '🔄 ' + esc(x.swaps.join(', ')) : ''].filter(Boolean).join(' · ') + '</p>' : '') + '</div>').join('') +
+    '<button class="btn block" id="qaSave" style="margin-top:12px;">Save to library</button><div class="msg err" id="qaMsg"></div>');
+  $('qaSave').onclick = async () => {
+    const rows = QA.filter(x => x.on && String(x.name).trim()).map(x => ({ name: String(x.name).trim().slice(0, 80), muscle_group: x.muscle_group || 'Full body', instructions: String(x.instructions || '').trim(), video_url: String(x.video_url || '').trim() || null,
+      easier: x.easier || '', home_alt: x.home_alt || '', swaps: x.swaps || [], cues: x.cues || [] }));
+    if (!rows.length) { $('qaMsg').textContent = 'Tick at least one.'; return; }
+    $('qaSave').disabled = true; $('qaSave').textContent = 'Saving…';
+    try { await must(sb.from('exercises').insert(rows)); closeSheet(); toast('Added ' + rows.length + ' exercise' + (rows.length === 1 ? '' : 's') + ' ✓'); renderLibrary(); }
+    catch (err) { $('qaMsg').textContent = friendlyErr(err); $('qaSave').disabled = false; $('qaSave').textContent = 'Save to library'; }
+  };
+}
 function editExercise(id) {
   const x = EXERCISES.find(e => e.id === id) || { name: '', muscle_group: 'Legs', instructions: '', video_url: '' };
   openSheet('<div class="eyebrow">Library</div><h2 style="margin-top:4px;">' + (id ? 'Edit exercise' : 'New exercise') + '</h2><form id="exForm">' +
