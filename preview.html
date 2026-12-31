@@ -269,6 +269,11 @@ nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: c
 .score-pill.red { background: rgba(239,68,68,0.15); color: #f87171; } .score-pill.yellow { background: rgba(234,179,8,0.15); color: #eab308; } .score-pill.green { background: rgba(34,197,94,0.15); color: var(--green); }
 .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; text-align: center; } .pipe div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; } .pipe b { display: block; font-size: 1.2rem; } .pipe span { font-size: 0.58rem; font-weight: 700; color: var(--grey); text-transform: uppercase; }
 .lead .btn.small { min-height: 34px; font-size: 0.7rem; padding: 0 10px; }
+.affirm { color: var(--grey); font-size: 0.88rem; margin: 0 0 16px; }
+.quick { display: flex; gap: 8px; margin-top: 14px; } .quick button { flex: 1; background: var(--card); border: 1px solid var(--line); color: var(--light); border-radius: 12px; padding: 12px 4px; font-size: 0.8rem; font-weight: 700; }
+.todo-more summary { list-style: none; cursor: pointer; padding: 11px 2px; border-top: 1px solid var(--line); color: var(--grey); font-size: 0.8rem; font-weight: 700; } .todo-more summary::-webkit-details-marker { display: none; }
+.ch.calm summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; } .ch.calm summary::-webkit-details-marker { display: none; }
+.pkg-line { font-size: 0.8rem; color: var(--grey); text-align: center; margin: 2px 0 12px; }
 .todo-card { border-color: rgba(var(--orange-rgb),0.45); }
 .todo-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 .todo-head .big { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; line-height: 1; }
@@ -598,9 +603,10 @@ function openLangPicker() {
 /* ════════════════════ APP INTRO + GUIDED TOUR (first sign-in; replay from Me/Account) ════════════════════ */
 const TOUR = {
   client: [
+    { sel: '#todoBox .card', tab: 'home', t: '✅ Today\'s to-do', d: 'Everything for today in one list — tap any item to do it. The red number on Home shows what\'s left.' },
     { sel: '#todayBox .card', tab: 'home', t: '👟 Steps & 💧 water', d: 'Type in your steps and tap +8 oz every time you drink. Your coach sets your daily goals.' },
     { sel: '#chBox .card', tab: 'home', t: '🎯 Your challenges', d: 'Set goals for today, this week, month or year. Finish one and you unlock a surprise reward.' },
-    { sel: '#myProg', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
+    { sel: '[data-tab=program]', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
     { sel: '[data-tab=calendar]', tab: 'home', t: '📅 Calendar', d: 'Every workout, cardio, mobility session and meal shows up here. Tap any day to see what you did.' },
     { sel: '[data-tab=food]', tab: 'home', t: '🍽️ Food', d: 'Snap a photo of your meal and AI fills in the calories and protein. You can also describe it, scan a barcode or pick a recent food.' },
     { sel: '[data-tab=recovery]', tab: 'home', t: '😴 Recovery', d: 'A 30-second daily check-in on sleep, soreness, energy and stress — plus guided mobility routines.' },
@@ -610,6 +616,7 @@ const TOUR = {
   coach: [
     { sel: '#screen .btn.block', tab: 'clients', t: '👥 Add clients', d: 'Create a login for each client. You get a ready-to-send message with their link, email and password.' },
     { sel: '#clientList .client-row', tab: 'clients', t: '👤 Tap a client', d: 'Opens their page with everything: today at a glance, log their session, program, calendar, progress, food, goals, and account options.' },
+    { sel: '[data-tab=business]', tab: 'clients', t: '💼 Business', d: 'Who needs you today: clients slipping, renewals coming up, wins to celebrate, and your leads. One tap sends a ready-made message.' },
     { sel: '[data-tab=library]', tab: 'clients', t: '📚 Library', d: 'Your exercises, HIIT workouts and mobility routines. Tap the starter button once to load everything ready-made.' },
     { sel: '[data-tab=programs]', tab: 'clients', t: '🗂️ Programs', d: '2 to 5-day templates with phases, warm-ups and cool-downs. Edit, copy, and assign to any client — they get their own copy.' },
     { sel: '[data-tab=account]', tab: 'clients', t: '⚙️ Account', d: 'Your password, language, and this tour.' }
@@ -872,6 +879,7 @@ async function paintClientPkg() {
   if (!$('pkgBox')) return; const p = await activePkg(ME.id), box = $('pkgBox'); if (!box || TAB !== 'home') return;
   if (!p) { box.innerHTML = ''; return; }
   const due = pkgDue(p);
+  if (!due) { box.innerHTML = '<div class="pkg-line">📦 ' + esc(pkgLine(p)) + '</div>'; return; }
   box.innerHTML = '<div class="card' + (due ? ' alert-card' : '') + '" style="padding:12px 14px;"><div class="row"><b class="grow">📦 ' + esc(p.name || 'Your package') + '</b>' + (due && !VIEW_AS ? '<button class="btn small" onclick="openThread(ME.id, \'Hi! I\\\'d like to renew my package 🙌\')">Renew</button>' : '') + '</div><div class="muted" style="font-size:0.8rem;margin-top:2px;">' + esc(pkgLine(p)) + '</div>' +
     (pkgLeft(p) != null && p.sessions_total ? '<div class="bar"><i style="width:' + Math.min(100, (p.sessions_used || 0) / p.sessions_total * 100) + '%;background:' + (due ? 'var(--red)' : 'var(--orange)') + '"></i></div>' : '') + '</div>';
 }
@@ -1160,7 +1168,7 @@ async function savePhotos() {
 }
 
 /* ════════════════════ CLIENT · TODAY'S TO-DO LIST ════════════════════ */
-let TODO_X = null;
+let TODO_X = null, TODO_OPEN = false, TODO_DONE_OPEN = false;
 async function loadTodoExtras() {
   const t = todayStr(), id = ME.id;
   const [wl, ml, rl] = await Promise.all([
@@ -1169,11 +1177,11 @@ async function loadTodoExtras() {
     sb.from('recovery_logs').select('id').eq('client_id', id).eq('log_date', t)
   ]);
   let ciDue = false; const ci = await sb.from('checkins').select('log_date').eq('client_id', id).order('log_date', { ascending: false }).limit(1);
-  if (!ci.error) ciDue = !ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= t;
+  let firstCi = false; if (!ci.error) { ciDue = !ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= t; firstCi = !ci.data.length; }
   if (TAB !== 'home') return;
   const sw = await sb.from('workout_logs').select('log_date').eq('client_id', id).eq('day_completed', true).gte('log_date', addDays(t, -7 * 27)).order('log_date', { ascending: false }).limit(400);
   if (TAB !== 'home') return;
-  TODO_X = { streak: weekStreak((sw.data || []).map(r => r.log_date)), workedOut: (wl.data || []).some(l => l.day_completed), meals: (ml.data || []).filter(m => (m.meal_items || []).length).length, recovery: !rl.error && (rl.data || []).length > 0, recOk: !rl.error, ciDue, ciOk: !ci.error };
+  TODO_X = { streak: weekStreak((sw.data || []).map(r => r.log_date)), workedOut: (wl.data || []).some(l => l.day_completed), meals: (ml.data || []).filter(m => (m.meal_items || []).length).length, recovery: !rl.error && (rl.data || []).length > 0, recOk: !rl.error, ciDue, firstCi, ciOk: !ci.error };
   paintTodo();
 }
 function todoItems() {
@@ -1191,7 +1199,7 @@ function todoItems() {
   const hab = (MYP && MYP.program && Array.isArray(MYP.program.habits)) ? MYP.program.habits.filter(Boolean) : [];
   if (hab.length && hasCol(DAILY, 'habits') || hab.length && !DAILY.id) hab.forEach((h, i) => { const on = !!(DAILY.habits || {})[h]; out.push({ ic: '✅', t: h, sub: 'Daily habit', done: on, fn: 'toggleHabit(' + i + ',' + !on + ')' }); });
   if (X.recOk) out.push({ ic: '😴', t: 'How did you sleep?', sub: 'Quick recovery check — 20 seconds', done: X.recovery, fn: "go('recovery')" });
-  if (X.ciOk && X.ciDue) out.push({ ic: '📏', t: ciName(ME) + ' check-in', sub: 'Due now — 2 minutes', done: false, fn: "go('progress')" });
+  if (X.ciOk && X.ciDue) out.push({ ic: '📏', t: X.firstCi ? 'Set your starting point' : ciName(ME) + ' check-in', sub: X.firstCi ? 'How you feel + measurements — 2 minutes, totally private' : 'Due now — 2 minutes', done: false, fn: "go('progress')" });
   return out;
 }
 function paintTodo() {
@@ -1202,7 +1210,10 @@ function paintTodo() {
   const done = items.length - left;
   box.innerHTML = '<div class="card todo-card"><div class="todo-head">' + ring(done, items.length, left ? 'var(--orange)' : 'var(--green)', 64, done + '/' + items.length, '') +
     '<div class="grow"><div class="eyebrow" style="margin:0;">Today\'s to-do' + (TODO_X.streak >= 2 ? ' · <span style="color:var(--white)">🔥 ' + TODO_X.streak + '-week streak</span>' : '') + '</div><div class="big">' + (left ? left + ' to-do' + (left > 1 ? 's' : '') + ' left' : 'All done today 🎉') + '</div></div></div>' +
-    items.sort((a, b) => a.done - b.done).map(i => '<button class="todo' + (i.done ? ' done' : '') + '"' + (i.fn && !i.done ? ' onclick="' + i.fn + '"' : i.fn && /toggleHabit/.test(i.fn) ? ' onclick="' + i.fn + '"' : '') + '><span class="ck">' + (i.done ? '✓' : '') + '</span><span class="grow"><b>' + i.ic + ' ' + esc(i.t) + '</b><small>' + esc(i.sub) + '</small></span>' + (i.fn && !i.done ? '<span class="chev">›</span>' : '') + '</button>').join('') + '</div>';
+    (() => { const row = i => '<button class="todo' + (i.done ? ' done' : '') + '"' + (i.fn && !i.done ? ' onclick="' + i.fn + '"' : i.fn && /toggleHabit/.test(i.fn) ? ' onclick="' + i.fn + '"' : '') + '><span class="ck">' + (i.done ? '✓' : '') + '</span><span class="grow"><b>' + i.ic + ' ' + esc(i.t) + '</b><small>' + esc(i.sub) + '</small></span>' + (i.fn && !i.done ? '<span class="chev">›</span>' : '') + '</button>';
+      const open = items.filter(i => !i.done), shut = items.filter(i => i.done), first = open.slice(0, 4), more = open.slice(4);
+      return first.map(row).join('') + (more.length ? '<details class="todo-more"' + (TODO_OPEN ? ' open' : '') + ' ontoggle="TODO_OPEN=this.open"><summary>+ ' + more.length + ' more for today</summary>' + more.map(row).join('') + '</details>' : '') +
+        (shut.length ? '<details class="todo-more"' + (TODO_DONE_OPEN ? ' open' : '') + ' ontoggle="TODO_DONE_OPEN=this.open"><summary>✓ ' + shut.length + ' done' + (left ? '' : ' — amazing day') + '</summary>' + shut.map(row).join('') + '</details>' : ''); })() + '</div>';
 }
 
 /* ════════════════════ COACH · VIEW AS CLIENT (read-only preview) ════════════════════ */
@@ -2919,11 +2930,11 @@ function paintDaily() {
   const cups = Math.max(1, Math.round(wg / 8)), full = Math.min(cups, Math.floor(w / 8));
   box.innerHTML = '<div class="card today">' +
     '<div class="row"><b class="grow">👟 Steps</b><span class="muted">' + s.toLocaleString() + ' / ' + sg.toLocaleString() + '</span></div>' + bar(s, sg, 'var(--orange)') +
-    '<div class="row" style="margin-top:8px;"><input class="in grow" id="stepsIn" type="number" inputmode="numeric" min="0" placeholder="Today\'s steps" value="' + (DAILY.steps ?? '') + '"/><button class="btn small" onclick="saveDaily({steps: $(\'stepsIn\').value === \'\' ? null : Math.round(+$(\'stepsIn\').value)});toast(\'Steps saved ✓\')">Save</button></div>' +
+    '<div class="row" style="margin-top:8px;"><input class="in grow" id="stepsIn" type="number" inputmode="numeric" min="0" placeholder="Today\'s steps" value="' + (DAILY.steps ?? '') + '"/><button class="btn ghost small" onclick="saveDaily({steps: $(\'stepsIn\').value === \'\' ? null : Math.round(+$(\'stepsIn\').value)});toast(\'Steps saved ✓\')">Save</button></div>' +
     '<div class="row" style="margin-top:16px;"><b class="grow">💧 Water</b><span class="muted">' + w + ' / ' + wg + ' oz</span></div>' + bar(w, wg, 'var(--blue)') +
     '<div class="cups">' + Array.from({ length: Math.min(cups, 16) }, (_, i) => '<span class="' + (i < full ? 'on' : '') + '">💧</span>').join('') + '</div>' +
     '<div class="row" style="margin-top:6px;"><button class="btn ghost small" onclick="saveDaily({water_oz: Math.max(0, (DAILY.water_oz||0) - 8)})" aria-label="Remove 8 ounces">− 8</button>' +
-    '<button class="btn small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 8})">+ 8 oz</button><button class="btn small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 16})">+ 16 oz</button></div>' +
+    '<button class="btn ghost small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 8})">+ 8 oz</button><button class="btn ghost small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 16})">+ 16 oz</button></div>' +
     (w >= wg && wg ? '<div class="msg ok">Water goal hit 💧</div>' : '') + '</div>';
   paintTodo();
 }
@@ -3065,14 +3076,16 @@ async function renderGoalsBox() {
   if (!ok) { box.innerHTML = ''; return; }
   paintGoals();
 }
+let CH_OPEN = false;
 function paintGoals() {
   const box = $('chBox'); if (!box) return;
   const list = GOALS.filter(g => g.period === GOAL_TAB);
   const cnt = p => { const l = GOALS.filter(g => g.period === p); return l.length ? ' ' + l.filter(g => g.done).length + '/' + l.length : ''; };
-  box.innerHTML = '<div class="card ch"><div class="row"><b class="grow">🎯 My challenges</b><button class="btn ghost small" onclick="openTrophies()">🏆 Rewards</button></div>' +
+  const today = GOALS.filter(g => g.period === 'day'), sum = GOALS.length ? GOALS.filter(g => g.done).length + ' of ' + GOALS.length + ' done' : 'Set one, earn a reward 🎁';
+  box.innerHTML = '<details class="card ch calm"' + (CH_OPEN ? ' open' : '') + ' ontoggle="CH_OPEN=this.open"><summary><b class="grow">🎯 My challenges</b><span class="muted" style="font-size:0.78rem;">' + esc(sum) + ' ›</span></summary><div class="row" style="margin-top:10px;"><span class="grow"></span><button class="btn ghost small" onclick="openTrophies()">🏆 Rewards</button></div>' +
     '<div class="seg" style="margin:10px 0;">' + Object.keys(PERIODS).map(p => '<button class="' + (p === GOAL_TAB ? 'on' : '') + '" onclick="GOAL_TAB=\'' + p + '\';paintGoals()">' + { day: 'Day', week: 'Week', month: 'Month', year: 'Year' }[p] + '<small>' + cnt(p) + '</small></button>').join('') + '</div>' +
     (list.length ? list.map(goalRow).join('') : '<div class="muted" style="padding:6px 0 10px;font-size:0.85rem;">No ' + PERIODS[GOAL_TAB].toLowerCase() + ' challenges yet. Set one and earn a reward 🎁</div>') +
-    '<button class="btn small block" onclick="openNewGoal()">+ New ' + { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' }[GOAL_TAB] + ' challenge</button></div>';
+    '<button class="btn ghost small block" onclick="openNewGoal()">+ New ' + { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' }[GOAL_TAB] + ' challenge</button></details>';
 }
 function goalRow(g) {
   const pct = g.target ? Math.min(100, (g.progress / g.target) * 100) : (g.done ? 100 : 0);
@@ -3200,7 +3213,7 @@ function openParq(readonlyFor) {
 
 /* ── daily habits (list set by the coach per program) ── */
 async function paintHabits() {
-  const box = $('habBox'); if (!box) return;
+  const box = $('habBox'); if (!box) { paintTodo(); return; }
   const list = (MYP && MYP.program && Array.isArray(MYP.program.habits)) ? MYP.program.habits.filter(Boolean) : [];
   if (!list.length || !DAILY || !hasCol(DAILY, 'habits') && DAILY.id) { box.innerHTML = ''; return; }
   const h = DAILY.habits || {}, done = list.filter(x => h[x]).length;
@@ -3493,11 +3506,13 @@ async function coachLogSession(cid, name) {
 }
 /* ════════════════════ CLIENT · HOME (program) ════════════════════ */
 let MYP = null, MY_PHASE = null;
+const AFFIRM = ['Small steps every day add up to big results.', 'You don\'t have to be perfect — just consistent.', 'Progress, not perfection.', 'Your body can do amazing things. Let\'s prove it today.', 'Every workout is a vote for the person you\'re becoming.', 'Showing up is the hardest part — and you\'re here.', 'Strong is built one rep at a time.', 'Be proud of how far you\'ve come.', 'Today is a great day to feel good.', 'Rest, fuel, move. You\'ve got this.'];
+const greetWord = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 async function renderClientHome() {
   const first = (ME.full_name || '').split(' ')[0] || 'there';
-  $('screen').innerHTML = '<div class="eyebrow">Welcome back</div><h1>Hey ' + esc(first) + ' 👋</h1>' +
-    '<div class="row" style="margin-bottom:14px;"><button class="btn ghost small grow" onclick="openAddCardio()">+ Cardio</button><button class="btn ghost small grow" onclick="openAddMobility()">+ Mobility</button><button class="btn ghost small grow" onclick="go(\'food\')">+ Food</button></div>' +
-    '<div id="pkgBox"></div><div id="todoBox"></div><div id="homeAlerts"></div><div id="todayBox"></div><div id="habBox"></div><div id="chBox"></div><div id="myProg"><div class="empty">Loading your program…</div></div>';
+  $('screen').innerHTML = '<div class="eyebrow">' + esc(greetWord()) + '</div><h1 style="margin-bottom:2px;">Hey ' + esc(first) + ' 👋</h1><p class="affirm">' + esc(AFFIRM[(new Date().getDate() + first.length) % AFFIRM.length]) + '</p>' +
+    '<div id="homeAlerts"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
+    '<div class="quick"><button onclick="openAddCardio()">🏃 Cardio</button><button onclick="openAddMobility()">🧘 Mobility</button><button onclick="go(\'food\')">🍽️ Food</button></div>';
   TODO_X = null; loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
   paintHomeAlerts(); loadTodoExtras(); paintClientPkg();
   renderGoalsBox();
@@ -3589,7 +3604,7 @@ async function paintHomeAlerts() {
   if (hasCol(ME, 'parq') && !ME.parq) html += '<button class="card li alert-card" onclick="openParq()"><b>🩺 Quick health check</b><span class="muted">7 yes/no questions before your first workout — takes 1 minute.</span></button>';
   else if (parqFlag(ME.parq)) html += '<div class="card alert-card warn-card"><b>🩺 Doctor\'s okay needed</b><span class="muted">You answered YES on the health check. Please check with your doctor before training. <a href="#" onclick="openParq();return false;">Redo it</a> if things changed.</span></div>';
   const ci = await sb.from('checkins').select('log_date').eq('client_id', ME.id).order('log_date', { ascending: false }).limit(1);
-  if (!ci.error && (!ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= todayStr())) html += '<button class="card li alert-card" onclick="go(\'progress\')"><b>📏 ' + (ci.data.length ? ciName(ME) + ' check-in due' : 'Set your starting point') + '</b><span class="muted">Weight, measurements and how you feel — 2 minutes.</span></button>';
+  if (!$('todoBox') && !ci.error && (!ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= todayStr())) html += '<button class="card li alert-card" onclick="go(\'progress\')"><b>📏 ' + (ci.data.length ? ciName(ME) + ' check-in due' : 'Set your starting point') + '</b><span class="muted">Weight, measurements and how you feel — 2 minutes.</span></button>';
   if ($('homeAlerts')) $('homeAlerts').innerHTML = html;
   if (!VIEW_AS) maybeCelebrateOnOpen().catch(() => {});
 }
