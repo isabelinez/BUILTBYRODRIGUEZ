@@ -193,6 +193,7 @@ details { margin-top: 6px; } summary { font-size: 0.75rem; color: var(--grey); c
 .rcs { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: 0.82rem; color: var(--grey); }
 .rc b { color: var(--white); }
 nav.tabs button { font-size: 0.56rem; }
+nav.tabs button:nth-last-child(n+7), nav.tabs button:nth-last-child(n+7) ~ button { font-size: 0.5rem; letter-spacing: 0.3px; padding-left: 0; padding-right: 0; }
 /* client page */
 .client-row { display: block; width: 100%; color: var(--white); text-align: left; }
 .client-row .chev { margin-left: 6px; }
@@ -247,6 +248,7 @@ nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: c
 .micros b { display: block; font-size: 0.9rem; } .micros span { font-size: 0.6rem; color: var(--grey); font-weight: 700; }
 .micros .hi { border-color: rgba(239,68,68,0.5); } .micros .hi b { color: var(--red); } .micros .good { border-color: rgba(34,197,94,0.5); } .micros .good b { color: var(--green); }
 .budget { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bud-t { width: 100%; border-collapse: collapse; font-size: 0.82rem; } .bud-t th { font-size: 0.6rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); text-align: left; padding: 0 0 4px; } .bud-t td { padding: 6px 0; border-top: 1px solid var(--line); } .bud-t td:first-child { font-weight: 700; } .bud-t td:last-child, .bud-t th:last-child { text-align: right; font-weight: 700; } .bud-t .over { color: var(--red); } .bud-t .hit { color: var(--green); }
 .bud-eq { display: flex; align-items: center; gap: 6px; text-align: center; } .bud-eq div { flex: 1; } .bud-eq b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; line-height: 1.1; } .bud-eq span { font-size: 0.6rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); } .bud-eq i { font-style: normal; color: var(--grey); font-weight: 800; }
 .fi-nums.fi3 { grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
 .ph-day { font-size: 0.62rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--grey); margin: 14px 0 6px; }
@@ -259,6 +261,14 @@ nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: c
 .ph-cmp span { display: block; text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--grey); margin-top: 4px; }
 .ph-new { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .ph-new img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; display: block; } .ph-new .in { margin-top: 4px; padding: 6px; min-height: 36px; font-size: 0.8rem; }
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
+.kpis div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .kpis b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 2rem; line-height: 1; color: var(--orange); } .kpis span { font-size: 0.68rem; font-weight: 700; color: var(--grey); text-transform: uppercase; letter-spacing: 0.5px; }
+.biz-row { cursor: pointer; } .biz-row .btn.small { min-height: 36px; font-size: 0.72rem; }
+.dot-red, .dot-yellow, .dot-green { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; } .dot-red { background: #ef4444; } .dot-yellow { background: #eab308; } .dot-green { background: var(--green); }
+.score-pill { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
+.score-pill.red { background: rgba(239,68,68,0.15); color: #f87171; } .score-pill.yellow { background: rgba(234,179,8,0.15); color: #eab308; } .score-pill.green { background: rgba(34,197,94,0.15); color: var(--green); }
+.pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; text-align: center; } .pipe div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; } .pipe b { display: block; font-size: 1.2rem; } .pipe span { font-size: 0.58rem; font-weight: 700; color: var(--grey); text-transform: uppercase; }
+.lead .btn.small { min-height: 34px; font-size: 0.7rem; padding: 0 10px; }
 .todo-card { border-color: rgba(var(--orange-rgb),0.45); }
 .todo-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 .todo-head .big { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; line-height: 1; }
@@ -708,6 +718,7 @@ const ciEvery = p => { const n = p && +p.checkin_days; return n > 0 ? n : 28; };
 const ciName = p => ({ 7: 'Weekly', 14: 'Bi-weekly', 28: 'Monthly' }[ciEvery(p)] || 'Regular');
 
 /* ════════════════════ MESSAGES (client ↔ coach chat) ════════════════════ */
+let PENDING_TOUCH = null;
 let MSG_READY = false, UNREAD = {}, MSG_FOR = null, MSG_ROWS = [], MSG_POLL = null, UNREAD_POLL = null, MSG_FROM_HUB = false;
 const QUICK = {
   coach: ['Great work today 💪', 'How are you feeling this week?', 'Your check-in is due — takes 2 minutes 📏', 'Don\'t forget to log your food today 🍽️', 'Proud of you. Keep stacking wins 🔥'],
@@ -755,8 +766,9 @@ function msgWhen(ts, short) {
   if (d.toDateString() === now.toDateString()) return t;
   return short ? d.toLocaleDateString([], { month: 'short', day: 'numeric' }) : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + t;
 }
-async function openThread(cid) {
+async function openThread(cid, prefill, touch) {
   const coach = ME.role === 'coach';
+  PENDING_TOUCH = touch ? { cid, kind: touch } : null;
   MSG_FROM_HUB = coach && HUB_ID === cid;
   closeSheet(); TAB = 'messages'; MSG_FOR = cid; MSG_ROWS = []; HUB_ID = null; clearInterval(MSG_POLL);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('on'));
@@ -771,6 +783,7 @@ async function openThread(cid) {
   inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); sendMsg(); } });
   $('msgForm').addEventListener('submit', e => { e.preventDefault(); sendMsg(); });
+  if (prefill) { inp.value = prefill; inp.dispatchEvent(new Event('input')); }
   await loadThread(true);
   MSG_POLL = setInterval(() => { if (TAB === 'messages' && MSG_FOR === cid && !document.hidden) loadThread(false); else if (MSG_FOR !== cid) clearInterval(MSG_POLL); }, 8000);
 }
@@ -807,6 +820,266 @@ async function sendMsg() {
   const r = await sb.from('messages').insert({ client_id: cid, sender_id: ME.id, body }).select().single();
   if (r.error) { MSG_ROWS = MSG_ROWS.filter(m => m !== temp); paintThread(); inp.value = body; toast(friendlyErr(r.error)); return; }
   Object.assign(temp, r.data, { pending: false }); paintThread();
+  if (PENDING_TOUCH && PENDING_TOUCH.cid === cid && ME.role === 'coach') { const k = PENDING_TOUCH.kind; PENDING_TOUCH = null; sb.from('coach_touches').insert({ client_id: cid, kind: k }).then(() => {}); BIZ = null; }
+}
+
+/* ════════════════════ RETENTION HELPERS (streaks · milestones · PRs · packages) ════════════════════ */
+const MILESTONES = [1, 5, 10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500];
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const firstName = c => String((c && (c.full_name || c.email)) || '').split(/[\s@]/)[0] || 'there';
+function weekStreak(dates) {   // weeks in a row (Mon–Sun) with at least one finished workout, counting this week if it has one
+  if (!dates.length) return 0;
+  const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); };
+  const have = new Set(dates.map(wk)); let cur = wk(todayStr()), n = 0;
+  if (!have.has(cur)) cur = addDays(cur, -7);
+  while (have.has(cur)) { n++; cur = addDays(cur, -7); }
+  return n;
+}
+async function checkMilestone() {
+  const r = await sb.from('workout_logs').select('id', { count: 'exact', head: true }).eq('client_id', ME.id).eq('day_completed', true);
+  const n = r.count || 0; if (!MILESTONES.includes(n)) return;
+  try { if (localStorage.getItem('coachos_ms_' + ME.id + '_' + n)) return; localStorage.setItem('coachos_ms_' + ME.id + '_' + n, '1'); } catch (e) {}
+  setTimeout(() => { try { confetti(); } catch (e) {}
+    openSheet('<div style="text-align:center;padding:10px 0 4px;"><div style="font-size:3rem;">' + (n >= 100 ? '🏆' : n >= 25 ? '🥇' : '🎉') + '</div><h2 style="margin-top:6px;">' + (n === 1 ? 'First workout done!' : 'Workout #' + n + '!') + '</h2>' +
+      '<p style="margin-top:8px;font-size:1.05rem;">' + (n === 1 ? 'The hardest one is behind you. Welcome to the team.' : 'That\'s ' + n + ' times you showed up for yourself. ' + esc(COACH_NAME) + ' is proud of you.') + '</p>' +
+      '<button class="btn block" style="margin-top:14px;" onclick="closeSheet()">Let\'s keep going 💪</button></div>'); }, 700);
+}
+async function checkPR(name, rows, logId) {
+  const best = Math.max(0, ...rows.map(r => +r.weight || 0)); if (!best || !name) return;
+  const r = await sb.from('set_logs').select('weight').eq('client_id', WHO()).eq('exercise_name', name).neq('workout_log_id', logId).order('weight', { ascending: false }).limit(1);
+  const prev = r.data && r.data[0] ? +r.data[0].weight || 0 : 0;
+  if (prev > 0 && best > prev) { try { confetti(); } catch (e) {} toast('🏆 New PR! ' + name + ' ' + num(best) + ' lb (was ' + num(prev) + ')'); }
+}
+/* ── packages: sessions left / monthly renewals ── */
+let PKG_OK = true;
+const pkgLeft = p => p && p.kind === 'sessions' && p.sessions_total != null ? Math.max(0, p.sessions_total - (p.sessions_used || 0)) : null;
+const daysTo = d => d ? Math.round((new Date(d + 'T12:00:00') - new Date(todayStr() + 'T12:00:00')) / 864e5) : null;
+function pkgDue(p) { if (!p) return false; const l = pkgLeft(p), dt = daysTo(p.expires_on); return (l != null && l <= 2) || (dt != null && dt <= 14); }
+function pkgLine(p) {
+  const l = pkgLeft(p), dt = daysTo(p.expires_on), bits = [];
+  if (p.kind === 'sessions' && l != null) bits.push(l + ' of ' + p.sessions_total + ' sessions left');
+  if (p.kind === 'monthly') bits.push('Monthly coaching');
+  if (p.expires_on) bits.push((p.kind === 'monthly' ? 'renews ' : dt < 0 ? 'expired ' : 'expires ') + fmtDate(p.expires_on));
+  return bits.join(' · ');
+}
+async function activePkg(cid) {
+  const r = await sb.from('client_packages').select('*').eq('client_id', cid).eq('active', true).order('created_at', { ascending: false }).limit(1);
+  if (r.error) { PKG_OK = false; return null; }
+  return r.data[0] || null;
+}
+async function paintHubPkg(cid) { const p = await activePkg(cid), el = $('hubPkg'); if (!el) return; el.innerHTML = p ? (pkgDue(p) ? '<b style="color:#f87171">' : '') + esc(pkgLeft(p) != null ? pkgLeft(p) + ' sessions left' : p.expires_on ? 'Renews ' + fmtDate(p.expires_on) : 'Active') + (pkgDue(p) ? '</b>' : '') : 'Add sessions or plan'; }
+async function paintClientPkg() {
+  if (!$('pkgBox')) return; const p = await activePkg(ME.id), box = $('pkgBox'); if (!box || TAB !== 'home') return;
+  if (!p) { box.innerHTML = ''; return; }
+  const due = pkgDue(p);
+  box.innerHTML = '<div class="card' + (due ? ' alert-card' : '') + '" style="padding:12px 14px;"><div class="row"><b class="grow">📦 ' + esc(p.name || 'Your package') + '</b>' + (due && !VIEW_AS ? '<button class="btn small" onclick="openThread(ME.id, \'Hi! I\\\'d like to renew my package 🙌\')">Renew</button>' : '') + '</div><div class="muted" style="font-size:0.8rem;margin-top:2px;">' + esc(pkgLine(p)) + '</div>' +
+    (pkgLeft(p) != null && p.sessions_total ? '<div class="bar"><i style="width:' + Math.min(100, (p.sessions_used || 0) / p.sessions_total * 100) + '%;background:' + (due ? 'var(--red)' : 'var(--orange)') + '"></i></div>' : '') + '</div>';
+}
+async function openPackage(cid) {
+  const c = CLIENTS.find(x => x.id === cid) || {}, r = await sb.from('client_packages').select('*').eq('client_id', cid).order('created_at', { ascending: false }).limit(20);
+  if (r.error) { toast('Packages need one setup step (the latest database script).'); return; }
+  const cur = r.data.find(p => p.active), old = r.data.filter(p => !p.active);
+  openSheet('<div class="eyebrow">📦 Package</div><h2 style="margin-top:4px;">' + esc(c.full_name || 'Client') + '</h2>' +
+    (cur ? '<div class="card" style="margin-top:10px;"><b>' + esc(cur.name) + '</b><div class="muted" style="font-size:0.82rem;margin-top:2px;">' + esc(pkgLine(cur)) + (cur.price ? ' · $' + num(cur.price) : '') + '</div>' +
+      (pkgLeft(cur) != null ? '<div class="row" style="margin-top:10px;"><button class="btn grow" onclick="usePkgSession(' + cur.id + ',1,\'' + cid + '\')">✓ Use 1 session</button><button class="btn ghost small" onclick="usePkgSession(' + cur.id + ',-1,\'' + cid + '\')">Undo</button></div>' : '') +
+      (pkgDue(cur) && MSG_READY ? '<button class="btn ghost block" style="margin-top:8px;" onclick="sendTemplate(\'' + cid + '\',\'renewal\')">💬 Send renewal message</button>' : '') +
+      '<button class="btn ghost small block" style="margin-top:8px;" onclick="pkgForm(\'' + cid + '\',' + cur.id + ')">Edit</button></div>' : '<p class="muted" style="margin-top:8px;">No active package. Track sessions or a monthly plan so the app reminds you before they run out — that\'s when renewals happen.</p>') +
+    '<button class="btn block" style="margin-top:12px;" onclick="pkgForm(\'' + cid + '\')">+ ' + (cur ? 'Start a new package' : 'Add package') + '</button>' +
+    (old.length ? '<div class="grp" style="margin-top:16px;">History</div>' + old.map(p => '<div class="muted" style="font-size:0.8rem;padding:6px 0;border-top:1px solid var(--line);">' + esc(p.name) + ' · started ' + esc(fmtDate(p.start_on)) + (p.kind === 'sessions' ? ' · ' + (p.sessions_used || 0) + '/' + (p.sessions_total ?? '–') + ' used' : '') + (p.price ? ' · $' + num(p.price) : '') + '</div>').join('') : ''));
+  PKG_CACHE = r.data;
+}
+let PKG_CACHE = [];
+function pkgForm(cid, id) {
+  const p = id ? PKG_CACHE.find(x => x.id === id) : null;
+  openSheet('<div class="eyebrow">📦 ' + (p ? 'Edit package' : 'New package') + '</div><form id="pkForm">' +
+    '<div class="seg" style="margin-top:10px;"><button type="button" id="pkS" class="' + (!p || p.kind === 'sessions' ? 'on' : '') + '" onclick="pkKind(\'sessions\')">Session pack</button><button type="button" id="pkM" class="' + (p && p.kind === 'monthly' ? 'on' : '') + '" onclick="pkKind(\'monthly\')">Monthly plan</button></div>' +
+    '<label class="f" for="pkName">Name</label><input class="in" id="pkName" maxlength="60" value="' + esc(p ? p.name : '10 sessions') + '"/>' +
+    '<div id="pkSess"><label class="f" for="pkTot">Sessions bought</label><input class="in" id="pkTot" type="number" min="1" max="500" value="' + (p && p.sessions_total != null ? p.sessions_total : 10) + '"/>' +
+    '<label class="f" for="pkUsed">Already used</label><input class="in" id="pkUsed" type="number" min="0" max="500" value="' + (p ? p.sessions_used || 0 : 0) + '"/></div>' +
+    '<label class="f" for="pkExp" id="pkExpL">' + (p && p.kind === 'monthly' ? 'Renews on' : 'Expires on (optional)') + '</label><input class="in" id="pkExp" type="date" value="' + (p ? p.expires_on || '' : addDays(todayStr(), 182)) + '"/>' +
+    '<label class="f" for="pkPrice">Price (optional)</label><input class="in" id="pkPrice" type="number" min="0" step="1" inputmode="decimal" value="' + (p && p.price != null ? p.price : '') + '" placeholder="$"/>' +
+    '<button class="btn block" style="margin-top:14px;">Save</button><div class="msg err" id="pkMsg"></div></form>');
+  window.PK_KIND = p ? p.kind : 'sessions'; pkKind(window.PK_KIND, true);
+  $('pkForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const row = { kind: PK_KIND, name: $('pkName').value.trim() || 'Training package', sessions_total: PK_KIND === 'sessions' ? Math.max(1, +$('pkTot').value || 1) : null, sessions_used: PK_KIND === 'sessions' ? Math.max(0, +$('pkUsed').value || 0) : 0,
+      expires_on: $('pkExp').value || null, price: $('pkPrice').value === '' ? null : +$('pkPrice').value };
+    try {
+      if (p) await must(sb.from('client_packages').update(row).eq('id', p.id));
+      else { await must(sb.from('client_packages').update({ active: false }).eq('client_id', cid).eq('active', true)); await must(sb.from('client_packages').insert(Object.assign({ client_id: cid }, row))); }
+      toast('Package saved ✓'); BIZ = null; openPackage(cid); paintHubPkg(cid);
+    } catch (err) { $('pkMsg').textContent = friendlyErr(err); }
+  });
+}
+function pkKind(k, init) {
+  window.PK_KIND = k; $('pkS').classList.toggle('on', k === 'sessions'); $('pkM').classList.toggle('on', k === 'monthly');
+  $('pkSess').style.display = k === 'sessions' ? '' : 'none'; $('pkExpL').textContent = k === 'monthly' ? 'Renews on' : 'Expires on (optional)';
+  if (!init && k === 'monthly') { if (/session/i.test($('pkName').value)) $('pkName').value = 'Monthly coaching'; $('pkExp').value = addDays(todayStr(), 30); }
+}
+async function usePkgSession(id, d, cid) {
+  const p = PKG_CACHE.find(x => x.id === id); if (!p) return;
+  const used = Math.max(0, Math.min(p.sessions_total || 999, (p.sessions_used || 0) + d));
+  try { await must(sb.from('client_packages').update({ sessions_used: used }).eq('id', id)); toast(d > 0 ? 'Session used ✓ ' + Math.max(0, p.sessions_total - used) + ' left' : 'Undone'); BIZ = null; openPackage(cid); paintHubPkg(cid); } catch (e) { toast(friendlyErr(e)); }
+}
+async function offerUseSession(cid, name) {
+  const p = await activePkg(cid); if (!p || pkgLeft(p) == null || pkgLeft(p) <= 0) return;
+  setTimeout(async () => {
+    if (!confirm('Take 1 session off ' + (name || 'their') + '\'s package? (' + pkgLeft(p) + ' left now)')) return;
+    const r = await sb.from('client_packages').update({ sessions_used: (p.sessions_used || 0) + 1 }).eq('id', p.id);
+    toast(r.error ? friendlyErr(r.error) : '📦 ' + (pkgLeft(p) - 1) + ' sessions left' + (pkgLeft(p) - 1 <= 2 ? ' — time to talk renewal' : ''));
+  }, 400);
+}
+
+/* ════════════════════ COACH · BUSINESS (retention + sales) ════════════════════ */
+let BIZ = null, BIZ_TAB = 'today';
+const TPL = {
+  winback: c => 'Hey ' + firstName(c) + '! I haven\'t seen a workout from you in a bit — everything okay? Even 20 minutes today counts. Want me to adjust your plan to fit your week better? 💪',
+  checkin: c => 'Hey ' + firstName(c) + '! Your check-in is due — it only takes 2 minutes and helps me fine-tune your plan 📏',
+  logging: c => 'Hey ' + firstName(c) + '! Quick nudge: snap a photo of your meals today — the AI does the work. It helps me help you 🍽️',
+  renewal: (c, p) => 'Hey ' + firstName(c) + '! ' + (p && pkgLeft(p) != null ? 'You have ' + pkgLeft(p) + ' session' + (pkgLeft(p) === 1 ? '' : 's') + ' left' : p && p.expires_on ? 'Your plan renews ' + fmtDate(p.expires_on) : 'Your package is almost done') + ' — and you\'ve been doing amazing. Want me to lock in your next round so we don\'t lose momentum? 🔥',
+  congrats: (c, w) => 'Hey ' + firstName(c) + '!! ' + (w || 'You\'ve been on fire lately') + ' 🎉 So proud of the work you\'re putting in. Keep going!',
+  referral: c => 'Hey ' + firstName(c) + '! You\'ve been crushing it and it\'s been awesome coaching you 🙌 Do you know anyone who\'d want results like yours? I\'d love to help them too.',
+  hello: c => 'Hey ' + firstName(c) + '! Just checking in — how\'s your week going? Anything I can help with? 😊'
+};
+async function sendTemplate(cid, kind, extra) {
+  const c = CLIENTS.find(x => x.id === cid) || { id: cid };
+  let p = null; if (kind === 'renewal') p = await activePkg(cid);
+  closeSheet(); openThread(cid, TPL[kind](c, kind === 'renewal' ? p : extra), kind + (extra ? ':' + String(extra).slice(0, 40) : ''));
+}
+async function loadBiz() {
+  if (!CLIENTS.length) { const r = await sb.from('profiles').select('*').eq('role', 'client').order('full_name'); if (!r.error) CLIENTS = r.data; }
+  const t = todayStr(), d60 = addDays(t, -60), d14 = addDays(t, -14);
+  const [wl, dl, ml, ci, msg, pk, tc, all, ld] = await Promise.all([
+    sb.from('workout_logs').select('client_id, log_date').eq('day_completed', true).gte('log_date', d60).limit(5000),
+    sb.from('daily_logs').select('client_id, log_date').gte('log_date', d14).limit(5000),
+    sb.from('meals').select('client_id, log_date').gte('log_date', d14).limit(5000),
+    sb.from('checkins').select('client_id, log_date').order('log_date', { ascending: false }).limit(3000),
+    sb.from('messages').select('client_id, sender_id, created_at').gte('created_at', d60).limit(5000),
+    sb.from('client_packages').select('*').eq('active', true),
+    sb.from('coach_touches').select('client_id, kind, created_at').gte('created_at', addDays(t, -120)).limit(5000),
+    sb.from('workout_logs').select('client_id').eq('day_completed', true).limit(20000),
+    sb.from('leads').select('*').order('next_follow_up', { ascending: true, nullsFirst: false })
+  ]);
+  if (pk.error) PKG_OK = false;
+  const B = { ok: !pk.error && !ld.error, leads: ld.error ? null : ld.data, rows: [] };
+  CLIENTS.filter(c => c.active).forEach(c => {
+    const id = c.id, ws = (wl.data || []).filter(r => r.client_id === id).map(r => r.log_date).sort().reverse();
+    const last = ws[0] || null, dsl = last ? Math.round((new Date(t) - new Date(last)) / 864e5) : null, joined = (c.created_at || '').slice(0, 10) || t, age = Math.round((new Date(t) - new Date(joined)) / 864e5);
+    const w14 = ws.filter(d => d > d14).length, wPrev = ws.filter(d => d <= d14 && d > addDays(t, -28)).length;
+    const logDays = new Set([...(dl.data || []), ...(ml.data || [])].filter(r => r.client_id === id && r.log_date > addDays(t, -7)).map(r => r.log_date)).size;
+    const lastCi = ((ci.data || []).find(r => r.client_id === id) || {}).log_date, ciDue = !ci.error && (lastCi ? addDays(lastCi, ciEvery(c)) <= t : age >= 3);
+    const theyMsg = (msg.data || []).some(m => m.client_id === id && m.sender_id === id && m.created_at.slice(0, 10) > d14);
+    const lastTouch = (msg.data || []).filter(m => m.client_id === id && m.sender_id !== id).map(m => m.created_at).sort().pop() || null;
+    let score = (dsl == null ? (age < 7 ? 30 : 0) : dsl <= 3 ? 40 : dsl <= 7 ? 25 : dsl <= 14 ? 10 : 0) + Math.min(30, w14 * 8) + Math.min(20, logDays * 3) + (theyMsg ? 10 : 0);
+    score = Math.min(100, score);
+    const why = [];
+    if (dsl == null && age >= 7) why.push('No workouts yet'); else if (dsl != null && dsl > 7) why.push('No workout ' + dsl + 'd');
+    if (wPrev >= 2 && w14 <= wPrev / 2) why.push('Workouts down ' + Math.round((1 - w14 / wPrev) * 100) + '%');
+    if (logDays === 0 && age >= 7) why.push('Not logging');
+    if (ciDue) why.push('Check-in due');
+    const p = (pk.data || []).find(x => x.client_id === id) || null;
+    const total = (all.data || []).filter(r => r.client_id === id).length, touched = k => (tc.data || []).some(x => x.client_id === id && x.kind.startsWith(k));
+    const wins = [];
+    const recentMs = MILESTONES.filter(n => n >= 5 && total >= n && ws.length && (total - ws.filter(d => d > addDays(t, -7)).length) < n);
+    if (recentMs.length) wins.push({ key: 'w' + recentMs.pop(), text: 'That\'s workout #' + MILESTONES.filter(n => total >= n).pop() + ' with me' });
+    const months = Math.round(age / 30.4); if (age >= 28 && Math.abs(age - months * 30.4) <= 3 && [1, 3, 6, 9, 12, 18, 24].includes(months)) wins.push({ key: 'm' + months, text: months === 12 ? 'One year of training together today' : months + ' month' + (months > 1 ? 's' : '') + ' of training together' });
+    const streak = weekStreak(ws); if (streak >= 4 && streak % 4 === 0) wins.push({ key: 's' + streak, text: streak + ' weeks in a row without missing a week' });
+    B.rows.push({ c, score, risk: score < 35 ? 'red' : score < 60 ? 'yellow' : 'green', why, dsl, w14, logDays, ciDue, p, due: pkgDue(p), total, streak, age, lastTouch,
+      wins: wins.filter(w => !touched('congrats:' + w.key)), referral: score >= 70 && age >= 45 && !touched('referral') });
+  });
+  BIZ = B; return B;
+}
+async function renderBusiness() {
+  const s = $('screen');
+  s.innerHTML = '<div class="eyebrow">💼 ' + esc(COACH_NAME) + '</div><h1>Business</h1><div class="seg" id="bizSeg">' + [['today', '🔥 Today'], ['clients', '📊 Retention'], ['leads', '🎯 Leads']].map(([k, l]) => '<button class="' + (BIZ_TAB === k ? 'on' : '') + '" onclick="BIZ_TAB=\'' + k + '\';paintBiz()">' + l + '</button>').join('') + '</div><div id="bizBody">' + (BIZ ? '' : '<div class="empty">Loading…</div>') + '</div>';
+  if (BIZ) paintBiz();
+  await loadBiz(); if (TAB === 'business') paintBiz();
+}
+function bizAct(cid, kind, label, extra) { return '<button class="btn small" onclick="event.stopPropagation();sendTemplate(\'' + cid + '\',\'' + kind + '\'' + (extra ? ',\'' + esc(extra).replace(/'/g, '&#39;') + '\'' : '') + ')">' + label + '</button>'; }
+function paintBiz() {
+  const B = BIZ, box = $('bizBody'); if (!box) return;
+  if (!B) { box.innerHTML = '<div class="empty">Loading…</div>'; loadBiz().then(() => { if (TAB === 'business' && BIZ) paintBiz(); }); return; }
+  document.querySelectorAll('#bizSeg button').forEach((b, i) => b.classList.toggle('on', ['today', 'clients', 'leads'][i] === BIZ_TAB));
+  const R = B.rows, act = R.length, risk = R.filter(r => r.risk === 'red'), slip = R.filter(r => r.risk === 'yellow'), due = R.filter(r => r.due), trainedWk = R.filter(r => r.dsl != null && r.dsl < 7).length;
+  const upForRenewal = due.reduce((a, r) => a + (+(r.p && r.p.price) || 0), 0), fu = (B.leads || []).filter(l => !['won', 'lost'].includes(l.stage) && l.next_follow_up && l.next_follow_up <= todayStr());
+  const name = c => '<b class="notranslate" translate="no">' + esc(c.full_name || c.email) + '</b>';
+  const kpis = '<div class="kpis">' + [[act ? Math.round(trainedWk / act * 100) + '%' : '–', 'trained this week'], [risk.length, 'at risk'], [due.length, 'renewals due' + (upForRenewal ? ' · $' + num(upForRenewal) : '')], [B.leads ? fu.length : '–', 'leads to follow up']].map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('') + '</div>';
+  if (!MSG_READY) { box.innerHTML = kpis + '<div class="card soon"><p class="muted">Run the latest database update to turn on messages and one-tap follow-ups.</p></div>'; return; }
+  if (BIZ_TAB === 'today') {
+    const card = (r, why, btns) => '<div class="card biz-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="row"><span class="dot-' + r.risk + '"></span>' + name(r.c) + '<span class="grow"></span><span class="muted" style="font-size:0.7rem;">' + (r.lastTouch ? 'msg ' + esc(msgWhen(r.lastTouch, true)) : '') + '</span></div>' + (why ? '<div class="flags" style="margin:4px 0 8px;">' + why + '</div>' : '') + '<div class="row" style="gap:6px;flex-wrap:wrap;">' + btns + '</div></div>';
+    const fl = (t, k) => '<span class="flag ' + (k || '') + '">' + esc(t) + '</span>';
+    let h = kpis;
+    const sec = (title, sub, items) => items.length ? '<h2 style="margin-top:18px;">' + title + ' <span class="muted" style="font-size:0.9rem;">' + items.length + '</span></h2><p class="muted" style="font-size:0.78rem;margin:-4px 0 8px;">' + sub + '</p>' + items.join('') : '';
+    h += sec('🚨 At risk', 'One personal message now saves most of these. Tap to send — you can edit it first.', risk.sort((a, b) => a.score - b.score).map(r => card(r, r.why.map(w => fl(w, 'red')).join(''), bizAct(r.c.id, r.dsl == null || r.dsl > 7 ? 'winback' : r.ciDue ? 'checkin' : 'logging', '💬 ' + (r.dsl == null || r.dsl > 7 ? 'Check on them' : r.ciDue ? 'Check-in nudge' : 'Logging nudge')))));
+    h += sec('📦 Renewals', 'Ask before it runs out — renewals are easiest while they\'re still training.', due.map(r => card(r, fl(pkgLine(r.p), ''), bizAct(r.c.id, 'renewal', '💬 Send renewal') + '<button class="btn ghost small" onclick="event.stopPropagation();openPackage(\'' + r.c.id + '\')">📦 Package</button>')));
+    h += sec('🎉 Celebrate', 'Clients who feel seen stay for years.', R.filter(r => r.wins.length).map(r => card(r, r.wins.map(w => fl(w.text, '')).join(''), bizAct(r.c.id, 'congrats', '🎉 Congratulate', r.wins[0].text) )));
+    h += sec('🟡 Slipping', 'Not gone yet — a quick hello keeps them on track.', slip.sort((a, b) => a.score - b.score).map(r => card(r, r.why.map(w => fl(w, '')).join(''), bizAct(r.c.id, r.ciDue ? 'checkin' : 'hello', '💬 ' + (r.ciDue ? 'Check-in nudge' : 'Say hi')))));
+    h += sec('🤝 Ask for a referral', 'Happy, consistent clients — the best time to ask.', R.filter(r => r.referral).map(r => card(r, fl(r.total + ' workouts', '') + (r.streak >= 2 ? fl('🔥 ' + r.streak + '-week streak', '') : ''), bizAct(r.c.id, 'referral', '🤝 Ask for a referral'))));
+    if (fu.length) h += '<h2 style="margin-top:18px;">🎯 Leads to follow up <span class="muted" style="font-size:0.9rem;">' + fu.length + '</span></h2>' + fu.map(leadCard).join('');
+    if (!risk.length && !due.length && !slip.length && !R.some(r => r.wins.length || r.referral) && !fu.length) h += '<div class="card soon"><p class="muted">🙌 Everyone\'s on track. Nothing needs you right now.</p></div>';
+    box.innerHTML = h;
+  } else if (BIZ_TAB === 'clients') {
+    box.innerHTML = kpis + '<p class="muted" style="font-size:0.78rem;margin:10px 0 8px;">Engagement score = workouts, logging and replies over the last 2 weeks. Lowest first.</p>' +
+      R.slice().sort((a, b) => a.score - b.score).map(r => '<button class="card client-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="client"><div class="score-pill ' + r.risk + '">' + r.score + '</div><div class="grow" style="min-width:0;flex:1;text-align:left;"><div class="name notranslate" translate="no">' + esc(r.c.full_name || r.c.email) + '</div><div class="email">' + r.w14 + ' workouts / 2 wks · logged ' + r.logDays + '/7 days' + (r.streak >= 2 ? ' · 🔥 ' + r.streak + ' wk' : '') + (r.p ? ' · 📦 ' + esc(pkgLeft(r.p) != null ? pkgLeft(r.p) + ' left' : 'plan') : '') + '</div></div><span class="chev">›</span></div></button>').join('');
+  } else {
+    if (!B.leads) { box.innerHTML = kpis + '<div class="card soon"><p class="muted">Leads need one setup step (the latest database update).</p></div>'; return; }
+    const open = B.leads.filter(l => !['won', 'lost'].includes(l.stage)), won = B.leads.filter(l => l.stage === 'won').length, closed = won + B.leads.filter(l => l.stage === 'lost').length;
+    box.innerHTML = kpis + '<button class="btn block" style="margin-top:12px;" onclick="leadForm()">+ Add lead</button>' +
+      '<div class="pipe">' + LEAD_STAGES.slice(0, 3).map(([k, l]) => '<div><b>' + open.filter(x => x.stage === k).length + '</b><span>' + l + '</span></div>').join('') + '<div><b>' + (closed ? Math.round(won / closed * 100) + '%' : '–') + '</b><span>Close rate</span></div></div>' +
+      (open.length ? open.map(leadCard).join('') : '<div class="empty">No open leads. Add anyone who asks about training — DMs, the gym floor, referrals — and the app reminds you to follow up.</div>') +
+      (B.leads.length > open.length ? '<details class="card" style="margin-top:12px;"><summary class="muted">Won & lost (' + (B.leads.length - open.length) + ')</summary>' + B.leads.filter(l => ['won', 'lost'].includes(l.stage)).map(leadCard).join('') + '</details>' : '');
+  }
+}
+const LEAD_STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['consult', 'Consult booked'], ['won', 'Signed up 🎉'], ['lost', 'Not now']];
+const LEAD_TPL = {
+  new: l => 'Hey ' + firstName(l) + '! Thanks for reaching out about training 🙌 What\'s the #1 goal you want to hit in the next 90 days?',
+  contacted: l => 'Hey ' + firstName(l) + '! Still thinking about getting started? I have a couple of spots open this week for a free consult — want one?',
+  consult: l => 'Great meeting you, ' + firstName(l) + '! Based on what you told me, I know I can help you get there. Ready to lock in your start date? 💪'
+};
+function leadCard(l) {
+  const dueD = l.next_follow_up && l.next_follow_up <= todayStr() && !['won', 'lost'].includes(l.stage), st = LEAD_STAGES.find(x => x[0] === l.stage) || LEAD_STAGES[0];
+  return '<div class="card lead"><div class="row"><b class="grow">' + esc(l.full_name) + '</b><span class="chip ' + (l.stage === 'won' ? 'on' : 'off') + '">' + esc(st[1]) + '</span></div>' +
+    '<div class="muted" style="font-size:0.76rem;margin-top:2px;">' + [l.source, l.contact, l.value ? '$' + num(l.value) : ''].filter(Boolean).map(esc).join(' · ') + '</div>' +
+    (l.next_follow_up && !['won', 'lost'].includes(l.stage) ? '<div style="font-size:0.78rem;margin-top:4px;' + (dueD ? 'color:#f87171;font-weight:700;' : '') + '">📅 Follow up ' + (dueD ? (l.next_follow_up < todayStr() ? 'overdue · ' : 'today · ') : '') + esc(fmtDate(l.next_follow_up)) + '</div>' : '') +
+    (l.notes ? '<div class="muted" style="font-size:0.76rem;margin-top:4px;">' + esc(l.notes) + '</div>' : '') +
+    (['won', 'lost'].includes(l.stage) ? '<div class="row" style="margin-top:8px;"><button class="btn ghost small" onclick="leadForm(' + l.id + ')">Edit</button></div>' :
+    '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;"><button class="btn small" onclick="copyLeadMsg(' + l.id + ')">📋 Copy follow-up</button>' +
+      (l.stage !== 'consult' ? '<button class="btn ghost small" onclick="moveLead(' + l.id + ',\'' + (l.stage === 'new' ? 'contacted' : 'consult') + '\')">→ ' + (l.stage === 'new' ? 'Contacted' : 'Consult booked') + '</button>' : '') +
+      '<button class="btn ghost small" onclick="winLead(' + l.id + ')">🎉 Signed up</button><button class="btn ghost small" onclick="moveLead(' + l.id + ',\'lost\')">Not now</button><button class="btn ghost small" onclick="leadForm(' + l.id + ')">Edit</button></div>') + '</div>';
+}
+function leadForm(id) {
+  const l = id ? (BIZ.leads || []).find(x => x.id === id) : null;
+  openSheet('<div class="eyebrow">🎯 ' + (l ? 'Edit lead' : 'New lead') + '</div><form id="ldForm">' +
+    '<label class="f" for="ldName">Name</label><input class="in" id="ldName" required maxlength="80" value="' + esc(l ? l.full_name : '') + '"/>' +
+    '<label class="f" for="ldContact">Phone, email or @handle</label><input class="in" id="ldContact" maxlength="120" value="' + esc(l ? l.contact : '') + '"/>' +
+    '<label class="f" for="ldSrc">Where they came from</label><select class="in" id="ldSrc">' + ['Instagram', 'TikTok', 'Referral', 'Gym floor', 'Website', 'Other'].map(x => '<option' + (l && l.source === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+    '<label class="f" for="ldStage">Stage</label><select class="in" id="ldStage">' + LEAD_STAGES.map(([k, t]) => '<option value="' + k + '"' + ((l ? l.stage : 'new') === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+    '<label class="f" for="ldFu">Next follow-up</label><input class="in" id="ldFu" type="date" value="' + (l ? l.next_follow_up || '' : addDays(todayStr(), 1)) + '"/>' +
+    '<label class="f" for="ldVal">Worth (optional, $ per month or package)</label><input class="in" id="ldVal" type="number" min="0" inputmode="decimal" value="' + (l && l.value != null ? l.value : '') + '"/>' +
+    '<label class="f" for="ldNotes">Notes</label><textarea class="in" id="ldNotes" rows="2" maxlength="500" placeholder="Goal, schedule, budget…">' + esc(l ? l.notes : '') + '</textarea>' +
+    '<button class="btn block" style="margin-top:14px;">Save</button>' + (l ? '<button type="button" class="btn danger block" style="margin-top:8px;" onclick="delLead(' + l.id + ')">Delete lead</button>' : '') + '<div class="msg err" id="ldMsg"></div></form>');
+  $('ldForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const row = { full_name: $('ldName').value.trim(), contact: $('ldContact').value.trim(), source: $('ldSrc').value, stage: $('ldStage').value, next_follow_up: $('ldFu').value || null, value: $('ldVal').value === '' ? null : +$('ldVal').value, notes: $('ldNotes').value.trim(), updated_at: new Date().toISOString() };
+    try { if (l) await must(sb.from('leads').update(row).eq('id', l.id)); else await must(sb.from('leads').insert(row)); closeSheet(); toast('Lead saved ✓'); BIZ_TAB = 'leads'; await loadBiz(); paintBiz(); } catch (err) { $('ldMsg').textContent = friendlyErr(err); }
+  });
+}
+async function moveLead(id, stage) {
+  const fu = stage === 'contacted' ? addDays(todayStr(), 3) : stage === 'consult' ? addDays(todayStr(), 1) : null;
+  try { await must(sb.from('leads').update({ stage, next_follow_up: fu, updated_at: new Date().toISOString() }).eq('id', id)); toast(stage === 'lost' ? 'Saved — you can win them back later' : 'Moved ✓ follow-up ' + fmtDate(fu)); await loadBiz(); paintBiz(); } catch (e) { toast(friendlyErr(e)); }
+}
+async function winLead(id) {
+  const l = (BIZ.leads || []).find(x => x.id === id); if (!l) return;
+  try { await must(sb.from('leads').update({ stage: 'won', next_follow_up: null, updated_at: new Date().toISOString() }).eq('id', id)); } catch (e) { toast(friendlyErr(e)); return; }
+  try { confetti(); } catch (e) {} BIZ = null;
+  openAddClient(); $('acName').value = l.full_name; if (/@.+\./.test(l.contact) && !/^@/.test(l.contact)) $('acEmail').value = l.contact.trim();
+  toast('🎉 New client! Create their login');
+}
+async function delLead(id) { if (!confirm('Delete this lead?')) return; try { await must(sb.from('leads').delete().eq('id', id)); closeSheet(); await loadBiz(); paintBiz(); } catch (e) { toast(friendlyErr(e)); } }
+async function copyLeadMsg(id) {
+  const l = (BIZ.leads || []).find(x => x.id === id); if (!l) return; const t = (LEAD_TPL[l.stage] || LEAD_TPL.new)(l);
+  try { await navigator.clipboard.writeText(t); toast('Copied ✓ paste it in your DMs or texts'); } catch (e) { openSheet('<div class="eyebrow">📋 Follow-up</div><div class="share">' + esc(t) + '</div><p class="muted" style="font-size:0.75rem;margin-top:8px;">Press and hold to copy.</p>'); }
+  const fu = addDays(todayStr(), l.stage === 'consult' ? 2 : 3); sb.from('leads').update({ next_follow_up: fu, updated_at: new Date().toISOString() }).eq('id', id).then(() => { l.next_follow_up = fu; if (TAB === 'business') paintBiz(); });
 }
 
 /* ════════════════════ PROGRESS PHOTOS (private: the client + coach only) ════════════════════ */
@@ -898,7 +1171,9 @@ async function loadTodoExtras() {
   let ciDue = false; const ci = await sb.from('checkins').select('log_date').eq('client_id', id).order('log_date', { ascending: false }).limit(1);
   if (!ci.error) ciDue = !ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= t;
   if (TAB !== 'home') return;
-  TODO_X = { workedOut: (wl.data || []).some(l => l.day_completed), meals: (ml.data || []).filter(m => (m.meal_items || []).length).length, recovery: !rl.error && (rl.data || []).length > 0, recOk: !rl.error, ciDue, ciOk: !ci.error };
+  const sw = await sb.from('workout_logs').select('log_date').eq('client_id', id).eq('day_completed', true).gte('log_date', addDays(t, -7 * 27)).order('log_date', { ascending: false }).limit(400);
+  if (TAB !== 'home') return;
+  TODO_X = { streak: weekStreak((sw.data || []).map(r => r.log_date)), workedOut: (wl.data || []).some(l => l.day_completed), meals: (ml.data || []).filter(m => (m.meal_items || []).length).length, recovery: !rl.error && (rl.data || []).length > 0, recOk: !rl.error, ciDue, ciOk: !ci.error };
   paintTodo();
 }
 function todoItems() {
@@ -926,7 +1201,7 @@ function paintTodo() {
   if (!items) { box.innerHTML = ''; return; }
   const done = items.length - left;
   box.innerHTML = '<div class="card todo-card"><div class="todo-head">' + ring(done, items.length, left ? 'var(--orange)' : 'var(--green)', 64, done + '/' + items.length, '') +
-    '<div class="grow"><div class="eyebrow" style="margin:0;">Today\'s to-do</div><div class="big">' + (left ? left + ' to-do' + (left > 1 ? 's' : '') + ' left' : 'All done today 🎉') + '</div></div></div>' +
+    '<div class="grow"><div class="eyebrow" style="margin:0;">Today\'s to-do' + (TODO_X.streak >= 2 ? ' · <span style="color:var(--white)">🔥 ' + TODO_X.streak + '-week streak</span>' : '') + '</div><div class="big">' + (left ? left + ' to-do' + (left > 1 ? 's' : '') + ' left' : 'All done today 🎉') + '</div></div></div>' +
     items.sort((a, b) => a.done - b.done).map(i => '<button class="todo' + (i.done ? ' done' : '') + '"' + (i.fn && !i.done ? ' onclick="' + i.fn + '"' : i.fn && /toggleHabit/.test(i.fn) ? ' onclick="' + i.fn + '"' : '') + '><span class="ck">' + (i.done ? '✓' : '') + '</span><span class="grow"><b>' + i.ic + ' ' + esc(i.t) + '</b><small>' + esc(i.sub) + '</small></span>' + (i.fn && !i.done ? '<span class="chev">›</span>' : '') + '</button>').join('') + '</div>';
 }
 
@@ -1029,8 +1304,8 @@ if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' && ME) { M
 
 /* ════════════════════ TABS ════════════════════ */
 const TABS = {
-  coach:  [['clients', '👥', 'Clients'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
-  client: [['home', '🏠', 'Home'], ['calendar', '📅', 'Calendar'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['progress', '📈', 'Progress'], ['account', '⚙️', 'Me']]
+  coach:  [['clients', '👥', 'Clients'], ['business', '💼', 'Business'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
+  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['calendar', '📅', 'Calendar'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['progress', '📈', 'Progress'], ['account', '⚙️', 'Me']]
 };
 function buildTabs() {
   $('tabs').innerHTML = TABS[ME.role].map(([id, ic, label]) =>
@@ -1054,6 +1329,8 @@ const SCREENS = {
   recovery: renderRecovery,
   progress: () => renderProgress(ME.id, ME.full_name, false),
   messages: () => ME.role === 'coach' ? renderInbox() : openThread(ME.id),
+  business: renderBusiness,
+  program: renderProgramTab,
   soon: tab => {
     const what = { library: 'Exercise library', programs: 'Program templates', calendar: 'Your calendar', food: 'Food log' }[tab] || 'This';
     $('screen').innerHTML = '<div class="eyebrow">Coming next</div><h1>' + esc(what) + '</h1><div class="card soon"><p class="muted"><b>' + esc(what) + '</b> is being built. It\'ll show up here automatically.</p></div>';
@@ -1139,6 +1416,7 @@ async function openClientHub(cid) {
       tile('🎯', 'Goals & targets', 'Steps, water, check-ins', "openGoals('" + cid + "')") +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[cid] ? '<b style="color:#f87171">' + UNREAD[cid] + ' new</b>' : 'Chat with them', "openThread('" + cid + "')", !!UNREAD[cid]) : '') +
       tile('👀', 'View as client', 'See exactly what they see', "viewAsClient('" + cid + "')") +
+      (PKG_OK ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
     '</div>' +
     '<div class="grp">Account</div><div class="card hub-acct">' +
       '<button class="row-btn" onclick="openResend(\'' + cid + '\')">📨 Resend their link<span class="chev">›</span></button>' +
@@ -1155,6 +1433,7 @@ async function openClientHub(cid) {
     sb.from('workout_logs').select('log_date, title').eq('client_id', cid).eq('day_completed', true).order('log_date', { ascending: false }).limit(1)
   ]);
   if (HUB_ID !== cid || !$('hubSnap')) return;
+  paintHubPkg(cid);
   const d = (dl.data || [])[0] || {}, r = (rl.data || [])[0], items = (ml.data || []).flatMap(m => m.meal_items || []);
   const cal = items.reduce((a, x) => a + (+x.calories || 0), 0), pro = items.reduce((a, x) => a + (+x.protein_g || 0), 0), lw = (last.data || [])[0];
   const box = (v, l) => '<div><b>' + v + '</b><span>' + l + '</span></div>';
@@ -1520,17 +1799,24 @@ function microsHtml(tot, showRef) {
   return '<div class="micros">' + MICROS.map(([k, l, u, ref]) => { const v = tot[k] || 0, hi = k === 'sodium_mg' && v > ref, good = k === 'fiber_g' && v >= ref;
     return '<div class="' + (hi ? 'hi' : good ? 'good' : '') + '"><b>' + num(v) + u + '</b><span>' + l + (showRef ? ' · ' + (k === 'fiber_g' ? 'aim ' : 'under ') + ref.toLocaleString() + u : '') + '</span></div>'; }).join('') + '</div>';
 }
-/* Daily calorie budget: today's goal minus what's been eaten, split across the meals still to come. */
-function budgetHtml(cg) {
-  if (!cg) return '';
-  const eaten = sumItems(FOOD_MEALS.flatMap(m => m.meal_items || [])).calories, left = cg - eaten;
-  const done = new Set(FOOD_MEALS.filter(m => (m.meal_items || []).length).map(m => m.meal_name));
-  const todo = ['Breakfast', 'Lunch', 'Dinner'].filter(n => !done.has(n)), per = todo.length ? Math.round(Math.max(0, left) / todo.length / 10) * 10 : 0;
-  const box = (v, l, col) => '<div><b' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</b><span>' + l + '</span></div>';
-  return '<div class="budget"><div class="row" style="margin-bottom:8px;"><b class="grow">💰 Daily calorie budget</b></div>' +
-    '<div class="bud-eq">' + box(num(cg), 'Budget') + '<i>−</i>' + box(num(eaten), 'Eaten') + '<i>=</i>' + box(num(Math.abs(left)), left >= 0 ? 'Left' : 'Over', left >= 0 ? 'var(--green)' : 'var(--red)') + '</div>' +
-    '<div class="bar"><i style="width:' + Math.min(100, eaten / cg * 100) + '%;background:' + (left < 0 ? 'var(--red)' : 'var(--green)') + '"></i></div>' +
-    '<div class="muted" style="font-size:0.74rem;margin-top:6px;">' + (left < 0 ? 'Over by ' + num(-left) + ' — no stress. One day doesn\'t undo your progress; just get back on plan tomorrow.' : todo.length && FOOD_DATE === todayStr() ? 'About <b style="color:var(--white)">' + num(per) + ' cal</b> each for ' + todo.map(n => n.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : left > 0 ? num(left) + ' cal left — room for a snack if you\'re hungry.' : 'Right on budget 🎯') + '</div></div>';
+/* Daily budget: each target minus what's been eaten today. Calories split across the meals still to come. */
+const BUDGET_ROWS = [['Calories', 'calories', 'calorie_goal', '', null, 'max'], ['Protein', 'protein_g', 'protein_goal_g', 'g', null, 'min'], ['Carbs', 'carbs_g', 'carbs_goal_g', 'g', null, 'max'], ['Fat', 'fat_g', 'fat_goal_g', 'g', null, 'max'],
+  ['Fiber', 'fiber_g', 'fiber_goal_g', 'g', 28, 'min'], ['Sugar', 'sugar_g', 'sugar_goal_g', 'g', 50, 'max'], ['Sodium', 'sodium_mg', 'sodium_goal_mg', 'mg', 2300, 'max']];
+function hasBudget(p) { return !!(p && (p.calorie_goal || p.protein_goal_g || p.carbs_goal_g || p.fat_goal_g)); }
+function budgetHtml(tot) {
+  const P = FOODP(), cg = +P.calorie_goal || 0;
+  const rows = BUDGET_ROWS.filter(([, k, gk, , dv]) => (MICRO_OK || !/fiber|sugar|sodium/.test(k)) && (+P[gk] || dv)).map(([l, k, gk, u, dv, mode]) => {
+    const goal = +P[gk] || dv, v = tot[k] || 0, left = goal - v, over = mode === 'max' && left < 0, hit = mode === 'min' && left <= 0;
+    return '<tr><td>' + l + '</td><td>' + num(v) + '<span class="muted"> / ' + num(goal) + u + '</span></td><td class="' + (over ? 'over' : hit ? 'hit' : '') + '">' + (over ? num(-left) + u + ' over' : hit ? '✓ hit' : num(left) + u + (mode === 'min' ? ' to go' : ' left')) + '</td></tr>';
+  }).join('');
+  let tip = '';
+  if (cg && FOOD_DATE === todayStr()) {
+    const left = cg - (tot.calories || 0), done = new Set(FOOD_MEALS.filter(m => (m.meal_items || []).length).map(m => m.meal_name)), todo = ['Breakfast', 'Lunch', 'Dinner'].filter(n => !done.has(n)), per = todo.length ? Math.round(Math.max(0, left) / todo.length / 10) * 10 : 0;
+    tip = left < 0 ? 'Over by ' + num(-left) + ' cal — no stress. One day doesn\'t undo your progress.' : todo.length ? 'About <b style="color:var(--white)">' + num(per) + ' cal</b> each for ' + todo.map(n => n.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : left > 0 ? num(left) + ' cal left — room for a snack if you\'re hungry.' : 'Right on budget 🎯';
+  }
+  const canEdit = ME.role === 'coach' || ME.goals_self_edit;
+  return '<div class="budget"><div class="row" style="margin-bottom:6px;"><b class="grow">💰 Daily budget</b>' + (canEdit && !VIEW_AS ? '<button class="btn ghost small" onclick="openGoals(\'' + FOODWHO() + '\',true)">🎯 Edit</button>' : '') + '</div>' +
+    '<table class="bud-t"><tr><th></th><th>Eaten / goal</th><th>Left</th></tr>' + rows + '</table>' + (tip ? '<div class="muted" style="font-size:0.74rem;margin-top:6px;">' + tip + '</div>' : '') + '</div>';
 }
 function paintFood() {
   const tot = sumItems(FOOD_MEALS.flatMap(m => m.meal_items || [])), g = k => FOODP()[k] ? +FOODP()[k] : null;
@@ -1539,7 +1825,7 @@ function paintFood() {
     return '<div class="mbar"><div class="row"><span class="grow">' + l + '</span><b>' + num(v) + (goal ? '<span class="muted"> / ' + goal + u + '</span>' : u) + '</b></div><div class="bar"><i style="width:' + (goal ? Math.min(100, v / goal * 100) : 0) + '%;background:' + (goal && v > goal * 1.1 ? 'var(--red)' : col) + '"></i></div></div>'; };
   $('foodRings').innerHTML = '<div class="rings">' + ring(tot.calories, cg, 'var(--green)', 130, num(cg ? Math.abs(cg - tot.calories) : tot.calories), cg ? (tot.calories > cg ? 'OVER' : 'LEFT') : 'EATEN') +
     '<div class="mbars">' + (cg ? '<div class="muted" style="font-size:0.72rem;margin-bottom:6px;">' + num(tot.calories) + ' eaten · goal ' + cg + '</div>' : '') +
-    bar(MACROS[1], 'var(--orange)') + bar(MACROS[2], 'var(--blue)') + bar(MACROS[3], 'var(--purple)') + '</div></div>' + microsHtml(tot, !!cg) + budgetHtml(cg) + (FOOD_DATE === todayStr() ? '<div id="nextMeal" class="next-meal" onclick="openMealTiming()">' + esc(nextMealHint()) + '</div>' : '');
+    bar(MACROS[1], 'var(--orange)') + bar(MACROS[2], 'var(--blue)') + bar(MACROS[3], 'var(--purple)') + '</div></div>' + (hasBudget(FOODP()) ? budgetHtml(tot) : microsHtml(tot, false) + (ME.role === 'coach' && !VIEW_AS ? '<button class="btn ghost small block" style="margin-top:10px;" onclick="openGoals(\'' + FOODWHO() + '\',true)">🎯 Set a daily budget</button>' : ME.goals_self_edit ? '<button class="btn ghost small block" style="margin-top:10px;" onclick="openGoals(ME.id,true)">🎯 Set my daily budget</button>' : '')) + (FOOD_DATE === todayStr() ? '<div id="nextMeal" class="next-meal" onclick="openMealTiming()">' + esc(nextMealHint()) + '</div>' : '');
   $('foodList').innerHTML = MEAL_NAMES.map(n => {
     const ms = FOOD_MEALS.filter(m => (MEAL_NAMES.includes(m.meal_name) ? m.meal_name : 'Snack') === n), sub = sumItems(ms.flatMap(m => m.meal_items || [])).calories;
     return '<div class="meal-sec"><div class="row"><b class="grow">' + MEAL_IC[n] + ' ' + n + '</b><span class="muted">' + (ms.length ? num(sub) + ' cal' : '') + '</span>' +
@@ -2585,24 +2871,31 @@ function editRoutine(id) {
 async function delRoutine(id) { if (!confirm('Delete this routine?')) return; try { await must(sb.from('mobility_routines').delete().eq('id', id)); closeSheet(); renderLibrary(); } catch (e) { alert(friendlyErr(e)); } }
 
 /* ════════════════════ COACH · CLIENT GOALS ════════════════════ */
-function openGoals(cid) {
-  const c = CLIENTS.find(x => x.id === cid);
-  openSheet('<div class="eyebrow">🎯 Goals & targets</div><h2 style="margin-top:4px;">' + esc(c.full_name || c.email) + '</h2><form id="glForm">' +
-    '<label class="f" for="glSteps">Steps per day</label><input class="in" id="glSteps" type="number" min="0" max="50000" step="500" value="' + (c.step_goal ?? 8000) + '"/>' +
+function openGoals(cid, fromFood) {
+  const self = ME.role !== 'coach', c = self ? ME : (CLIENTS.find(x => x.id === cid) || (FOOD_FOR && FOOD_FOR.id === cid ? FOOD_FOR : null)); if (!c) return;
+  if (self && !c.goals_self_edit) { toast(COACH_NAME + ' sets your targets — message them to change one.'); return; }
+  const micro = hasCol(c, 'fiber_goal_g'), nums = list => '<div class="fi-nums' + (list.length === 3 ? ' fi3' : '') + '" style="margin-top:8px;">' + list.map(([id, l, v, ph]) => '<label><span>' + l + '</span><input class="in" id="' + id + '" type="number" inputmode="numeric" min="0" value="' + (v ?? '') + '" placeholder="' + (ph || '') + '"/></label>').join('') + '</div>';
+  openSheet('<div class="eyebrow">🎯 ' + (self ? 'My goals' : 'Goals & targets') + '</div><h2 style="margin-top:4px;">' + esc(self ? 'Daily targets' : (c.full_name || c.email)) + '</h2><form id="glForm">' +
+    (fromFood ? '' : '<label class="f" for="glSteps">Steps per day</label><input class="in" id="glSteps" type="number" min="0" max="50000" step="500" value="' + (c.step_goal ?? 8000) + '"/>' +
     '<label class="f" for="glWater">Water per day (oz)</label><input class="in" id="glWater" type="number" min="0" max="300" step="8" value="' + (c.water_goal_oz ?? 80) + '"/>' +
-    '<p class="muted" style="font-size:0.75rem;margin-top:6px;">Tip: a common starting point is half their body weight (lb) in ounces.</p>' +
-    (hasCol(c, 'checkin_days') ? '<label class="f" for="glCi">Check-in schedule</label><select class="in" id="glCi">' + CI_OPTS.map(([d, l]) => '<option value="' + d + '"' + (ciEvery(c) === d ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.75rem;margin-top:6px;">Weekly check-ins keep clients most accountable. It shows on their to-do list when it\'s due.</p>' : '') +
-    '<div class="grp" style="margin-top:18px;">Food targets (optional)</div><p class="muted" style="font-size:0.75rem;">Leave blank for clients who shouldn\'t see numbers to hit — they\'ll just see what they ate.</p>' +
-    '<div class="fi-nums" style="margin-top:8px;">' + [['glCal', 'Calories', c.calorie_goal], ['glP', 'Protein g', c.protein_goal_g], ['glC', 'Carbs g', c.carbs_goal_g], ['glF', 'Fat g', c.fat_goal_g]].map(([id, l, v]) =>
-      '<label><span>' + l + '</span><input class="in" id="' + id + '" type="number" inputmode="numeric" min="0" value="' + (v ?? '') + '"/></label>').join('') + '</div>' +
+    (self ? '' : '<p class="muted" style="font-size:0.75rem;margin-top:6px;">Tip: a common starting point is half their body weight (lb) in ounces.</p>') +
+    (!self && hasCol(c, 'checkin_days') ? '<label class="f" for="glCi">Check-in schedule</label><select class="in" id="glCi">' + CI_OPTS.map(([d, l]) => '<option value="' + d + '"' + (ciEvery(c) === d ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.75rem;margin-top:6px;">Weekly check-ins keep clients most accountable. It shows on their to-do list when it\'s due.</p>' : '')) +
+    '<div class="grp" style="margin-top:18px;">Daily food budget</div><p class="muted" style="font-size:0.75rem;">' + (self ? 'Your coach turned on editing for you. Big changes? Run them by ' + esc(COACH_NAME) + ' first.' : 'Leave blank for clients who shouldn\'t see numbers to hit — they\'ll just see what they ate.') + '</p>' +
+    nums([['glCal', 'Calories', c.calorie_goal], ['glP', 'Protein g', c.protein_goal_g], ['glC', 'Carbs g', c.carbs_goal_g], ['glF', 'Fat g', c.fat_goal_g]]) +
+    (micro ? nums([['glFi', 'Fiber g', c.fiber_goal_g, '28'], ['glSu', 'Sugar g max', c.sugar_goal_g, '50'], ['glNa', 'Sodium mg max', c.sodium_goal_mg, '2300']]) + '<p class="muted" style="font-size:0.7rem;margin-top:4px;">Blank = standard daily values.</p>' : '') +
+    (!self && hasCol(c, 'goals_self_edit') ? '<label class="wc" style="margin-top:14px;"><input type="checkbox" id="glSelf"' + (c.goals_self_edit ? ' checked' : '') + '/><span class="grow"><b>Let them change their own food targets</b><small class="muted" style="display:block;font-size:0.72rem;">Off = only you can. Best for most clients.</small></span></label>' : '') +
     '<button class="btn block" style="margin-top:14px;">Save goals</button><div class="msg err" id="glMsg"></div></form>');
   $('glForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const opt = id => $(id).value === '' ? null : Math.round(+$(id).value);
-    const row = { step_goal: +$('glSteps').value || 0, water_goal_oz: +$('glWater').value || 0, calorie_goal: opt('glCal'), protein_goal_g: opt('glP'), carbs_goal_g: opt('glC'), fat_goal_g: opt('glF') };
+    const opt = id => !$(id) || $(id).value === '' ? null : Math.round(+$(id).value);
+    const row = { calorie_goal: opt('glCal'), protein_goal_g: opt('glP'), carbs_goal_g: opt('glC'), fat_goal_g: opt('glF') };
+    if ($('glSteps')) { row.step_goal = +$('glSteps').value || 0; row.water_goal_oz = +$('glWater').value || 0; }
+    if (micro) Object.assign(row, { fiber_goal_g: opt('glFi'), sugar_goal_g: opt('glSu'), sodium_goal_mg: opt('glNa') });
     if ($('glCi')) row.checkin_days = +$('glCi').value;
-    try { await must(sb.from('profiles').update(row).eq('id', cid)); Object.assign(c, row); closeSheet(); toast('Goals saved ✓'); if (HUB_ID === cid) openClientHub(cid); }
-    catch (err) { $('glMsg').textContent = /goal/.test(err.message) ? 'Run the latest database script in Supabase first.' : friendlyErr(err); }
+    if ($('glSelf')) row.goals_self_edit = $('glSelf').checked;
+    try { await must(sb.from('profiles').update(row).eq('id', cid)); Object.assign(c, row); if (FOOD_FOR && FOOD_FOR.id === cid) Object.assign(FOOD_FOR, row); closeSheet(); toast('Goals saved ✓');
+      if (TAB === 'food' || fromFood) paintFood(); else if (HUB_ID === cid) openClientHub(cid); }
+    catch (err) { $('glMsg').textContent = /coach sets/.test(err.message) ? err.message : /goal/.test(err.message) ? 'Run the latest database script in Supabase first.' : friendlyErr(err); }
   });
 }
 
@@ -3204,10 +3497,17 @@ async function renderClientHome() {
   const first = (ME.full_name || '').split(' ')[0] || 'there';
   $('screen').innerHTML = '<div class="eyebrow">Welcome back</div><h1>Hey ' + esc(first) + ' 👋</h1>' +
     '<div class="row" style="margin-bottom:14px;"><button class="btn ghost small grow" onclick="openAddCardio()">+ Cardio</button><button class="btn ghost small grow" onclick="openAddMobility()">+ Mobility</button><button class="btn ghost small grow" onclick="go(\'food\')">+ Food</button></div>' +
-    '<div id="todoBox"></div><div id="homeAlerts"></div><div id="todayBox"></div><div id="habBox"></div><div id="chBox"></div><div id="myProg"><div class="empty">Loading your program…</div></div>';
+    '<div id="pkgBox"></div><div id="todoBox"></div><div id="homeAlerts"></div><div id="todayBox"></div><div id="habBox"></div><div id="chBox"></div><div id="myProg"><div class="empty">Loading your program…</div></div>';
   TODO_X = null; loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
-  paintHomeAlerts(); loadTodoExtras();
+  paintHomeAlerts(); loadTodoExtras(); paintClientPkg();
   renderGoalsBox();
+  loadMyProg('home');
+}
+function renderProgramTab() {
+  $('screen').innerHTML = '<div id="myProg" style="margin-top:6px;"><div class="empty">Loading your program…</div></div>';
+  loadMyProg('program');
+}
+async function loadMyProg(tab) {
   const ck = 'coachos_myp_' + ME.id, me = ME.id;
   const show = () => {
     try { MY_PHASE = +localStorage.getItem('coachos_phase_' + MYP.program.id) || null; } catch (e) {}
@@ -3230,7 +3530,7 @@ async function renderClientHome() {
     P.recent = recent; P.lastDone = ((last && last.data) || []).filter(x => ids.has(x.program_day_id)).slice(0, 20);
     MYP = P; if (!VIEW_AS) { try { localStorage.setItem(ck, JSON.stringify(P)); } catch (e) {} }
   } catch (e) { if (!MYP && $('myProg')) $('myProg').innerHTML = '<div class="empty">' + esc(friendlyErr(e)) + '</div>'; return; }
-  if (TAB !== 'home') return;
+  if (TAB !== tab) return;
   show();
 }
 function paintMyProgram() {
@@ -3406,6 +3706,7 @@ async function saveSets(pexId) {
     WK.sets = WK.sets.filter(s => s.program_exercise_id !== pexId).concat(rows.map(r => Object.assign({ program_exercise_id: pexId }, r)));
     b.textContent = 'Saved ✓ — update';
     const rest = x.rest_seconds; if (rest && rows.length) startRest(rest);
+    checkPR(name, rows, log.id);
   } catch (e) { b.textContent = 'Couldn\'t save — tap to retry'; toast(friendlyErr(e)); }
   b.disabled = false;
 }
@@ -3415,7 +3716,8 @@ async function toggleDayCompleted() {
     const log = await ensureLog(), val = !log.day_completed;
     await must(sb.from('workout_logs').update({ day_completed: val, completed_at: val ? new Date().toISOString() : null }).eq('id', log.id));
     log.day_completed = val;
-    if (val) { MYP.recent.push({ program_day_id: WK.day.id, log_date: WK.date, day_completed: true }); audioDing('done'); endWorkoutMode(); toast(LOG_FOR ? 'Session saved to ' + LOG_FOR_NAME + '\'s history ✓' : 'Day completed 💪 Your coach has been notified.'); }
+    if (val) { MYP.recent.push({ program_day_id: WK.day.id, log_date: WK.date, day_completed: true }); audioDing('done'); endWorkoutMode(); toast(LOG_FOR ? 'Session saved to ' + LOG_FOR_NAME + '\'s history ✓' : 'Day completed 💪 Your coach has been notified.');
+      if (LOG_FOR) offerUseSession(LOG_FOR, LOG_FOR_NAME); else checkMilestone(); }
     else MYP.recent = MYP.recent.filter(r => !(r.program_day_id === WK.day.id && r.log_date === WK.date));
     paintWorkout();
   } catch (e) { toast(friendlyErr(e)); b.disabled = false; }
