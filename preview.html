@@ -753,7 +753,7 @@ async function enablePush(btn) {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.data.key) });
     const r = await sb.functions.invoke('push', { body: { action: 'subscribe', sub: sub.toJSON() } });
     if (r.error || (r.data && r.data.error)) throw new Error('Couldn\'t turn on alerts. Try again.');
-    if (hasCol(ME, 'remind_hour') && ME.remind_hour == null) { const hr = ME.role === 'coach' ? 8 : 9; const u = await sb.from('profiles').update({ remind_hour: hr }).eq('id', ME.id); if (!u.error) ME.remind_hour = hr; }
+    if (ME.remind_hour == null) { const hr = ME.role === 'coach' ? 8 : 9; const u = await sb.from('profiles').update({ remind_hour: hr }).eq('id', ME.id); if (!u.error) ME.remind_hour = hr; }
     closeSheet(); toast('🔔 Alerts on'); sb.functions.invoke('push', { body: { action: 'test' } });
   } catch (e) { toast(e.message || 'Couldn\'t turn on alerts.'); if (btn) { btn.disabled = false; btn.textContent = '🔔 Turn on alerts'; } }
   if (TAB === 'account') renderAccount(); else if (TAB === 'home') paintHomeAlerts();
@@ -770,7 +770,7 @@ async function paintPushCard() {
   if (!$('pushRow')) return; const st = await pushState(); const box = $('pushRow'); if (!box) return;
   const who = ME.role === 'coach' ? 'a client messages you' : esc(COACH_NAME) + ' messages you';
   const hrs = [[null, 'Off'], [6, '6 AM'], [7, '7 AM'], [8, '8 AM'], [9, '9 AM'], [10, '10 AM'], [12, '12 PM'], [15, '3 PM'], [17, '5 PM'], [18, '6 PM'], [19, '7 PM'], [20, '8 PM']];
-  const remind = hasCol(ME, 'remind_hour') ? '<label class="f" for="rmHr" style="margin-top:12px;">' + (ME.role === 'coach' ? 'Morning summary of who needs you' : 'Daily reminder') + '</label><select class="in" id="rmHr" onchange="setRemindHour(this.value)">' + hrs.map(([v, l]) => '<option value="' + (v ?? '') + '"' + ((ME.remind_hour ?? null) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.72rem;margin-top:4px;">' + (ME.role === 'coach' ? 'Only sent when someone needs you.' : 'Skipped on days you\'ve already trained. Never more than one a day.') + '</p>' : '';
+  const remind = true ? '<label class="f" for="rmHr" style="margin-top:12px;">' + (ME.role === 'coach' ? 'Morning summary of who needs you' : 'Daily reminder') + '</label><select class="in" id="rmHr" onchange="setRemindHour(this.value)">' + hrs.map(([v, l]) => '<option value="' + (v ?? '') + '"' + ((ME.remind_hour ?? null) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.72rem;margin-top:4px;">' + (ME.role === 'coach' ? 'Only sent when someone needs you.' : 'Skipped on days you\'ve already trained. Never more than one a day.') + '</p>' : '';
   const body = { on: '<span class="muted" style="font-size:0.8rem;">On ✅ You\'ll get a buzz when ' + who + ' — it shows on Apple Watch too.</span>' + remind + '<div class="row" style="margin-top:8px;"><button class="btn ghost small grow" onclick="testPush()">Send a test</button><button class="btn ghost small" onclick="disablePush()">Turn off</button></div>',
     off: '<span class="muted" style="font-size:0.8rem;">Get a buzz when ' + who + '. Shows on Apple Watch too.</span><button class="btn block" style="margin-top:8px;" onclick="enablePush(this)">🔔 Turn on alerts</button>',
     'ios-home': '<span class="muted" style="font-size:0.8rem;">' + IOS_STEPS + '</span>',
@@ -1355,7 +1355,7 @@ async function boot() {
   startUnreadWatch();
   const op = (location.search.match(/[?&]open=(\w+)/) || [])[1];
   if (op && SCREENS[op] && (TABS[ME.role].some(t => t[0] === op) || op === 'messages')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go(op), 50); }
-  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && hasCol(ME, 'tz') && ME.tz !== tz) sb.from('profiles').update({ tz }).eq('id', ME.id).then(r => { if (!r.error) ME.tz = tz; }); } catch (e) {}
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && ME.tz !== tz) sb.from('profiles').update({ tz }).eq('id', ME.id).then(r => { if (!r.error) ME.tz = tz; }); } catch (e) {}
   if (ME.role === 'coach') autoStarter();
 }
 /* A brand-new coach never sees an empty library: fill the starter library once, only if it has no exercises at all. */
