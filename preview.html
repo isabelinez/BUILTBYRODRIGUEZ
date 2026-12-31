@@ -619,7 +619,7 @@ const TOUR = {
   coach: [
     { sel: '#screen .btn.block', tab: 'clients', t: '👥 Add clients', d: 'Create a login for each client. You get a ready-to-send message with their link, email and password.' },
     { sel: '#clientList .client-row', tab: 'clients', t: '👤 Tap a client', d: 'Opens their page with everything: today at a glance, log their session, program, calendar, progress, food, goals, and account options.' },
-    { sel: '[data-tab=business]', tab: 'clients', t: '💼 Business', d: 'Who needs you today: clients slipping, renewals coming up, wins to celebrate, and your leads. One tap sends a ready-made message.' },
+    { sel: '[data-tab=business]', tab: 'clients', t: '💼 Business', d: 'Who needs you today: clients slipping, wins to celebrate, referrals to ask for, and your leads. One tap sends a ready-made message.' },
     { sel: '[data-tab=library]', tab: 'clients', t: '📚 Library', d: 'Your exercises, HIIT workouts and mobility routines. Tap the starter button once to load everything ready-made.' },
     { sel: '[data-tab=programs]', tab: 'clients', t: '🗂️ Programs', d: '2 to 5-day templates with phases, warm-ups and cool-downs. Edit, copy, and assign to any client — they get their own copy.' },
     { sel: '[data-tab=account]', tab: 'clients', t: '⚙️ Account', d: 'Your password, language, and this tour.' }
@@ -925,6 +925,7 @@ async function checkPR(name, rows, logId) {
 }
 /* ── packages: sessions left / monthly renewals ── */
 let PKG_OK = true;
+const SHOW_PACKAGES = false;   // packages & renewals hidden (turn on later if you sell your own packages)
 const pkgLeft = p => p && p.kind === 'sessions' && p.sessions_total != null ? Math.max(0, p.sessions_total - (p.sessions_used || 0)) : null;
 const daysTo = d => d ? Math.round((new Date(d + 'T12:00:00') - new Date(todayStr() + 'T12:00:00')) / 864e5) : null;
 function pkgDue(p) { if (!p) return false; const l = pkgLeft(p), dt = daysTo(p.expires_on); return (l != null && l <= 2) || (dt != null && dt <= 14); }
@@ -942,6 +943,7 @@ async function activePkg(cid) {
 }
 async function paintHubPkg(cid) { const p = await activePkg(cid), el = $('hubPkg'); if (!el) return; el.innerHTML = p ? (pkgDue(p) ? '<b style="color:#f87171">' : '') + esc(pkgLeft(p) != null ? pkgLeft(p) + ' sessions left' : p.expires_on ? 'Renews ' + fmtDate(p.expires_on) : 'Active') + (pkgDue(p) ? '</b>' : '') : 'Add sessions or plan'; }
 async function paintClientPkg() {
+  if (!SHOW_PACKAGES) { if ($('pkgBox')) $('pkgBox').innerHTML = ''; return; }
   if (!$('pkgBox')) return; const p = await activePkg(ME.id), box = $('pkgBox'); if (!box || TAB !== 'home') return;
   if (!p) { box.innerHTML = ''; return; }
   const due = pkgDue(p);
@@ -996,6 +998,7 @@ async function usePkgSession(id, d, cid) {
   try { await must(sb.from('client_packages').update({ sessions_used: used }).eq('id', id)); toast(d > 0 ? 'Session used ✓ ' + Math.max(0, p.sessions_total - used) + ' left' : 'Undone'); BIZ = null; openPackage(cid); paintHubPkg(cid); } catch (e) { toast(friendlyErr(e)); }
 }
 async function offerUseSession(cid, name) {
+  if (!SHOW_PACKAGES) return;
   const p = await activePkg(cid); if (!p || pkgLeft(p) == null || pkgLeft(p) <= 0) return;
   setTimeout(async () => {
     if (!confirm('Take 1 session off ' + (name || 'their') + '\'s package? (' + pkgLeft(p) + ' left now)')) return;
@@ -1074,10 +1077,10 @@ function paintBiz() {
   const B = BIZ, box = $('bizBody'); if (!box) return;
   if (!B) { box.innerHTML = '<div class="empty">Loading…</div>'; loadBiz().then(() => { if (TAB === 'business' && BIZ) paintBiz(); }); return; }
   document.querySelectorAll('#bizSeg button').forEach((b, i) => b.classList.toggle('on', ['today', 'clients', 'leads'][i] === BIZ_TAB));
-  const R = B.rows, act = R.length, risk = R.filter(r => r.risk === 'red'), slip = R.filter(r => r.risk === 'yellow'), due = R.filter(r => r.due), trainedWk = R.filter(r => r.dsl != null && r.dsl < 7).length;
+  const R = B.rows, act = R.length, risk = R.filter(r => r.risk === 'red'), slip = R.filter(r => r.risk === 'yellow'), due = SHOW_PACKAGES ? R.filter(r => r.due) : [], trainedWk = R.filter(r => r.dsl != null && r.dsl < 7).length;
   const upForRenewal = due.reduce((a, r) => a + (+(r.p && r.p.price) || 0), 0), fu = (B.leads || []).filter(l => !['won', 'lost'].includes(l.stage) && l.next_follow_up && l.next_follow_up <= todayStr());
   const name = c => '<b class="notranslate" translate="no">' + esc(c.full_name || c.email) + '</b>';
-  const kpis = '<div class="kpis">' + [[act ? Math.round(trainedWk / act * 100) + '%' : '–', 'trained this week'], [risk.length, 'at risk'], [due.length, 'renewals due' + (upForRenewal ? ' · $' + num(upForRenewal) : '')], [B.leads ? fu.length : '–', 'leads to follow up']].map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('') + '</div>';
+  const kpis = '<div class="kpis">' + [[act ? Math.round(trainedWk / act * 100) + '%' : '–', 'trained this week'], [risk.length, 'at risk'], (SHOW_PACKAGES ? [due.length, 'renewals due' + (upForRenewal ? ' · $' + num(upForRenewal) : '')] : [R.filter(r => r.wins.length).length, 'wins to celebrate']), [B.leads ? fu.length : '–', 'leads to follow up']].map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('') + '</div>';
   if (!MSG_READY) { box.innerHTML = kpis + '<div class="card soon"><p class="muted">Run the latest database update to turn on messages and one-tap follow-ups.</p></div>'; return; }
   if (BIZ_TAB === 'today') {
     const card = (r, why, btns) => '<div class="card biz-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="row"><span class="dot-' + r.risk + '"></span>' + name(r.c) + '<span class="grow"></span><span class="muted" style="font-size:0.7rem;">' + (r.lastTouch ? 'msg ' + esc(msgWhen(r.lastTouch, true)) : '') + '</span></div>' + (why ? '<div class="flags" style="margin:4px 0 8px;">' + why + '</div>' : '') + '<div class="row" style="gap:6px;flex-wrap:wrap;">' + btns + '</div></div>';
@@ -1094,7 +1097,7 @@ function paintBiz() {
     box.innerHTML = h;
   } else if (BIZ_TAB === 'clients') {
     box.innerHTML = kpis + '<p class="muted" style="font-size:0.78rem;margin:10px 0 8px;">Engagement score = workouts, logging and replies over the last 2 weeks. Lowest first.</p>' +
-      R.slice().sort((a, b) => a.score - b.score).map(r => '<button class="card client-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="client"><div class="score-pill ' + r.risk + '">' + r.score + '</div><div class="grow" style="min-width:0;flex:1;text-align:left;"><div class="name notranslate" translate="no">' + esc(r.c.full_name || r.c.email) + '</div><div class="email">' + r.w14 + ' workouts / 2 wks · logged ' + r.logDays + '/7 days' + (r.streak >= 2 ? ' · 🔥 ' + r.streak + ' wk' : '') + (r.p ? ' · 📦 ' + esc(pkgLeft(r.p) != null ? pkgLeft(r.p) + ' left' : 'plan') : '') + '</div></div><span class="chev">›</span></div></button>').join('');
+      R.slice().sort((a, b) => a.score - b.score).map(r => '<button class="card client-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="client"><div class="score-pill ' + r.risk + '">' + r.score + '</div><div class="grow" style="min-width:0;flex:1;text-align:left;"><div class="name notranslate" translate="no">' + esc(r.c.full_name || r.c.email) + '</div><div class="email">' + r.w14 + ' workouts / 2 wks · logged ' + r.logDays + '/7 days' + (r.streak >= 2 ? ' · 🔥 ' + r.streak + ' wk' : '') + (r.p && SHOW_PACKAGES ? ' · 📦 ' + esc(pkgLeft(r.p) != null ? pkgLeft(r.p) + ' left' : 'plan') : '') + '</div></div><span class="chev">›</span></div></button>').join('');
   } else {
     if (!B.leads) { box.innerHTML = kpis + '<div class="card soon"><p class="muted">Leads need one setup step (the latest database update).</p></div>'; return; }
     const open = B.leads.filter(l => !['won', 'lost'].includes(l.stage)), won = B.leads.filter(l => l.stage === 'won').length, closed = won + B.leads.filter(l => l.stage === 'lost').length;
@@ -1494,7 +1497,7 @@ async function openClientHub(cid) {
       tile('🎯', 'Goals & targets', 'Steps, water, check-ins', "openGoals('" + cid + "')") +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[cid] ? '<b style="color:#f87171">' + UNREAD[cid] + ' new</b>' : 'Chat with them', "openThread('" + cid + "')", !!UNREAD[cid]) : '') +
       tile('👀', 'View as client', 'See exactly what they see', "viewAsClient('" + cid + "')") +
-      (PKG_OK ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
+      (PKG_OK && SHOW_PACKAGES ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
     '</div>' +
     '<div class="grp">Account</div><div class="card hub-acct">' +
       '<button class="row-btn" onclick="openResend(\'' + cid + '\')">📨 Resend their link<span class="chev">›</span></button>' +
@@ -1511,7 +1514,7 @@ async function openClientHub(cid) {
     sb.from('workout_logs').select('log_date, title').eq('client_id', cid).eq('day_completed', true).order('log_date', { ascending: false }).limit(1)
   ]);
   if (HUB_ID !== cid || !$('hubSnap')) return;
-  paintHubPkg(cid);
+  if (SHOW_PACKAGES) paintHubPkg(cid);
   const d = (dl.data || [])[0] || {}, r = (rl.data || [])[0], items = (ml.data || []).flatMap(m => m.meal_items || []);
   const cal = items.reduce((a, x) => a + (+x.calories || 0), 0), pro = items.reduce((a, x) => a + (+x.protein_g || 0), 0), lw = (last.data || [])[0];
   const box = (v, l) => '<div><b>' + v + '</b><span>' + l + '</span></div>';
