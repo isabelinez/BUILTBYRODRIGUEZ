@@ -729,7 +729,7 @@ const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mod
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').then(r => { SW_REG = r; }).catch(() => {});
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.open === 'messages' && ME) go('messages'); });
+  navigator.serviceWorker.addEventListener('message', e => { const o = e.data && e.data.open; if (o && ME && SCREENS[o] && !VIEW_AS) go(o); });
 }
 async function pushState() {
   if (!pushSupported()) return isIOS && !isStandalone() ? 'ios-home' : 'unsupported';
@@ -753,6 +753,7 @@ async function enablePush(btn) {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.data.key) });
     const r = await sb.functions.invoke('push', { body: { action: 'subscribe', sub: sub.toJSON() } });
     if (r.error || (r.data && r.data.error)) throw new Error('Couldn\'t turn on alerts. Try again.');
+    if (ME.remind_hour == null) { const hr = ME.role === 'coach' ? 8 : 9; const u = await sb.from('profiles').update({ remind_hour: hr }).eq('id', ME.id); if (!u.error) ME.remind_hour = hr; }
     closeSheet(); toast('🔔 Alerts on'); sb.functions.invoke('push', { body: { action: 'test' } });
   } catch (e) { toast(e.message || 'Couldn\'t turn on alerts.'); if (btn) { btn.disabled = false; btn.textContent = '🔔 Turn on alerts'; } }
   if (TAB === 'account') renderAccount(); else if (TAB === 'home') paintHomeAlerts();
@@ -762,12 +763,15 @@ async function disablePush() {
     if (sub) { await sb.functions.invoke('push', { body: { action: 'unsubscribe', endpoint: sub.endpoint } }); await sub.unsubscribe(); } } catch (e) {}
   toast('Alerts off'); renderAccount();
 }
+async function setRemindHour(v) { const hr = v === '' ? null : +v; const r = await sb.from('profiles').update({ remind_hour: hr }).eq('id', ME.id); if (r.error) toast(friendlyErr(r.error)); else { ME.remind_hour = hr; toast(hr == null ? 'Reminders off' : 'Reminder set ✓'); } }
 function testPush() { sb.functions.invoke('push', { body: { action: 'test' } }).then(r => toast(r.data && r.data.sent ? 'Test sent — check your phone 📲' : 'No phone found — tap Turn off, then Turn on again.')); }
 const IOS_STEPS = 'On iPhone, alerts work from the home-screen app: tap <b>Share</b> (the square with the ⬆️ arrow) → <b>Add to Home Screen</b>, open the app from that new icon, then turn alerts on.';
 async function paintPushCard() {
   if (!$('pushRow')) return; const st = await pushState(); const box = $('pushRow'); if (!box) return;
   const who = ME.role === 'coach' ? 'a client messages you' : esc(COACH_NAME) + ' messages you';
-  const body = { on: '<span class="muted" style="font-size:0.8rem;">On ✅ You\'ll get a buzz when ' + who + ' — it shows on Apple Watch too.</span><div class="row" style="margin-top:8px;"><button class="btn ghost small grow" onclick="testPush()">Send a test</button><button class="btn ghost small" onclick="disablePush()">Turn off</button></div>',
+  const hrs = [[null, 'Off'], [6, '6 AM'], [7, '7 AM'], [8, '8 AM'], [9, '9 AM'], [10, '10 AM'], [12, '12 PM'], [15, '3 PM'], [17, '5 PM'], [18, '6 PM'], [19, '7 PM'], [20, '8 PM']];
+  const remind = true ? '<label class="f" for="rmHr" style="margin-top:12px;">' + (ME.role === 'coach' ? 'Morning summary of who needs you' : 'Daily reminder') + '</label><select class="in" id="rmHr" onchange="setRemindHour(this.value)">' + hrs.map(([v, l]) => '<option value="' + (v ?? '') + '"' + ((ME.remind_hour ?? null) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.72rem;margin-top:4px;">' + (ME.role === 'coach' ? 'Only sent when someone needs you.' : 'Skipped on days you\'ve already trained. Never more than one a day.') + '</p>' : '';
+  const body = { on: '<span class="muted" style="font-size:0.8rem;">On ✅ You\'ll get a buzz when ' + who + ' — it shows on Apple Watch too.</span>' + remind + '<div class="row" style="margin-top:8px;"><button class="btn ghost small grow" onclick="testPush()">Send a test</button><button class="btn ghost small" onclick="disablePush()">Turn off</button></div>',
     off: '<span class="muted" style="font-size:0.8rem;">Get a buzz when ' + who + '. Shows on Apple Watch too.</span><button class="btn block" style="margin-top:8px;" onclick="enablePush(this)">🔔 Turn on alerts</button>',
     'ios-home': '<span class="muted" style="font-size:0.8rem;">' + IOS_STEPS + '</span>',
     blocked: '<span class="muted" style="font-size:0.8rem;">Alerts are blocked. Turn them on in your phone\'s Settings → Notifications for this app.</span>',
@@ -1349,7 +1353,9 @@ async function boot() {
   go(ME.role === 'coach' ? 'clients' : 'home');
   maybeStartTour();
   startUnreadWatch();
-  if (/[?&]open=messages/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go('messages'), 50); }
+  const op = (location.search.match(/[?&]open=(\w+)/) || [])[1];
+  if (op && SCREENS[op] && (TABS[ME.role].some(t => t[0] === op) || op === 'messages')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go(op), 50); }
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && ME.tz !== tz) sb.from('profiles').update({ tz }).eq('id', ME.id).then(r => { if (!r.error) ME.tz = tz; }); } catch (e) {}
   if (ME.role === 'coach') autoStarter();
 }
 /* A brand-new coach never sees an empty library: fill the starter library once, only if it has no exercises at all. */
