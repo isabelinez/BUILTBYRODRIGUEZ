@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#0A0A0A"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="icon-180.png"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <title>Built By Rodriguez</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -15,8 +18,14 @@
   --black: #0A0A0A; --dark: #111; --card: #161616; --card2: #1c1c1c; --line: #2a2a2a;
   --orange: #FF6B00; --orange-rgb: 255,107,0; --orange-dim: rgba(var(--orange-rgb),0.12); --white: #fff; --light: #EFEFEF; --grey: #8a8a8a; --grey2: #555;
   --green: #22c55e; --red: #ef4444; --blue: #4da3ff; --purple: #c084fc;
-  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px); --on-acc: #0A0A0A;
 }
+html[data-theme="light"] { --black: #F3F3F5; --dark: #FFFFFF; --card: #FFFFFF; --card2: #F6F6F8; --line: #E2E2E7; --white: #121214; --light: #2B2B30; --grey: #6C6C74; --grey2: #B9B9C1; color-scheme: light; }
+html[data-theme="light"] .chip.off, html[data-theme="light"] .bar, html[data-theme="light"] .home-toggle i, html[data-theme="light"] .rw-tier { background: #ECECF0; }
+html[data-theme="light"] .dots i:not(.on) { background: #D4D4DA; }
+html[data-theme="light"] .card, html[data-theme="light"] .hub-tile { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+html[data-theme="light"] .nb { box-shadow: 0 0 0 2px var(--black); }
+html[data-theme="light"] .sheet .x { border-color: var(--line); }
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { background: var(--black); color: var(--white); font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 body { min-height: 100vh; min-height: 100dvh; }
@@ -49,7 +58,7 @@ input.in, select.in, textarea.in { width: 100%; background: var(--dark); border:
 input.in:focus, select.in:focus, textarea.in:focus { border-color: var(--orange); outline: none; }
 .row { display: flex; gap: 8px; align-items: center; }
 .row > .grow { flex: 1; min-width: 0; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 18px; border-radius: 8px; border: none; background: var(--orange); color: var(--black); font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 18px; border-radius: 8px; border: none; background: var(--orange); color: var(--on-acc); font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; }
 .btn.block { width: 100%; }
 .btn.ghost { background: transparent; color: var(--light); border: 1px solid #333; }
 .btn.small { min-height: 36px; padding: 0 12px; font-size: 0.68rem; }
@@ -102,7 +111,7 @@ nav.tabs button.on .ic { filter: none; opacity: 1; }
 .cd.done { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.45); }
 .cd.today.done { border-color: var(--orange); }
 .cn { font-size: 0.82rem; font-weight: 700; }
-.ck { position: absolute; top: 2px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: var(--black); font-size: 0.62rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.ck { position: absolute; top: 2px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: var(--on-acc); font-size: 0.62rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 .ck.mini { position: static; display: inline-flex; }
 .dots { margin-top: auto; display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
 .dots i, .cal-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
@@ -125,7 +134,7 @@ nav.tabs button.on .ic { filter: none; opacity: 1; }
 .toast.on { opacity: 1; transform: translateX(-50%); }
 .pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .pk { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #333; background: var(--dark); color: var(--light); font-size: 0.82rem; font-weight: 600; }
-.pk.on { background: var(--orange); border-color: var(--orange); color: var(--black); }
+.pk.on { background: var(--orange); border-color: var(--orange); color: var(--on-acc); }
 .xbtn { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid #333; background: transparent; color: var(--grey); font-size: 0.85rem; margin-left: 6px; }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .three .f { display: block; margin: 12px 0 6px; }
@@ -134,7 +143,7 @@ nav.tabs button.on .ic { filter: none; opacity: 1; }
 .grp { font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); margin: 18px 0 8px; }
 .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
 .seg button { flex: 1; min-height: 40px; border: none; border-radius: 8px; background: none; color: var(--grey); font-weight: 700; font-size: 0.82rem; }
-.seg button.on { background: var(--orange); color: var(--black); }
+.seg button.on { background: var(--orange); color: var(--on-acc); }
 .spinner { width: 40px; height: 40px; margin: 24px auto 12px; border-radius: 50%; border: 4px solid #333; border-top-color: var(--orange); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* food */
@@ -146,7 +155,7 @@ nav.tabs button.on .ic { filter: none; opacity: 1; }
 /* programs */
 .phases { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
 .phases button { flex-shrink: 0; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid #333; background: var(--card); color: var(--light); font-weight: 700; font-size: 0.78rem; }
-.phases button.on { background: var(--orange); border-color: var(--orange); color: var(--black); }
+.phases button.on { background: var(--orange); border-color: var(--orange); color: var(--on-acc); }
 .day-card.hiit { border-color: rgba(239,68,68,0.4); }
 .pe-row { display: flex; align-items: center; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
 .pe-row b { display: block; font-size: 0.86rem; }
@@ -186,6 +195,7 @@ details { margin-top: 6px; } summary { font-size: 0.75rem; color: var(--grey); c
 .rcs { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: 0.82rem; color: var(--grey); }
 .rc b { color: var(--white); }
 nav.tabs button { font-size: 0.56rem; }
+nav.tabs button:nth-last-child(n+7), nav.tabs button:nth-last-child(n+7) ~ button { font-size: 0.5rem; letter-spacing: 0.3px; padding-left: 0; padding-right: 0; }
 /* client page */
 .client-row { display: block; width: 100%; color: var(--white); text-align: left; }
 .client-row .chev { margin-left: 6px; }
@@ -205,7 +215,7 @@ nav.tabs button { font-size: 0.56rem; }
 /* coach logging */
 .log-for { background: rgba(var(--orange-rgb),0.12); border: 1px solid rgba(var(--orange-rgb),0.45); color: var(--light); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; margin-bottom: 12px; }
 /* tara features */
-.lbl { display: inline-block; min-width: 26px; text-align: center; font-size: 0.68rem; font-weight: 800; color: var(--black); background: var(--orange); border-radius: 5px; padding: 2px 5px; margin-right: 2px; vertical-align: 1px; }
+.lbl { display: inline-block; min-width: 26px; text-align: center; font-size: 0.68rem; font-weight: 800; color: var(--on-acc); background: var(--orange); border-radius: 5px; padding: 2px 5px; margin-right: 2px; vertical-align: 1px; }
 .swap-opt { display: block; width: 100%; text-align: left; background: var(--dark); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; color: var(--white); }
 .swap-opt small { display: block; font-size: 0.66rem; color: var(--grey); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; } .swap-opt b { font-size: 0.95rem; }
 .swap-opt.on { border-color: var(--green); background: rgba(34,197,94,0.08); }
@@ -213,12 +223,73 @@ nav.tabs button { font-size: 0.56rem; }
 .swap-tag { font-size: 0.72rem; color: var(--blue); font-weight: 700; margin-top: 3px; }
 .home-toggle { display: flex; align-items: center; gap: 12px; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; color: var(--white); text-align: left; }
 .home-toggle > span:first-child { font-size: 1.5rem; } .home-toggle small { display: block; color: var(--grey); font-size: 0.74rem; }
-.home-toggle i { font-style: normal; font-size: 0.68rem; font-weight: 800; padding: 5px 10px; border-radius: 99px; background: #222; color: var(--grey); } .home-toggle.on { border-color: var(--green); } .home-toggle.on i { background: var(--green); color: var(--black); }
+.home-toggle i { font-style: normal; font-size: 0.68rem; font-weight: 800; padding: 5px 10px; border-radius: 99px; background: #222; color: var(--grey); } .home-toggle.on { border-color: var(--green); } .home-toggle.on i { background: var(--green); color: var(--on-acc); }
 .up-hint { font-size: 0.76rem; color: var(--green); font-weight: 700; margin-top: 4px; }
 .cues { margin: 6px 0 0 18px; font-size: 0.8rem; color: var(--light); line-height: 1.5; }
 select.in.rpe { width: 112px; flex: none; min-height: 40px; padding: 6px 8px; font-size: 0.8rem; } #screen .row .in.grow { min-height: 40px; }
 .card.fin { border-color: rgba(239,68,68,0.4); }
-.chip.up { color: var(--black); background: var(--orange); }
+.chip.up { color: var(--on-acc); background: var(--orange); }
+
+/* messages · to-do · view-as */
+.hdr-btn { position: relative; margin-left: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--white); font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nb { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 0.66rem; font-weight: 800; line-height: 18px; text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--black); }
+nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: calc(50% - 22px); }
+.thread { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; }
+.bub { max-width: 82%; padding: 9px 12px; border-radius: 16px; font-size: 0.92rem; line-height: 1.35; white-space: pre-wrap; word-wrap: break-word; }
+.bub.me { align-self: flex-end; background: var(--orange); color: var(--on-acc); border-bottom-right-radius: 4px; }
+.bub.them { align-self: flex-start; background: var(--card); border: 1px solid var(--line); color: var(--white); border-bottom-left-radius: 4px; }
+.bub small { display: block; font-size: 0.62rem; opacity: 0.65; margin-top: 3px; }
+.tday { align-self: center; font-size: 0.62rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--grey); margin: 10px 0 2px; }
+.composer { position: sticky; bottom: calc(66px + var(--safe-b)); background: var(--black); padding: 8px 0 4px; display: flex; gap: 8px; align-items: flex-end; }
+.composer textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; }
+.qreps { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.qreps button { flex-shrink: 0; background: var(--card); border: 1px solid var(--line); color: var(--light); border-radius: 16px; padding: 6px 11px; font-size: 0.75rem; }
+.inbox-row .snip { color: var(--grey); font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.micros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.micros div { background: var(--dark); border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; text-align: center; }
+.micros b { display: block; font-size: 0.9rem; } .micros span { font-size: 0.6rem; color: var(--grey); font-weight: 700; }
+.micros .hi { border-color: rgba(239,68,68,0.5); } .micros .hi b { color: var(--red); } .micros .good { border-color: rgba(34,197,94,0.5); } .micros .good b { color: var(--green); }
+.budget { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bud-t { width: 100%; border-collapse: collapse; font-size: 0.82rem; } .bud-t th { font-size: 0.6rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); text-align: left; padding: 0 0 4px; } .bud-t td { padding: 6px 0; border-top: 1px solid var(--line); } .bud-t td:first-child { font-weight: 700; } .bud-t td:last-child, .bud-t th:last-child { text-align: right; font-weight: 700; } .bud-t .over { color: var(--red); } .bud-t .hit { color: var(--green); }
+.bud-eq { display: flex; align-items: center; gap: 6px; text-align: center; } .bud-eq div { flex: 1; } .bud-eq b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; line-height: 1.1; } .bud-eq span { font-size: 0.6rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); } .bud-eq i { font-style: normal; color: var(--grey); font-weight: 800; }
+.fi-nums.fi3 { grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+.ph-day { font-size: 0.62rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--grey); margin: 14px 0 6px; }
+.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ph { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--dark); padding: 0; color: var(--grey); font-size: 1.4rem; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph i { position: absolute; left: 4px; bottom: 4px; font-style: normal; font-size: 0.58rem; font-weight: 800; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 6px; border-radius: 4px; }
+.ph-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.ph-cmp img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; display: block; cursor: pointer; }
+.ph-cmp span { display: block; text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--grey); margin-top: 4px; }
+.ph-new { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.ph-new img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; display: block; } .ph-new .in { margin-top: 4px; padding: 6px; min-height: 36px; font-size: 0.8rem; }
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
+.kpis div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .kpis b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 2rem; line-height: 1; color: var(--orange); } .kpis span { font-size: 0.68rem; font-weight: 700; color: var(--grey); text-transform: uppercase; letter-spacing: 0.5px; }
+.biz-row { cursor: pointer; } .biz-row .btn.small { min-height: 36px; font-size: 0.72rem; }
+.dot-red, .dot-yellow, .dot-green { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; } .dot-red { background: #ef4444; } .dot-yellow { background: #eab308; } .dot-green { background: var(--green); }
+.score-pill { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
+.score-pill.red { background: rgba(239,68,68,0.15); color: #f87171; } .score-pill.yellow { background: rgba(234,179,8,0.15); color: #eab308; } .score-pill.green { background: rgba(34,197,94,0.15); color: var(--green); }
+.pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; text-align: center; } .pipe div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; } .pipe b { display: block; font-size: 1.2rem; } .pipe span { font-size: 0.58rem; font-weight: 700; color: var(--grey); text-transform: uppercase; }
+.lead .btn.small { min-height: 34px; font-size: 0.7rem; padding: 0 10px; }
+.affirm { color: var(--grey); font-size: 0.88rem; margin: 0 0 16px; }
+.quick { display: flex; gap: 8px; margin-top: 14px; } .quick button { flex: 1; background: var(--card); border: 1px solid var(--line); color: var(--light); border-radius: 12px; padding: 12px 4px; font-size: 0.8rem; font-weight: 700; }
+.todo-more summary { list-style: none; cursor: pointer; padding: 11px 2px; border-top: 1px solid var(--line); color: var(--grey); font-size: 0.8rem; font-weight: 700; } .todo-more summary::-webkit-details-marker { display: none; }
+.ch.calm summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; } .ch.calm summary::-webkit-details-marker { display: none; }
+.pkg-line { font-size: 0.8rem; color: var(--grey); text-align: center; margin: 2px 0 12px; }
+.nudge { padding: 12px 14px; } .x-sm { background: none; border: none; color: var(--grey); font-size: 0.9rem; width: 32px; height: 32px; }
+.todo-card { border-color: rgba(var(--orange-rgb),0.45); }
+.todo-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.todo-head .big { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; line-height: 1; }
+.todo { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; border-top: 1px solid var(--line); color: var(--white); padding: 11px 2px; text-align: left; font-size: 0.9rem; }
+.todo .ck { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--grey2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--on-acc); }
+.todo.done { color: var(--grey); } .todo.done b { text-decoration: line-through; font-weight: 600; } .todo.done .ck { background: var(--green); border-color: var(--green); }
+.todo small { display: block; color: var(--grey); font-size: 0.72rem; margin-top: 1px; }
+.viewbar { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; gap: 10px; background: var(--orange); color: var(--on-acc); padding: 9px 14px; font-size: 0.82rem; font-weight: 700; }
+.viewbar button { margin-left: auto; background: var(--black); color: var(--white); border: none; border-radius: 16px; padding: 6px 14px; font-weight: 800; font-size: 0.75rem; }
+.flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.flag { font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(var(--orange-rgb),0.14); color: var(--orange); }
+.flag.red { background: rgba(239,68,68,0.14); color: #f87171; }
+
 .day-btn.next { border-color: rgba(var(--orange-rgb),0.6); }
 .alert-card { border-color: rgba(var(--orange-rgb),0.5) !important; } .warn-card { border-color: rgba(239,68,68,0.5) !important; }
 .alert-card .muted { display: block; margin-top: 4px; font-size: 0.8rem; } .alert-card a { color: var(--orange); }
@@ -230,7 +301,7 @@ select.in.rpe { width: 112px; flex: none; min-height: 40px; padding: 6px 8px; fo
 .ph-row .muted { font-size: 0.78rem; margin-top: 2px; }
 .score .rings { margin-bottom: 4px; } .score .mbars .row { font-size: 0.82rem; padding: 3px 0; }
 .wdots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
-.wd { text-align: center; font-size: 0.6rem; color: var(--grey); font-weight: 700; } .wd i { display: flex; align-items: center; justify-content: center; height: 30px; margin-top: 3px; border-radius: 8px; background: var(--dark); border: 1px solid var(--line); font-style: normal; color: var(--black); font-weight: 900; }
+.wd { text-align: center; font-size: 0.6rem; color: var(--grey); font-weight: 700; } .wd i { display: flex; align-items: center; justify-content: center; height: 30px; margin-top: 3px; border-radius: 8px; background: var(--dark); border: 1px solid var(--line); font-style: normal; color: var(--on-acc); font-weight: 900; }
 .wd.on i { background: var(--green); border-color: var(--green); } .wd.today i { border-color: var(--orange); }
 .chart { width: 100%; height: auto; margin-top: 8px; display: block; }
 .legend { display: flex; gap: 12px; font-size: 0.72rem; color: var(--light); margin-top: 4px; } .legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
@@ -305,7 +376,7 @@ font { background: transparent !important; box-shadow: none !important; }
 .chips.lim span { background: rgba(248,113,113,0.12); color: #fca5a5; }
 .mt { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222; } .mt small { display: block; color: var(--grey); font-size: 0.76rem; margin-top: 2px; }
 .mt-t { min-width: 84px; white-space: nowrap; font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--green); } .mt.wo .mt-t { color: var(--orange); } .mt.water .mt-t { color: #60a5fa; }
-.scan-cta { display: flex; align-items: center; gap: 14px; width: 100%; border: none; border-radius: 14px; padding: 16px; margin: 4px 0 10px; background: linear-gradient(135deg, var(--orange), color-mix(in srgb, var(--orange) 70%, #fff)); color: var(--black); text-align: left; box-shadow: 0 8px 24px rgba(var(--orange-rgb),0.25); }
+.scan-cta { display: flex; align-items: center; gap: 14px; width: 100%; border: none; border-radius: 14px; padding: 16px; margin: 4px 0 10px; background: linear-gradient(135deg, var(--orange), color-mix(in srgb, var(--orange) 70%, #fff)); color: var(--on-acc); text-align: left; box-shadow: 0 8px 24px rgba(var(--orange-rgb),0.25); }
 .scan-cta .ic { font-size: 2rem; }
 .scan-cta b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; letter-spacing: 1px; line-height: 1; }
 .scan-cta small { font-size: 0.78rem; font-weight: 600; opacity: 0.8; }
@@ -331,17 +402,17 @@ font { background: transparent !important; box-shadow: none !important; }
 #edMeal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } #edMeal .pk { padding: 0 2px; font-size: 0.72rem; min-height: 38px; }
 .mults { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px; }
 .mults button { min-height: 34px; border-radius: 8px; border: 1px solid #333; background: var(--card); color: var(--light); font-weight: 700; font-size: 0.78rem; }
-.mults button.on { background: var(--green); border-color: var(--green); color: var(--black); }
+.mults button.on { background: var(--green); border-color: var(--green); color: var(--on-acc); }
 .scan-wait { position: relative; border-radius: 14px; overflow: hidden; margin-top: 8px; max-height: 300px; }
 .scan-wait img { width: 100%; display: block; max-height: 300px; object-fit: cover; }
 .scan-line { position: absolute; left: 0; right: 0; height: 3px; background: var(--orange); box-shadow: 0 0 16px var(--orange); animation: scanl 1.6s ease-in-out infinite; }
 @keyframes scanl { 0% { top: 0; } 50% { top: calc(100% - 3px); } 100% { top: 0; } }
-.spin-sm { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.3); border-top-color: var(--black); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+.spin-sm { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.3); border-top-color: var(--on-acc); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
 label.btn { cursor: pointer; }
 .rc-item { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--dark); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; color: var(--white); text-align: left; font-size: 0.85rem; }
 .rc-item small { display: block; color: var(--grey); font-size: 0.72rem; }
 .rc-item .tick { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #444; display: flex; align-items: center; justify-content: center; font-weight: 800; }
-.rc-item.on { border-color: var(--green); } .rc-item.on .tick { background: var(--green); color: var(--black); border-color: var(--green); }
+.rc-item.on { border-color: var(--green); } .rc-item.on .tick { background: var(--green); color: var(--on-acc); border-color: var(--green); }
 @media (prefers-reduced-motion: reduce) { .scan-line, .rw-icon { animation: none; } }
 /* challenges */
 .card.ch { border-color: rgba(250,204,21,0.35); }
@@ -367,7 +438,7 @@ label.btn { cursor: pointer; }
 .tr span { display: block; font-size: 1.8rem; } .tr small { font-size: 0.6rem; line-height: 1.2; display: block; margin-top: 4px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
 /* timer */
-.t-fab { position: fixed; right: 14px; bottom: calc(72px + var(--safe-b)); z-index: 70; min-height: 46px; padding: 0 16px; border-radius: 999px; border: none; background: var(--orange); color: var(--black); font-weight: 800; font-size: 0.85rem; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+.t-fab { position: fixed; right: 14px; bottom: calc(72px + var(--safe-b)); z-index: 70; min-height: 46px; padding: 0 16px; border-radius: 999px; border: none; background: var(--orange); color: var(--on-acc); font-weight: 800; font-size: 0.85rem; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
 .t-panel { position: fixed; right: 10px; left: 10px; bottom: calc(126px + var(--safe-b)); z-index: 75; max-width: 360px; margin-left: auto; background: var(--card); border: 1px solid #333; border-top: 3px solid var(--orange); border-radius: 14px; padding: 12px; max-height: calc(100dvh - 150px); overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
 .t-h { font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); }
 .t-big { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; line-height: 1; text-align: center; margin-top: 4px; }
@@ -405,6 +476,7 @@ label.btn { cursor: pointer; }
   <header class="top">
     <div class="logo notranslate brand-logo" translate="no">BUILT BY <span>RODRIGUEZ</span></div>
     <div class="who"><div id="whoName" class="notranslate" translate="no"></div><span class="badge"><span class="dot" id="netDot"></span><span id="netText">Online</span></span></div>
+    <button class="hdr-btn hidden" id="msgBtn" onclick="go('messages')" aria-label="Messages">💬<i class="nb hidden" id="msgBadge"></i></button>
   </header>
   <main id="screen"></main>
   <nav class="tabs" id="tabs"></nav>
@@ -428,14 +500,22 @@ const BUNDLED_LIBRARY = null;   // optional: extra exercises/HIIT/mobility added
 /* Each person can pick their own app color (saved on their device). The logo words stay the same. */
 const THEME_COLORS = [['Brand', ''], ['Berry', '#D6336C'], ['Orange', '#FF6B00'], ['Red', '#E63946'], ['Pink', '#FF5FA2'], ['Blush', '#FFB3C7'], ['Purple', '#A855F7'], ['Blue', '#3B82F6'], ['Teal', '#14B8A6'], ['Green', '#22C55E'], ['Gold', '#EAB308'], ['White', '#F2F2F2']];
 function myColor() { try { const c = localStorage.getItem('coachos_color_' + SUPABASE_URL); return /^#[0-9A-F]{6}$/i.test(c || '') ? c : ACCENT; } catch (e) { return ACCENT; } }
+/* Light or dark mode — each person picks on their own device (Auto follows the phone). */
+function myTheme() { try { const t = localStorage.getItem('coachos_theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+function isLight() { const t = myTheme(); return t === 'light' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); }
+function applyTheme() { document.documentElement.setAttribute('data-theme', isLight() ? 'light' : 'dark'); setAccent(myColor()); }
+function pickTheme(t) { try { if (t === 'auto') localStorage.removeItem('coachos_theme'); else localStorage.setItem('coachos_theme', t); } catch (e) {} applyTheme(); if (typeof renderAccount === 'function' && $('themeRow')) renderAccount(); }
+if (window.matchMedia) try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (myTheme() === 'auto') applyTheme(); }); } catch (e) {}
 function setAccent(c) {
-  const hex = c.replace('#', ''), rgb = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)).join(',');
+  let hex = c.replace('#', ''), v = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16));
+  if (document.documentElement.getAttribute('data-theme') === 'light' && (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) > 170) { v = v.map(x => Math.round(x * 0.58)); c = '#' + v.map(x => x.toString(16).padStart(2, '0')).join(''); }   // very light colors get deeper so they show on white
+  const rgb = v.join(',');
   document.documentElement.style.setProperty('--orange', c); document.documentElement.style.setProperty('--orange-rgb', rgb);
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#0A0A0A');
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F3F3F5' : '#0A0A0A');
 }
 function pickColor(c) { try { if (c) localStorage.setItem('coachos_color_' + SUPABASE_URL, c); else localStorage.removeItem('coachos_color_' + SUPABASE_URL); } catch (e) {} setAccent(c || ACCENT); if (typeof renderAccount === 'function' && $('colorRow')) renderAccount(); }
 (function applyBrand() {
-  setAccent(myColor());
+  applyTheme();
   document.title = APP_TITLE;
   const len = (BRAND_FIRST + BRAND_SECOND).length; if (len > 11) document.documentElement.style.setProperty('--logo-scale', Math.max(0.5, 11 / len).toFixed(2));   // long names shrink to fit phones
   document.querySelectorAll('.brand-logo').forEach(el => { el.textContent = BRAND_FIRST; const sp = document.createElement('span'); sp.textContent = BRAND_SECOND; el.appendChild(sp); });
@@ -526,9 +606,10 @@ function openLangPicker() {
 /* ════════════════════ APP INTRO + GUIDED TOUR (first sign-in; replay from Me/Account) ════════════════════ */
 const TOUR = {
   client: [
+    { sel: '#todoBox .card', tab: 'home', t: '✅ Today\'s to-do', d: 'Everything for today in one list — tap any item to do it. The red number on Home shows what\'s left.' },
     { sel: '#todayBox .card', tab: 'home', t: '👟 Steps & 💧 water', d: 'Type in your steps and tap +8 oz every time you drink. Your coach sets your daily goals.' },
     { sel: '#chBox .card', tab: 'home', t: '🎯 Your challenges', d: 'Set goals for today, this week, month or year. Finish one and you unlock a surprise reward.' },
-    { sel: '#myProg', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
+    { sel: '[data-tab=program]', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
     { sel: '[data-tab=calendar]', tab: 'home', t: '📅 Calendar', d: 'Every workout, cardio, mobility session and meal shows up here. Tap any day to see what you did.' },
     { sel: '[data-tab=food]', tab: 'home', t: '🍽️ Food', d: 'Snap a photo of your meal and AI fills in the calories and protein. You can also describe it, scan a barcode or pick a recent food.' },
     { sel: '[data-tab=recovery]', tab: 'home', t: '😴 Recovery', d: 'A 30-second daily check-in on sleep, soreness, energy and stress — plus guided mobility routines.' },
@@ -538,6 +619,7 @@ const TOUR = {
   coach: [
     { sel: '#screen .btn.block', tab: 'clients', t: '👥 Add clients', d: 'Create a login for each client. You get a ready-to-send message with their link, email and password.' },
     { sel: '#clientList .client-row', tab: 'clients', t: '👤 Tap a client', d: 'Opens their page with everything: today at a glance, log their session, program, calendar, progress, food, goals, and account options.' },
+    { sel: '[data-tab=business]', tab: 'clients', t: '💼 Business', d: 'Who needs you today: clients slipping, wins to celebrate, referrals to ask for, and your leads. One tap sends a ready-made message.' },
     { sel: '[data-tab=library]', tab: 'clients', t: '📚 Library', d: 'Your exercises, HIIT workouts and mobility routines. Tap the starter button once to load everything ready-made.' },
     { sel: '[data-tab=programs]', tab: 'clients', t: '🗂️ Programs', d: '2 to 5-day templates with phases, warm-ups and cool-downs. Edit, copy, and assign to any client — they get their own copy.' },
     { sel: '[data-tab=account]', tab: 'clients', t: '⚙️ Account', d: 'Your password, language, and this tour.' }
@@ -634,10 +716,602 @@ $('loginForm').addEventListener('submit', async e => {
   $('loginPass').value = '';
   await boot();
 });
-async function signOut() { closeSheet(); try { await sb.auth.signOut(); } catch (e) {} ME = null; showLogin(); }
+async function signOut() { closeSheet(); try { await sb.auth.signOut(); } catch (e) {} try { Object.keys(localStorage).filter(k => /^coachos_(me|myp|clients)_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} ME = null; CLIENTS = []; MYP = null; showLogin(); }
 function showLogin(note) {
   $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden');
   $('loginMsg').textContent = note || '';
+}
+
+/* ════════════════════ PHONE ALERTS (web push — they also show on Apple Watch) ════════════════════ */
+let SW_REG = null;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').then(r => { SW_REG = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.open === 'messages' && ME) go('messages'); });
+}
+async function pushState() {
+  if (!pushSupported()) return isIOS && !isStandalone() ? 'ios-home' : 'unsupported';
+  if (Notification.permission === 'denied') return 'blocked';
+  let reg = SW_REG; try { reg = reg || await navigator.serviceWorker.getRegistration(); } catch (e) {}
+  if (!reg) return 'unsupported';
+  const sub = await reg.pushManager.getSubscription().catch(() => null);
+  return sub && Notification.permission === 'granted' ? 'on' : 'off';
+}
+function b64ToBytes(b) { const p = '='.repeat((4 - b.length % 4) % 4), s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); }
+async function enablePush(btn) {
+  if (VIEW_AS) { toast('👀 Preview only'); return; }
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = 'Turning on…'; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Alerts are blocked — turn them on in your phone Settings for this app.' : 'Tap Allow to get alerts.');
+    const reg = SW_REG || await navigator.serviceWorker.ready;
+    const k = await sb.functions.invoke('push', { body: { action: 'key' } });
+    if (k.error || !k.data || !k.data.key) throw new Error(ME.role === 'coach' ? 'Alerts need one setup step (the push function).' : 'Alerts need one setup step from your coach.');
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.data.key) });
+    const r = await sb.functions.invoke('push', { body: { action: 'subscribe', sub: sub.toJSON() } });
+    if (r.error || (r.data && r.data.error)) throw new Error('Couldn\'t turn on alerts. Try again.');
+    closeSheet(); toast('🔔 Alerts on'); sb.functions.invoke('push', { body: { action: 'test' } });
+  } catch (e) { toast(e.message || 'Couldn\'t turn on alerts.'); if (btn) { btn.disabled = false; btn.textContent = '🔔 Turn on alerts'; } }
+  if (TAB === 'account') renderAccount(); else if (TAB === 'home') paintHomeAlerts();
+}
+async function disablePush() {
+  try { const reg = SW_REG || await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { await sb.functions.invoke('push', { body: { action: 'unsubscribe', endpoint: sub.endpoint } }); await sub.unsubscribe(); } } catch (e) {}
+  toast('Alerts off'); renderAccount();
+}
+function testPush() { sb.functions.invoke('push', { body: { action: 'test' } }).then(r => toast(r.data && r.data.sent ? 'Test sent — check your phone 📲' : 'No phone found — tap Turn off, then Turn on again.')); }
+const IOS_STEPS = 'On iPhone, alerts work from the home-screen app: tap <b>Share</b> (the square with the ⬆️ arrow) → <b>Add to Home Screen</b>, open the app from that new icon, then turn alerts on.';
+async function paintPushCard() {
+  if (!$('pushRow')) return; const st = await pushState(); const box = $('pushRow'); if (!box) return;
+  const who = ME.role === 'coach' ? 'a client messages you' : esc(COACH_NAME) + ' messages you';
+  const body = { on: '<span class="muted" style="font-size:0.8rem;">On ✅ You\'ll get a buzz when ' + who + ' — it shows on Apple Watch too.</span><div class="row" style="margin-top:8px;"><button class="btn ghost small grow" onclick="testPush()">Send a test</button><button class="btn ghost small" onclick="disablePush()">Turn off</button></div>',
+    off: '<span class="muted" style="font-size:0.8rem;">Get a buzz when ' + who + '. Shows on Apple Watch too.</span><button class="btn block" style="margin-top:8px;" onclick="enablePush(this)">🔔 Turn on alerts</button>',
+    'ios-home': '<span class="muted" style="font-size:0.8rem;">' + IOS_STEPS + '</span>',
+    blocked: '<span class="muted" style="font-size:0.8rem;">Alerts are blocked. Turn them on in your phone\'s Settings → Notifications for this app.</span>',
+    unsupported: '<span class="muted" style="font-size:0.8rem;">This browser can\'t show alerts. On iPhone use Safari and add the app to your home screen; on Android use Chrome.</span>' }[st];
+  box.innerHTML = '<b>🔔 Alerts on this phone</b><div style="margin-top:4px;">' + body + '</div>';
+}
+async function pushNudge() {
+  if (!ME || ME.role === 'coach' || VIEW_AS || !$('homeAlerts')) return;
+  try { const t = +localStorage.getItem('coachos_pushask_' + ME.id) || 0; if (Date.now() - t < 14 * 864e5) return; } catch (e) { return; }
+  const st = await pushState(); if (!['off', 'ios-home'].includes(st) || !$('homeAlerts') || $('pushNudge')) return;
+  const d = document.createElement('div'); d.id = 'pushNudge'; d.className = 'card nudge';
+  d.innerHTML = '<div class="row"><b class="grow">🔔 Never miss a message from ' + esc(COACH_NAME) + '</b><button class="x-sm" aria-label="Not now" onclick="try{localStorage.setItem(\'coachos_pushask_\'+ME.id,Date.now())}catch(e){};this.closest(\'.card\').remove()">✕</button></div>' +
+    (st === 'off' ? '<button class="btn ghost small block" style="margin-top:8px;" onclick="enablePush(this)">Turn on alerts</button>' : '<p class="muted" style="font-size:0.78rem;margin-top:4px;">' + IOS_STEPS + '</p>');
+  $('homeAlerts').appendChild(d);
+}
+
+/* ════════════════════ CHECK-IN SCHEDULE ════════════════════ */
+const CI_OPTS = [[7, 'Weekly'], [14, 'Every 2 weeks'], [28, 'Monthly']];
+const ciEvery = p => { const n = p && +p.checkin_days; return n > 0 ? n : 28; };
+const ciName = p => ({ 7: 'Weekly', 14: 'Bi-weekly', 28: 'Monthly' }[ciEvery(p)] || 'Regular');
+
+/* ════════════════════ MESSAGES (client ↔ coach chat) ════════════════════ */
+let PENDING_TOUCH = null;
+let MSG_READY = false, UNREAD = {}, MSG_FOR = null, MSG_ROWS = [], MSG_POLL = null, UNREAD_POLL = null, MSG_FROM_HUB = false;
+const QUICK = {
+  coach: ['Great work today 💪', 'How are you feeling this week?', 'Your check-in is due — takes 2 minutes 📏', 'Don\'t forget to log your food today 🍽️', 'Proud of you. Keep stacking wins 🔥'],
+  client: ['I have a question about my workout', 'Can we move my session?', 'Feeling sore today 😅', 'Just finished! 💪']
+};
+function startUnreadWatch() { refreshUnread(); clearInterval(UNREAD_POLL); UNREAD_POLL = setInterval(() => { if (!document.hidden) refreshUnread(); }, 45000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) refreshUnread(); });
+async function refreshUnread() {
+  if (!ME || !sb || VIEW_AS) return;
+  const real = ME;
+  let q = sb.from('messages').select('client_id').is('read_at', null).neq('sender_id', real.id).limit(1000);
+  if (real.role === 'client') q = q.eq('client_id', real.id);
+  const r = await q;
+  if (r.error) { MSG_READY = false; $('msgBtn').classList.add('hidden'); return; }
+  MSG_READY = true; $('msgBtn').classList.remove('hidden');
+  const U = {}; (r.data || []).forEach(m => { U[m.client_id] = (U[m.client_id] || 0) + 1; });
+  const changed = JSON.stringify(U) !== JSON.stringify(UNREAD); UNREAD = U;
+  paintMsgBadge();
+  if (changed && ME.role === 'coach' && TAB === 'clients' && !HUB_ID) paintClients();
+  if (changed && TAB === 'messages' && ME.role === 'coach' && !MSG_FOR) renderInbox();
+  if (changed && TAB === 'home') paintTodo();
+}
+function paintMsgBadge() {
+  const n = Object.values(UNREAD).reduce((a, b) => a + b, 0), b = $('msgBadge'); if (!b) return;
+  b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n);
+}
+async function renderInbox() {
+  TAB = 'messages'; MSG_FOR = null; clearInterval(MSG_POLL);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('on'));
+  $('screen').innerHTML = '<div class="eyebrow">💬 Messages</div><h1>Inbox</h1><div id="inbox"><div class="empty">Loading…</div></div>';
+  if (!CLIENTS.length) { const r = await sb.from('profiles').select('*').eq('role', 'client').order('full_name'); if (!r.error) CLIENTS = r.data; }
+  const r = await sb.from('messages').select('client_id, sender_id, body, created_at').order('created_at', { ascending: false }).limit(800);
+  if (TAB !== 'messages' || MSG_FOR) return;
+  if (r.error) { $('inbox').innerHTML = '<div class="card soon"><p class="muted">Messages need one setup step (the latest database script).</p></div>'; return; }
+  const last = {}; (r.data || []).forEach(m => { if (!last[m.client_id]) last[m.client_id] = m; });
+  const rows = CLIENTS.filter(c => c.active || last[c.id]).sort((a, b) => (UNREAD[b.id] ? 1 : 0) - (UNREAD[a.id] ? 1 : 0) || String((last[b.id] || {}).created_at || '').localeCompare(String((last[a.id] || {}).created_at || '')) || String(a.full_name).localeCompare(String(b.full_name)));
+  $('inbox').innerHTML = rows.length ? rows.map(c => { const m = last[c.id], u = UNREAD[c.id];
+    return '<button class="card client-row inbox-row" onclick="openThread(\'' + c.id + '\')"><div class="client"><div class="avatar">' + esc(initials(c.full_name || c.email)) + '</div>' +
+      '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || c.email) + '</div><div class="snip">' + (m ? (m.sender_id === ME.id ? 'You: ' : '') + esc(m.body) : '<i>No messages yet — say hi 👋</i>') + '</div></div>' +
+      (u ? '<span class="nb" style="position:static;box-shadow:none;">' + u + '</span>' : m ? '<span class="muted" style="font-size:0.68rem;">' + esc(msgWhen(m.created_at, true)) + '</span>' : '') + '</div></button>'; }).join('')
+    : '<div class="empty">No clients yet.</div>';
+}
+function msgWhen(ts, short) {
+  const d = new Date(ts), now = new Date(), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return t;
+  return short ? d.toLocaleDateString([], { month: 'short', day: 'numeric' }) : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + t;
+}
+async function openThread(cid, prefill, touch) {
+  const coach = ME.role === 'coach';
+  PENDING_TOUCH = touch ? { cid, kind: touch } : null;
+  MSG_FROM_HUB = coach && HUB_ID === cid;
+  closeSheet(); TAB = 'messages'; MSG_FOR = cid; MSG_ROWS = []; HUB_ID = null; clearInterval(MSG_POLL);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('on'));
+  const c = coach ? (CLIENTS.find(x => x.id === cid) || {}) : null, who = coach ? (c.full_name || c.email || 'Client') : COACH_NAME;
+  $('screen').innerHTML = (coach ? '<button class="btn ghost small" onclick="' + (MSG_FROM_HUB ? 'openClientHub(\'' + cid + '\')' : 'renderInbox()') + '" style="margin-bottom:10px;">← ' + (MSG_FROM_HUB ? 'Client page' : 'Inbox') + '</button>' : '') +
+    '<div class="eyebrow">💬 Messages</div><h1 class="notranslate" translate="no" style="margin-bottom:12px;">' + esc(who) + '</h1>' +
+    '<div class="thread" id="thread"><div class="empty">Loading…</div></div>' +
+    '<div class="composer-wrap" style="position:sticky;bottom:calc(66px + var(--safe-b));background:var(--black);padding-top:6px;">' +
+      '<div class="qreps">' + QUICK[coach ? 'coach' : 'client'].map(q => '<button type="button" onclick="useQuick(this)">' + esc(q) + '</button>').join('') + '</div>' +
+      '<form class="composer" id="msgForm" style="position:static;padding-top:0;"><textarea class="in" id="msgIn" rows="1" maxlength="4000" placeholder="Message ' + esc(coach ? who.split(' ')[0] : who) + '…"></textarea><button class="btn" id="msgSend" aria-label="Send">Send</button></form></div>';
+  const inp = $('msgIn');
+  inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); sendMsg(); } });
+  $('msgForm').addEventListener('submit', e => { e.preventDefault(); sendMsg(); });
+  if (prefill) { inp.value = prefill; inp.dispatchEvent(new Event('input')); }
+  await loadThread(true);
+  MSG_POLL = setInterval(() => { if (TAB === 'messages' && MSG_FOR === cid && !document.hidden) loadThread(false); else if (MSG_FOR !== cid) clearInterval(MSG_POLL); }, 8000);
+}
+function useQuick(b) { const i = $('msgIn'); i.value = (i.value ? i.value.trim() + ' ' : '') + b.textContent; i.focus(); i.dispatchEvent(new Event('input')); }
+async function loadThread(first) {
+  const cid = MSG_FOR; if (!cid) return;
+  const r = await sb.from('messages').select('*').eq('client_id', cid).order('created_at', { ascending: false }).limit(300);
+  if (MSG_FOR !== cid || !$('thread')) return;
+  if (r.error) { if (first) $('thread').innerHTML = '<div class="card soon"><p class="muted">' + (/messages/.test(r.error.message) ? 'Messages need one setup step from your coach.' : esc(friendlyErr(r.error))) + '</p></div>'; return; }
+  const rows = r.data.slice().reverse(), sig = rows.map(m => m.id + (m.read_at ? 'r' : '')).join(',');
+  if (!first && sig === MSG_ROWS.map(m => m.id + (m.read_at ? 'r' : '')).join(',')) return;
+  const nearBottom = first || (window.innerHeight + window.scrollY >= document.body.scrollHeight - 160);
+  MSG_ROWS = rows; paintThread(); if (nearBottom) setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30);
+  const unread = rows.filter(m => !m.read_at && m.sender_id !== ME.id).map(m => m.id);
+  if (unread.length && !VIEW_AS) { await sb.from('messages').update({ read_at: new Date().toISOString() }).in('id', unread); delete UNREAD[cid]; paintMsgBadge(); }
+}
+function paintThread() {
+  const box = $('thread'); if (!box) return;
+  if (!MSG_ROWS.length) { box.innerHTML = '<div class="empty" style="padding:24px 10px;">No messages yet.<br>' + (ME.role === 'coach' ? 'Send a quick hello — clients who hear from their coach stick around longer.' : 'Questions, wins, schedule changes — message ' + esc(COACH_NAME) + ' here anytime.') + '</div>'; return; }
+  let html = '', lastDay = '';
+  MSG_ROWS.forEach((m, i) => {
+    const day = new Date(m.created_at).toDateString();
+    if (day !== lastDay) { html += '<div class="tday">' + esc(day === new Date().toDateString() ? 'Today' : new Date(m.created_at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + '</div>'; lastDay = day; }
+    const mine = m.sender_id === ME.id, lastMine = mine && !MSG_ROWS.slice(i + 1).some(x => x.sender_id === ME.id);
+    html += '<div class="bub ' + (mine ? 'me' : 'them') + '">' + esc(m.body) + '<small>' + esc(new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + (lastMine ? (m.pending ? ' · sending…' : m.read_at ? ' · Seen' : ' · Sent') : '') + '</small></div>';
+  });
+  box.innerHTML = html;
+}
+async function sendMsg() {
+  const inp = $('msgIn'), body = (inp.value || '').trim(), cid = MSG_FOR; if (!body || !cid) return;
+  if (VIEW_AS) { toast('👀 Preview only — nothing was sent'); return; }
+  const temp = { id: 'tmp' + Date.now(), client_id: cid, sender_id: ME.id, body, created_at: new Date().toISOString(), pending: true };
+  MSG_ROWS.push(temp); paintThread(); inp.value = ''; inp.style.height = 'auto'; window.scrollTo(0, document.body.scrollHeight);
+  const r = await sb.from('messages').insert({ client_id: cid, sender_id: ME.id, body }).select().single();
+  if (r.error) { MSG_ROWS = MSG_ROWS.filter(m => m !== temp); paintThread(); inp.value = body; toast(friendlyErr(r.error)); return; }
+  Object.assign(temp, r.data, { pending: false }); paintThread();
+  sb.functions.invoke('push', { body: { action: 'message', message_id: r.data.id, coach_name: COACH_NAME } }).catch(() => {});
+  if (PENDING_TOUCH && PENDING_TOUCH.cid === cid && ME.role === 'coach') { const k = PENDING_TOUCH.kind; PENDING_TOUCH = null; sb.from('coach_touches').insert({ client_id: cid, kind: k }).then(() => {}); BIZ = null; }
+}
+
+/* ════════════════════ RETENTION HELPERS (streaks · milestones · PRs · packages) ════════════════════ */
+const MILESTONES = [1, 5, 10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500];
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const firstName = c => String((c && (c.full_name || c.email)) || '').split(/[\s@]/)[0] || 'there';
+function weekStreak(dates) {   // weeks in a row (Mon–Sun) with at least one finished workout, counting this week if it has one
+  if (!dates.length) return 0;
+  const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); };
+  const have = new Set(dates.map(wk)); let cur = wk(todayStr()), n = 0;
+  if (!have.has(cur)) cur = addDays(cur, -7);
+  while (have.has(cur)) { n++; cur = addDays(cur, -7); }
+  return n;
+}
+async function checkMilestone() {
+  const r = await sb.from('workout_logs').select('id', { count: 'exact', head: true }).eq('client_id', ME.id).eq('day_completed', true);
+  const n = r.count || 0; if (!MILESTONES.includes(n)) return;
+  try { if (localStorage.getItem('coachos_ms_' + ME.id + '_' + n)) return; localStorage.setItem('coachos_ms_' + ME.id + '_' + n, '1'); } catch (e) {}
+  setTimeout(() => { try { confetti(); } catch (e) {}
+    openSheet('<div style="text-align:center;padding:10px 0 4px;"><div style="font-size:3rem;">' + (n >= 100 ? '🏆' : n >= 25 ? '🥇' : '🎉') + '</div><h2 style="margin-top:6px;">' + (n === 1 ? 'First workout done!' : 'Workout #' + n + '!') + '</h2>' +
+      '<p style="margin-top:8px;font-size:1.05rem;">' + (n === 1 ? 'The hardest one is behind you. Welcome to the team.' : 'That\'s ' + n + ' times you showed up for yourself. ' + esc(COACH_NAME) + ' is proud of you.') + '</p>' +
+      '<button class="btn block" style="margin-top:14px;" onclick="closeSheet()">Let\'s keep going 💪</button></div>'); }, 700);
+}
+async function checkPR(name, rows, logId) {
+  const best = Math.max(0, ...rows.map(r => +r.weight || 0)); if (!best || !name) return;
+  const r = await sb.from('set_logs').select('weight').eq('client_id', WHO()).eq('exercise_name', name).neq('workout_log_id', logId).order('weight', { ascending: false }).limit(1);
+  const prev = r.data && r.data[0] ? +r.data[0].weight || 0 : 0;
+  if (prev > 0 && best > prev) { try { confetti(); } catch (e) {} toast('🏆 New PR! ' + name + ' ' + num(best) + ' lb (was ' + num(prev) + ')'); }
+}
+/* ── packages: sessions left / monthly renewals ── */
+let PKG_OK = true;
+const SHOW_PACKAGES = false;   // packages & renewals hidden (turn on later if you sell your own packages)
+const pkgLeft = p => p && p.kind === 'sessions' && p.sessions_total != null ? Math.max(0, p.sessions_total - (p.sessions_used || 0)) : null;
+const daysTo = d => d ? Math.round((new Date(d + 'T12:00:00') - new Date(todayStr() + 'T12:00:00')) / 864e5) : null;
+function pkgDue(p) { if (!p) return false; const l = pkgLeft(p), dt = daysTo(p.expires_on); return (l != null && l <= 2) || (dt != null && dt <= 14); }
+function pkgLine(p) {
+  const l = pkgLeft(p), dt = daysTo(p.expires_on), bits = [];
+  if (p.kind === 'sessions' && l != null) bits.push(l + ' of ' + p.sessions_total + ' sessions left');
+  if (p.kind === 'monthly') bits.push('Monthly coaching');
+  if (p.expires_on) bits.push((p.kind === 'monthly' ? 'renews ' : dt < 0 ? 'expired ' : 'expires ') + fmtDate(p.expires_on));
+  return bits.join(' · ');
+}
+async function activePkg(cid) {
+  const r = await sb.from('client_packages').select('*').eq('client_id', cid).eq('active', true).order('created_at', { ascending: false }).limit(1);
+  if (r.error) { PKG_OK = false; return null; }
+  return r.data[0] || null;
+}
+async function paintHubPkg(cid) { const p = await activePkg(cid), el = $('hubPkg'); if (!el) return; el.innerHTML = p ? (pkgDue(p) ? '<b style="color:#f87171">' : '') + esc(pkgLeft(p) != null ? pkgLeft(p) + ' sessions left' : p.expires_on ? 'Renews ' + fmtDate(p.expires_on) : 'Active') + (pkgDue(p) ? '</b>' : '') : 'Add sessions or plan'; }
+async function paintClientPkg() {
+  if (!SHOW_PACKAGES) { if ($('pkgBox')) $('pkgBox').innerHTML = ''; return; }
+  if (!$('pkgBox')) return; const p = await activePkg(ME.id), box = $('pkgBox'); if (!box || TAB !== 'home') return;
+  if (!p) { box.innerHTML = ''; return; }
+  const due = pkgDue(p);
+  if (!due) { box.innerHTML = '<div class="pkg-line">📦 ' + esc(pkgLine(p)) + '</div>'; return; }
+  box.innerHTML = '<div class="card' + (due ? ' alert-card' : '') + '" style="padding:12px 14px;"><div class="row"><b class="grow">📦 ' + esc(p.name || 'Your package') + '</b>' + '' + '</div><div class="muted" style="font-size:0.8rem;margin-top:2px;">' + esc(pkgLine(p)) + '</div>' +
+    (pkgLeft(p) != null && p.sessions_total ? '<div class="bar"><i style="width:' + Math.min(100, (p.sessions_used || 0) / p.sessions_total * 100) + '%;background:' + (due ? 'var(--red)' : 'var(--orange)') + '"></i></div>' : '') + '</div>';
+}
+async function openPackage(cid) {
+  const c = CLIENTS.find(x => x.id === cid) || {}, r = await sb.from('client_packages').select('*').eq('client_id', cid).order('created_at', { ascending: false }).limit(20);
+  if (r.error) { toast('Packages need one setup step (the latest database script).'); return; }
+  const cur = r.data.find(p => p.active), old = r.data.filter(p => !p.active);
+  openSheet('<div class="eyebrow">📦 Package</div><h2 style="margin-top:4px;">' + esc(c.full_name || 'Client') + '</h2>' +
+    (cur ? '<div class="card" style="margin-top:10px;"><b>' + esc(cur.name) + '</b><div class="muted" style="font-size:0.82rem;margin-top:2px;">' + esc(pkgLine(cur)) + (cur.price ? ' · $' + num(cur.price) : '') + '</div>' +
+      (pkgLeft(cur) != null ? '<div class="row" style="margin-top:10px;"><button class="btn grow" onclick="usePkgSession(' + cur.id + ',1,\'' + cid + '\')">✓ Use 1 session</button><button class="btn ghost small" onclick="usePkgSession(' + cur.id + ',-1,\'' + cid + '\')">Undo</button></div>' : '') +
+      (pkgDue(cur) && MSG_READY ? '<button class="btn ghost block" style="margin-top:8px;" onclick="sendTemplate(\'' + cid + '\',\'renewal\')">💬 Send renewal message</button>' : '') +
+      '<button class="btn ghost small block" style="margin-top:8px;" onclick="pkgForm(\'' + cid + '\',' + cur.id + ')">Edit</button></div>' : '<p class="muted" style="margin-top:8px;">No active package. Track sessions or a monthly plan so the app reminds you before they run out — that\'s when renewals happen.</p>') +
+    '<button class="btn block" style="margin-top:12px;" onclick="pkgForm(\'' + cid + '\')">+ ' + (cur ? 'Start a new package' : 'Add package') + '</button>' +
+    (old.length ? '<div class="grp" style="margin-top:16px;">History</div>' + old.map(p => '<div class="muted" style="font-size:0.8rem;padding:6px 0;border-top:1px solid var(--line);">' + esc(p.name) + ' · started ' + esc(fmtDate(p.start_on)) + (p.kind === 'sessions' ? ' · ' + (p.sessions_used || 0) + '/' + (p.sessions_total ?? '–') + ' used' : '') + (p.price ? ' · $' + num(p.price) : '') + '</div>').join('') : ''));
+  PKG_CACHE = r.data;
+}
+let PKG_CACHE = [];
+function pkgForm(cid, id) {
+  const p = id ? PKG_CACHE.find(x => x.id === id) : null;
+  openSheet('<div class="eyebrow">📦 ' + (p ? 'Edit package' : 'New package') + '</div><form id="pkForm">' +
+    '<div class="seg" style="margin-top:10px;"><button type="button" id="pkS" class="' + (!p || p.kind === 'sessions' ? 'on' : '') + '" onclick="pkKind(\'sessions\')">Session pack</button><button type="button" id="pkM" class="' + (p && p.kind === 'monthly' ? 'on' : '') + '" onclick="pkKind(\'monthly\')">Monthly plan</button></div>' +
+    '<label class="f" for="pkName">Name</label><input class="in" id="pkName" maxlength="60" value="' + esc(p ? p.name : '10 sessions') + '"/>' +
+    '<div id="pkSess"><label class="f" for="pkTot">Sessions bought</label><input class="in" id="pkTot" type="number" min="1" max="500" value="' + (p && p.sessions_total != null ? p.sessions_total : 10) + '"/>' +
+    '<label class="f" for="pkUsed">Already used</label><input class="in" id="pkUsed" type="number" min="0" max="500" value="' + (p ? p.sessions_used || 0 : 0) + '"/></div>' +
+    '<label class="f" for="pkExp" id="pkExpL">' + (p && p.kind === 'monthly' ? 'Renews on' : 'Expires on (optional)') + '</label><input class="in" id="pkExp" type="date" value="' + (p ? p.expires_on || '' : addDays(todayStr(), 182)) + '"/>' +
+    '<label class="f" for="pkPrice">Price (optional)</label><input class="in" id="pkPrice" type="number" min="0" step="1" inputmode="decimal" value="' + (p && p.price != null ? p.price : '') + '" placeholder="$"/>' +
+    '<button class="btn block" style="margin-top:14px;">Save</button><div class="msg err" id="pkMsg"></div></form>');
+  window.PK_KIND = p ? p.kind : 'sessions'; pkKind(window.PK_KIND, true);
+  $('pkForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const row = { kind: PK_KIND, name: $('pkName').value.trim() || 'Training package', sessions_total: PK_KIND === 'sessions' ? Math.max(1, +$('pkTot').value || 1) : null, sessions_used: PK_KIND === 'sessions' ? Math.max(0, +$('pkUsed').value || 0) : 0,
+      expires_on: $('pkExp').value || null, price: $('pkPrice').value === '' ? null : +$('pkPrice').value };
+    try {
+      if (p) await must(sb.from('client_packages').update(row).eq('id', p.id));
+      else { await must(sb.from('client_packages').update({ active: false }).eq('client_id', cid).eq('active', true)); await must(sb.from('client_packages').insert(Object.assign({ client_id: cid }, row))); }
+      toast('Package saved ✓'); BIZ = null; openPackage(cid); paintHubPkg(cid);
+    } catch (err) { $('pkMsg').textContent = friendlyErr(err); }
+  });
+}
+function pkKind(k, init) {
+  window.PK_KIND = k; $('pkS').classList.toggle('on', k === 'sessions'); $('pkM').classList.toggle('on', k === 'monthly');
+  $('pkSess').style.display = k === 'sessions' ? '' : 'none'; $('pkExpL').textContent = k === 'monthly' ? 'Renews on' : 'Expires on (optional)';
+  if (!init && k === 'monthly') { if (/session/i.test($('pkName').value)) $('pkName').value = 'Monthly coaching'; $('pkExp').value = addDays(todayStr(), 30); }
+}
+async function usePkgSession(id, d, cid) {
+  const p = PKG_CACHE.find(x => x.id === id); if (!p) return;
+  const used = Math.max(0, Math.min(p.sessions_total || 999, (p.sessions_used || 0) + d));
+  try { await must(sb.from('client_packages').update({ sessions_used: used }).eq('id', id)); toast(d > 0 ? 'Session used ✓ ' + Math.max(0, p.sessions_total - used) + ' left' : 'Undone'); BIZ = null; openPackage(cid); paintHubPkg(cid); } catch (e) { toast(friendlyErr(e)); }
+}
+async function offerUseSession(cid, name) {
+  if (!SHOW_PACKAGES) return;
+  const p = await activePkg(cid); if (!p || pkgLeft(p) == null || pkgLeft(p) <= 0) return;
+  setTimeout(async () => {
+    if (!confirm('Take 1 session off ' + (name || 'their') + '\'s package? (' + pkgLeft(p) + ' left now)')) return;
+    const r = await sb.from('client_packages').update({ sessions_used: (p.sessions_used || 0) + 1 }).eq('id', p.id);
+    toast(r.error ? friendlyErr(r.error) : '📦 ' + (pkgLeft(p) - 1) + ' sessions left' + (pkgLeft(p) - 1 <= 2 ? ' — time to talk renewal' : ''));
+  }, 400);
+}
+
+/* ════════════════════ COACH · BUSINESS (retention + sales) ════════════════════ */
+let BIZ = null, BIZ_TAB = 'today';
+const TPL = {
+  winback: c => 'Hey ' + firstName(c) + '! I haven\'t seen a workout from you in a bit — everything okay? Even 20 minutes today counts. Want me to adjust your plan to fit your week better? 💪',
+  checkin: c => 'Hey ' + firstName(c) + '! Your check-in is due — it only takes 2 minutes and helps me fine-tune your plan 📏',
+  logging: c => 'Hey ' + firstName(c) + '! Quick nudge: snap a photo of your meals today — the AI does the work. It helps me help you 🍽️',
+  renewal: (c, p) => 'Hey ' + firstName(c) + '! ' + (p && pkgLeft(p) != null ? 'You have ' + pkgLeft(p) + ' session' + (pkgLeft(p) === 1 ? '' : 's') + ' left' : p && p.expires_on ? 'Your plan renews ' + fmtDate(p.expires_on) : 'Your package is almost done') + ' — and you\'ve been doing amazing. Want me to lock in your next round so we don\'t lose momentum? 🔥',
+  congrats: (c, w) => 'Hey ' + firstName(c) + '!! ' + (w || 'You\'ve been on fire lately') + ' 🎉 So proud of the work you\'re putting in. Keep going!',
+  referral: c => 'Hey ' + firstName(c) + '! You\'ve been crushing it and it\'s been awesome coaching you 🙌 Do you know anyone who\'d want results like yours? I\'d love to help them too.',
+  hello: c => 'Hey ' + firstName(c) + '! Just checking in — how\'s your week going? Anything I can help with? 😊'
+};
+async function sendTemplate(cid, kind, extra) {
+  const c = CLIENTS.find(x => x.id === cid) || { id: cid };
+  let p = null; if (kind === 'renewal') p = await activePkg(cid);
+  closeSheet(); openThread(cid, TPL[kind](c, kind === 'renewal' ? p : extra), kind + (extra ? ':' + String(extra).slice(0, 40) : ''));
+}
+async function loadBiz() {
+  if (!CLIENTS.length) { const r = await sb.from('profiles').select('*').eq('role', 'client').order('full_name'); if (!r.error) CLIENTS = r.data; }
+  const t = todayStr(), d60 = addDays(t, -60), d14 = addDays(t, -14);
+  const [wl, dl, ml, ci, msg, pk, tc, all, ld] = await Promise.all([
+    sb.from('workout_logs').select('client_id, log_date').eq('day_completed', true).gte('log_date', d60).limit(5000),
+    sb.from('daily_logs').select('client_id, log_date').gte('log_date', d14).limit(5000),
+    sb.from('meals').select('client_id, log_date').gte('log_date', d14).limit(5000),
+    sb.from('checkins').select('client_id, log_date').order('log_date', { ascending: false }).limit(3000),
+    sb.from('messages').select('client_id, sender_id, created_at').gte('created_at', d60).limit(5000),
+    sb.from('client_packages').select('*').eq('active', true),
+    sb.from('coach_touches').select('client_id, kind, created_at').gte('created_at', addDays(t, -120)).limit(5000),
+    sb.from('workout_logs').select('client_id').eq('day_completed', true).limit(20000),
+    sb.from('leads').select('*').order('next_follow_up', { ascending: true, nullsFirst: false })
+  ]);
+  if (pk.error) PKG_OK = false;
+  const B = { ok: !pk.error && !ld.error, leads: ld.error ? null : ld.data, rows: [] };
+  CLIENTS.filter(c => c.active).forEach(c => {
+    const id = c.id, ws = (wl.data || []).filter(r => r.client_id === id).map(r => r.log_date).sort().reverse();
+    const last = ws[0] || null, dsl = last ? Math.round((new Date(t) - new Date(last)) / 864e5) : null, joined = (c.created_at || '').slice(0, 10) || t, age = Math.round((new Date(t) - new Date(joined)) / 864e5);
+    const w14 = ws.filter(d => d > d14).length, wPrev = ws.filter(d => d <= d14 && d > addDays(t, -28)).length;
+    const logDays = new Set([...(dl.data || []), ...(ml.data || [])].filter(r => r.client_id === id && r.log_date > addDays(t, -7)).map(r => r.log_date)).size;
+    const lastCi = ((ci.data || []).find(r => r.client_id === id) || {}).log_date, ciDue = !ci.error && (lastCi ? addDays(lastCi, ciEvery(c)) <= t : age >= 3);
+    const theyMsg = (msg.data || []).some(m => m.client_id === id && m.sender_id === id && m.created_at.slice(0, 10) > d14);
+    const lastTouch = (msg.data || []).filter(m => m.client_id === id && m.sender_id !== id).map(m => m.created_at).sort().pop() || null;
+    let score = (dsl == null ? (age < 7 ? 30 : 0) : dsl <= 3 ? 40 : dsl <= 7 ? 25 : dsl <= 14 ? 10 : 0) + Math.min(30, w14 * 8) + Math.min(20, logDays * 3) + (theyMsg ? 10 : 0);
+    score = Math.min(100, score);
+    const why = [];
+    if (dsl == null && age >= 7) why.push('No workouts yet'); else if (dsl != null && dsl > 7) why.push('No workout ' + dsl + 'd');
+    if (wPrev >= 2 && w14 <= wPrev / 2) why.push('Workouts down ' + Math.round((1 - w14 / wPrev) * 100) + '%');
+    if (logDays === 0 && age >= 7) why.push('Not logging');
+    if (ciDue) why.push('Check-in due');
+    const p = (pk.data || []).find(x => x.client_id === id) || null;
+    const total = (all.data || []).filter(r => r.client_id === id).length, touched = k => (tc.data || []).some(x => x.client_id === id && x.kind.startsWith(k));
+    const wins = [];
+    const recentMs = MILESTONES.filter(n => n >= 5 && total >= n && ws.length && (total - ws.filter(d => d > addDays(t, -7)).length) < n);
+    if (recentMs.length) wins.push({ key: 'w' + recentMs.pop(), text: 'That\'s workout #' + MILESTONES.filter(n => total >= n).pop() + ' with me' });
+    const months = Math.round(age / 30.4); if (age >= 28 && Math.abs(age - months * 30.4) <= 3 && [1, 3, 6, 9, 12, 18, 24].includes(months)) wins.push({ key: 'm' + months, text: months === 12 ? 'One year of training together today' : months + ' month' + (months > 1 ? 's' : '') + ' of training together' });
+    const streak = weekStreak(ws); if (streak >= 4 && streak % 4 === 0) wins.push({ key: 's' + streak, text: streak + ' weeks in a row without missing a week' });
+    B.rows.push({ c, score, risk: score < 35 ? 'red' : score < 60 ? 'yellow' : 'green', why, dsl, w14, logDays, ciDue, p, due: pkgDue(p), total, streak, age, lastTouch,
+      wins: wins.filter(w => !touched('congrats:' + w.key)), referral: score >= 70 && age >= 45 && !touched('referral') });
+  });
+  BIZ = B; return B;
+}
+async function renderBusiness() {
+  const s = $('screen');
+  s.innerHTML = '<div class="eyebrow">💼 ' + esc(COACH_NAME) + '</div><h1>Business</h1><div class="seg" id="bizSeg">' + [['today', '🔥 Today'], ['clients', '📊 Retention'], ['leads', '🎯 Leads']].map(([k, l]) => '<button class="' + (BIZ_TAB === k ? 'on' : '') + '" onclick="BIZ_TAB=\'' + k + '\';paintBiz()">' + l + '</button>').join('') + '</div><div id="bizBody">' + (BIZ ? '' : '<div class="empty">Loading…</div>') + '</div>';
+  if (BIZ) paintBiz();
+  await loadBiz(); if (TAB === 'business') paintBiz();
+}
+function bizAct(cid, kind, label, extra) { return '<button class="btn small" onclick="event.stopPropagation();sendTemplate(\'' + cid + '\',\'' + kind + '\'' + (extra ? ',\'' + esc(extra).replace(/'/g, '&#39;') + '\'' : '') + ')">' + label + '</button>'; }
+function paintBiz() {
+  const B = BIZ, box = $('bizBody'); if (!box) return;
+  if (!B) { box.innerHTML = '<div class="empty">Loading…</div>'; loadBiz().then(() => { if (TAB === 'business' && BIZ) paintBiz(); }); return; }
+  document.querySelectorAll('#bizSeg button').forEach((b, i) => b.classList.toggle('on', ['today', 'clients', 'leads'][i] === BIZ_TAB));
+  const R = B.rows, act = R.length, risk = R.filter(r => r.risk === 'red'), slip = R.filter(r => r.risk === 'yellow'), due = SHOW_PACKAGES ? R.filter(r => r.due) : [], trainedWk = R.filter(r => r.dsl != null && r.dsl < 7).length;
+  const upForRenewal = due.reduce((a, r) => a + (+(r.p && r.p.price) || 0), 0), fu = (B.leads || []).filter(l => !['won', 'lost'].includes(l.stage) && l.next_follow_up && l.next_follow_up <= todayStr());
+  const name = c => '<b class="notranslate" translate="no">' + esc(c.full_name || c.email) + '</b>';
+  const kpis = '<div class="kpis">' + [[act ? Math.round(trainedWk / act * 100) + '%' : '–', 'trained this week'], [risk.length, 'at risk'], (SHOW_PACKAGES ? [due.length, 'renewals due' + (upForRenewal ? ' · $' + num(upForRenewal) : '')] : [R.filter(r => r.wins.length).length, 'wins to celebrate']), [B.leads ? fu.length : '–', 'leads to follow up']].map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('') + '</div>';
+  if (!MSG_READY) { box.innerHTML = kpis + '<div class="card soon"><p class="muted">Run the latest database update to turn on messages and one-tap follow-ups.</p></div>'; return; }
+  if (BIZ_TAB === 'today') {
+    const card = (r, why, btns) => '<div class="card biz-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="row"><span class="dot-' + r.risk + '"></span>' + name(r.c) + '<span class="grow"></span><span class="muted" style="font-size:0.7rem;">' + (r.lastTouch ? 'msg ' + esc(msgWhen(r.lastTouch, true)) : '') + '</span></div>' + (why ? '<div class="flags" style="margin:4px 0 8px;">' + why + '</div>' : '') + '<div class="row" style="gap:6px;flex-wrap:wrap;">' + btns + '</div></div>';
+    const fl = (t, k) => '<span class="flag ' + (k || '') + '">' + esc(t) + '</span>';
+    let h = kpis;
+    const sec = (title, sub, items) => items.length ? '<h2 style="margin-top:18px;">' + title + ' <span class="muted" style="font-size:0.9rem;">' + items.length + '</span></h2><p class="muted" style="font-size:0.78rem;margin:-4px 0 8px;">' + sub + '</p>' + items.join('') : '';
+    h += sec('🚨 At risk', 'One personal message now saves most of these. Tap to send — you can edit it first.', risk.sort((a, b) => a.score - b.score).map(r => card(r, r.why.map(w => fl(w, 'red')).join(''), bizAct(r.c.id, r.dsl == null || r.dsl > 7 ? 'winback' : r.ciDue ? 'checkin' : 'logging', '💬 ' + (r.dsl == null || r.dsl > 7 ? 'Check on them' : r.ciDue ? 'Check-in nudge' : 'Logging nudge')))));
+    h += sec('📦 Renewals', 'Ask before it runs out — renewals are easiest while they\'re still training.', due.map(r => card(r, fl(pkgLine(r.p), ''), bizAct(r.c.id, 'renewal', '💬 Send renewal') + '<button class="btn ghost small" onclick="event.stopPropagation();openPackage(\'' + r.c.id + '\')">📦 Package</button>')));
+    h += sec('🎉 Celebrate', 'Clients who feel seen stay for years.', R.filter(r => r.wins.length).map(r => card(r, r.wins.map(w => fl(w.text, '')).join(''), bizAct(r.c.id, 'congrats', '🎉 Congratulate', r.wins[0].text) )));
+    h += sec('🟡 Slipping', 'Not gone yet — a quick hello keeps them on track.', slip.sort((a, b) => a.score - b.score).map(r => card(r, r.why.map(w => fl(w, '')).join(''), bizAct(r.c.id, r.ciDue ? 'checkin' : 'hello', '💬 ' + (r.ciDue ? 'Check-in nudge' : 'Say hi')))));
+    h += sec('🤝 Ask for a referral', 'Happy, consistent clients — the best time to ask.', R.filter(r => r.referral).map(r => card(r, fl(r.total + ' workouts', '') + (r.streak >= 2 ? fl('🔥 ' + r.streak + '-week streak', '') : ''), bizAct(r.c.id, 'referral', '🤝 Ask for a referral'))));
+    if (fu.length) h += '<h2 style="margin-top:18px;">🎯 Leads to follow up <span class="muted" style="font-size:0.9rem;">' + fu.length + '</span></h2>' + fu.map(leadCard).join('');
+    if (!risk.length && !due.length && !slip.length && !R.some(r => r.wins.length || r.referral) && !fu.length) h += '<div class="card soon"><p class="muted">🙌 Everyone\'s on track. Nothing needs you right now.</p></div>';
+    box.innerHTML = h;
+  } else if (BIZ_TAB === 'clients') {
+    box.innerHTML = kpis + '<p class="muted" style="font-size:0.78rem;margin:10px 0 8px;">Engagement score = workouts, logging and replies over the last 2 weeks. Lowest first.</p>' +
+      R.slice().sort((a, b) => a.score - b.score).map(r => '<button class="card client-row" onclick="openClientHub(\'' + r.c.id + '\')"><div class="client"><div class="score-pill ' + r.risk + '">' + r.score + '</div><div class="grow" style="min-width:0;flex:1;text-align:left;"><div class="name notranslate" translate="no">' + esc(r.c.full_name || r.c.email) + '</div><div class="email">' + r.w14 + ' workouts / 2 wks · logged ' + r.logDays + '/7 days' + (r.streak >= 2 ? ' · 🔥 ' + r.streak + ' wk' : '') + (r.p && SHOW_PACKAGES ? ' · 📦 ' + esc(pkgLeft(r.p) != null ? pkgLeft(r.p) + ' left' : 'plan') : '') + '</div></div><span class="chev">›</span></div></button>').join('');
+  } else {
+    if (!B.leads) { box.innerHTML = kpis + '<div class="card soon"><p class="muted">Leads need one setup step (the latest database update).</p></div>'; return; }
+    const open = B.leads.filter(l => !['won', 'lost'].includes(l.stage)), won = B.leads.filter(l => l.stage === 'won').length, closed = won + B.leads.filter(l => l.stage === 'lost').length;
+    box.innerHTML = kpis + '<button class="btn block" style="margin-top:12px;" onclick="leadForm()">+ Add lead</button>' +
+      '<div class="pipe">' + LEAD_STAGES.slice(0, 3).map(([k, l]) => '<div><b>' + open.filter(x => x.stage === k).length + '</b><span>' + l + '</span></div>').join('') + '<div><b>' + (closed ? Math.round(won / closed * 100) + '%' : '–') + '</b><span>Close rate</span></div></div>' +
+      (open.length ? open.map(leadCard).join('') : '<div class="empty">No open leads. Add anyone who asks about training — DMs, the gym floor, referrals — and the app reminds you to follow up.</div>') +
+      (B.leads.length > open.length ? '<details class="card" style="margin-top:12px;"><summary class="muted">Won & lost (' + (B.leads.length - open.length) + ')</summary>' + B.leads.filter(l => ['won', 'lost'].includes(l.stage)).map(leadCard).join('') + '</details>' : '');
+  }
+}
+const LEAD_STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['consult', 'Consult booked'], ['won', 'Signed up 🎉'], ['lost', 'Not now']];
+const LEAD_TPL = {
+  new: l => 'Hey ' + firstName(l) + '! Thanks for reaching out about training 🙌 What\'s the #1 goal you want to hit in the next 90 days?',
+  contacted: l => 'Hey ' + firstName(l) + '! Still thinking about getting started? I have a couple of spots open this week for a free consult — want one?',
+  consult: l => 'Great meeting you, ' + firstName(l) + '! Based on what you told me, I know I can help you get there. Ready to lock in your start date? 💪'
+};
+function leadCard(l) {
+  const dueD = l.next_follow_up && l.next_follow_up <= todayStr() && !['won', 'lost'].includes(l.stage), st = LEAD_STAGES.find(x => x[0] === l.stage) || LEAD_STAGES[0];
+  return '<div class="card lead"><div class="row"><b class="grow">' + esc(l.full_name) + '</b><span class="chip ' + (l.stage === 'won' ? 'on' : 'off') + '">' + esc(st[1]) + '</span></div>' +
+    '<div class="muted" style="font-size:0.76rem;margin-top:2px;">' + [l.source, l.contact, l.value ? '$' + num(l.value) : ''].filter(Boolean).map(esc).join(' · ') + '</div>' +
+    (l.next_follow_up && !['won', 'lost'].includes(l.stage) ? '<div style="font-size:0.78rem;margin-top:4px;' + (dueD ? 'color:#f87171;font-weight:700;' : '') + '">📅 Follow up ' + (dueD ? (l.next_follow_up < todayStr() ? 'overdue · ' : 'today · ') : '') + esc(fmtDate(l.next_follow_up)) + '</div>' : '') +
+    (l.notes ? '<div class="muted" style="font-size:0.76rem;margin-top:4px;">' + esc(l.notes) + '</div>' : '') +
+    (['won', 'lost'].includes(l.stage) ? '<div class="row" style="margin-top:8px;"><button class="btn ghost small" onclick="leadForm(' + l.id + ')">Edit</button></div>' :
+    '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;"><button class="btn small" onclick="copyLeadMsg(' + l.id + ')">📋 Copy follow-up</button>' +
+      (l.stage !== 'consult' ? '<button class="btn ghost small" onclick="moveLead(' + l.id + ',\'' + (l.stage === 'new' ? 'contacted' : 'consult') + '\')">→ ' + (l.stage === 'new' ? 'Contacted' : 'Consult booked') + '</button>' : '') +
+      '<button class="btn ghost small" onclick="winLead(' + l.id + ')">🎉 Signed up</button><button class="btn ghost small" onclick="moveLead(' + l.id + ',\'lost\')">Not now</button><button class="btn ghost small" onclick="leadForm(' + l.id + ')">Edit</button></div>') + '</div>';
+}
+function leadForm(id) {
+  const l = id ? (BIZ.leads || []).find(x => x.id === id) : null;
+  openSheet('<div class="eyebrow">🎯 ' + (l ? 'Edit lead' : 'New lead') + '</div><form id="ldForm">' +
+    '<label class="f" for="ldName">Name</label><input class="in" id="ldName" required maxlength="80" value="' + esc(l ? l.full_name : '') + '"/>' +
+    '<label class="f" for="ldContact">Phone, email or @handle</label><input class="in" id="ldContact" maxlength="120" value="' + esc(l ? l.contact : '') + '"/>' +
+    '<label class="f" for="ldSrc">Where they came from</label><select class="in" id="ldSrc">' + ['Instagram', 'TikTok', 'Referral', 'Gym floor', 'Website', 'Other'].map(x => '<option' + (l && l.source === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+    '<label class="f" for="ldStage">Stage</label><select class="in" id="ldStage">' + LEAD_STAGES.map(([k, t]) => '<option value="' + k + '"' + ((l ? l.stage : 'new') === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+    '<label class="f" for="ldFu">Next follow-up</label><input class="in" id="ldFu" type="date" value="' + (l ? l.next_follow_up || '' : addDays(todayStr(), 1)) + '"/>' +
+    '<label class="f" for="ldVal">Worth (optional, $ per month or package)</label><input class="in" id="ldVal" type="number" min="0" inputmode="decimal" value="' + (l && l.value != null ? l.value : '') + '"/>' +
+    '<label class="f" for="ldNotes">Notes</label><textarea class="in" id="ldNotes" rows="2" maxlength="500" placeholder="Goal, schedule, budget…">' + esc(l ? l.notes : '') + '</textarea>' +
+    '<button class="btn block" style="margin-top:14px;">Save</button>' + (l ? '<button type="button" class="btn danger block" style="margin-top:8px;" onclick="delLead(' + l.id + ')">Delete lead</button>' : '') + '<div class="msg err" id="ldMsg"></div></form>');
+  $('ldForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const row = { full_name: $('ldName').value.trim(), contact: $('ldContact').value.trim(), source: $('ldSrc').value, stage: $('ldStage').value, next_follow_up: $('ldFu').value || null, value: $('ldVal').value === '' ? null : +$('ldVal').value, notes: $('ldNotes').value.trim(), updated_at: new Date().toISOString() };
+    try { if (l) await must(sb.from('leads').update(row).eq('id', l.id)); else await must(sb.from('leads').insert(row)); closeSheet(); toast('Lead saved ✓'); BIZ_TAB = 'leads'; await loadBiz(); paintBiz(); } catch (err) { $('ldMsg').textContent = friendlyErr(err); }
+  });
+}
+async function moveLead(id, stage) {
+  const fu = stage === 'contacted' ? addDays(todayStr(), 3) : stage === 'consult' ? addDays(todayStr(), 1) : null;
+  try { await must(sb.from('leads').update({ stage, next_follow_up: fu, updated_at: new Date().toISOString() }).eq('id', id)); toast(stage === 'lost' ? 'Saved — you can win them back later' : 'Moved ✓ follow-up ' + fmtDate(fu)); await loadBiz(); paintBiz(); } catch (e) { toast(friendlyErr(e)); }
+}
+async function winLead(id) {
+  const l = (BIZ.leads || []).find(x => x.id === id); if (!l) return;
+  try { await must(sb.from('leads').update({ stage: 'won', next_follow_up: null, updated_at: new Date().toISOString() }).eq('id', id)); } catch (e) { toast(friendlyErr(e)); return; }
+  try { confetti(); } catch (e) {} BIZ = null;
+  openAddClient(); $('acName').value = l.full_name; if (/@.+\./.test(l.contact) && !/^@/.test(l.contact)) $('acEmail').value = l.contact.trim();
+  toast('🎉 New client! Create their login');
+}
+async function delLead(id) { if (!confirm('Delete this lead?')) return; try { await must(sb.from('leads').delete().eq('id', id)); closeSheet(); await loadBiz(); paintBiz(); } catch (e) { toast(friendlyErr(e)); } }
+async function copyLeadMsg(id) {
+  const l = (BIZ.leads || []).find(x => x.id === id); if (!l) return; const t = (LEAD_TPL[l.stage] || LEAD_TPL.new)(l);
+  try { await navigator.clipboard.writeText(t); toast('Copied ✓ paste it in your DMs or texts'); } catch (e) { openSheet('<div class="eyebrow">📋 Follow-up</div><div class="share">' + esc(t) + '</div><p class="muted" style="font-size:0.75rem;margin-top:8px;">Press and hold to copy.</p>'); }
+  const fu = addDays(todayStr(), l.stage === 'consult' ? 2 : 3); sb.from('leads').update({ next_follow_up: fu, updated_at: new Date().toISOString() }).eq('id', id).then(() => { l.next_follow_up = fu; if (TAB === 'business') paintBiz(); });
+}
+
+/* ════════════════════ PROGRESS PHOTOS (private: the client + coach only) ════════════════════ */
+const PH_BUCKET = 'progress-photos', POSES = ['Front', 'Side', 'Back', 'Other'];
+let PHOTOS = [], PH_NEW = [];
+function photosShell(isMe) {
+  return isMe ? '<details class="card body-stats" id="phWrap"><summary><b class="grow">📸 My progress photos</b><span class="muted">Tap to view ›</span></summary><p class="muted" style="font-size:0.74rem;margin:6px 0 2px;">Private — only you and your coach can see these.</p><div id="pgPhotos"><div class="empty">Loading…</div></div></details>'
+    : '<div class="card" id="phWrap"><b>📸 Progress photos</b><div class="muted" style="font-size:0.74rem;">Private — only you and this client can see them.</div><div id="pgPhotos"><div class="empty">Loading…</div></div></div>';
+}
+async function loadPhotos() {
+  const cid = PG && PG.clientId; if (!cid || !$('pgPhotos')) return;
+  const r = await sb.from('progress_photos').select('*').eq('client_id', cid).order('taken_on', { ascending: false }).order('id', { ascending: false }).limit(150);
+  if (!$('pgPhotos') || !PG || PG.clientId !== cid) return;
+  if (r.error) { if ($('phWrap')) $('phWrap').remove(); return; }   // not set up yet → stay hidden
+  PHOTOS = r.data;
+  if (PHOTOS.length) {
+    const u = await sb.storage.from(PH_BUCKET).createSignedUrls(PHOTOS.map(p => p.path), 3600), map = {};
+    ((u && u.data) || []).forEach(x => { if (x && x.signedUrl) map[x.path] = x.signedUrl; });
+    PHOTOS.forEach(p => { p.url = map[p.path] || ''; });
+  }
+  paintPhotos();
+}
+function paintPhotos() {
+  const box = $('pgPhotos'); if (!box) return;
+  const add = '<label class="btn ghost block" style="margin-top:10px;">＋ Add photos<input type="file" accept="image/*" multiple hidden onchange="pickPhotos(this)"/></label>';
+  if (!PHOTOS.length) { box.innerHTML = '<p class="muted" style="font-size:0.8rem;margin-top:8px;">No photos yet. Same spot, same light, same time of day every 2–4 weeks — the changes the scale misses show up here.</p>' + add; return; }
+  const dates = [...new Set(PHOTOS.map(p => p.taken_on))];
+  let cmp = '';
+  if (dates.length > 1) {
+    const first = dates[dates.length - 1], last = dates[0], pose = POSES.find(po => PHOTOS.some(p => p.taken_on === first && p.pose === po) && PHOTOS.some(p => p.taken_on === last && p.pose === po));
+    if (pose) { const a = PHOTOS.filter(p => p.taken_on === first && p.pose === pose).pop(), b = PHOTOS.find(p => p.taken_on === last && p.pose === pose);
+      cmp = '<div class="ph-cmp"><div><img src="' + esc(a.url) + '" alt="' + esc(pose) + ' ' + esc(first) + '" onclick="openPhoto(' + a.id + ')"/><span>' + esc(fmtDate(first)) + '</span></div><div><img src="' + esc(b.url) + '" alt="' + esc(pose) + ' ' + esc(last) + '" onclick="openPhoto(' + b.id + ')"/><span>' + esc(fmtDate(last)) + '</span></div></div><div class="muted" style="font-size:0.7rem;text-align:center;margin-top:4px;">' + esc(pose) + ' · first vs latest</div>'; }
+  }
+  box.innerHTML = cmp + dates.map(d => '<div class="ph-day">' + esc(fmtDate(d)) + '</div><div class="ph-grid">' + PHOTOS.filter(p => p.taken_on === d).map(p => '<button class="ph" onclick="openPhoto(' + p.id + ')">' + (p.url ? '<img loading="lazy" src="' + esc(p.url) + '" alt="' + esc(p.pose || 'Photo') + '"/>' : '<span>📷</span>') + '<i>' + esc(p.pose || '') + '</i></button>').join('') + '</div>').join('') + add;
+}
+function openPhoto(id) {
+  const p = PHOTOS.find(x => x.id === id); if (!p) return;
+  openSheet('<div class="eyebrow">📸 ' + esc(p.pose || 'Photo') + '</div><h2 style="margin-top:4px;">' + esc(fmtDate(p.taken_on)) + '</h2>' + (p.url ? '<img src="' + esc(p.url) + '" alt="" style="width:100%;border-radius:12px;margin-top:10px;"/>' : '') +
+    (p.note ? '<p class="muted" style="margin-top:8px;">' + esc(p.note) + '</p>' : '') +
+    ((REAL_ME || ME).role === 'coach' && !VIEW_AS ? '<button class="btn danger block" style="margin-top:12px;" onclick="deletePhoto(' + p.id + ')">Delete photo</button>' : ''));
+}
+async function deletePhoto(id) {
+  const p = PHOTOS.find(x => x.id === id); if (!p || !confirm('Delete this photo for good?')) return;
+  try { await must(sb.from('progress_photos').delete().eq('id', id)); await sb.storage.from(PH_BUCKET).remove([p.path]); closeSheet(); loadPhotos(); toast('Photo deleted'); } catch (e) { alert(friendlyErr(e)); }
+}
+function shrinkPhoto(file, max) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => b ? res(b) : rej(new Error('Couldn\'t read that photo.')), 'image/jpeg', 0.82); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That file isn\'t a photo we can read. Try a JPG or PNG.')); }; im.src = url; });
+}
+function pickPhotos(input) {
+  const files = [...(input.files || [])].filter(f => /^image\//.test(f.type)).slice(0, 6); input.value = '';
+  if (!files.length) return;
+  if (VIEW_AS) { toast('👀 Preview only — nothing was saved'); return; }
+  PH_NEW = files.map((f, i) => ({ f, pose: POSES[Math.min(i, 2)], url: URL.createObjectURL(f) }));
+  openSheet('<div class="eyebrow">📸 Add progress photos</div><h2 style="margin-top:4px;">' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '</h2>' +
+    '<label class="f" for="phDate">Date taken</label><input class="in" id="phDate" type="date" value="' + todayStr() + '" max="' + todayStr() + '"/>' +
+    '<div class="ph-new">' + PH_NEW.map((p, i) => '<div><img src="' + p.url + '" alt=""/><select class="in" onchange="PH_NEW[' + i + '].pose=this.value">' + POSES.map(po => '<option' + (po === p.pose ? ' selected' : '') + '>' + po + '</option>').join('') + '</select></div>').join('') + '</div>' +
+    '<label class="f" for="phNote">Note (optional)</label><input class="in" id="phNote" maxlength="200" placeholder="e.g. Week 8, morning, fasted"/>' +
+    '<button class="btn block" id="phSave" style="margin-top:14px;" onclick="savePhotos()">Save photos</button><div class="msg err" id="phMsg"></div>');
+}
+async function savePhotos() {
+  const cid = PG && PG.clientId, b = $('phSave'); if (!cid || !PH_NEW.length) return;
+  b.disabled = true; const day = $('phDate').value || todayStr(), note = $('phNote').value.trim(), rows = [];
+  try {
+    for (let i = 0; i < PH_NEW.length; i++) {
+      b.textContent = 'Uploading ' + (i + 1) + ' of ' + PH_NEW.length + '…';
+      const blob = await shrinkPhoto(PH_NEW[i].f, 1400), path = cid + '/' + day + '-' + Date.now() + '-' + i + '.jpg';
+      const up = await sb.storage.from(PH_BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      rows.push({ client_id: cid, path, taken_on: day, pose: PH_NEW[i].pose, note });
+    }
+    await must(sb.from('progress_photos').insert(rows));
+    PH_NEW.forEach(p => URL.revokeObjectURL(p.url)); PH_NEW = [];
+    closeSheet(); toast('Photos saved ✓'); loadPhotos();
+  } catch (e) { $('phMsg').textContent = /bucket|not found/i.test(e.message || '') ? 'Photos need one setup step (the latest database script).' : friendlyErr(e); b.disabled = false; b.textContent = 'Try again'; }
+}
+
+/* ════════════════════ CLIENT · TODAY'S TO-DO LIST ════════════════════ */
+let TODO_X = null, TODO_OPEN = false, TODO_DONE_OPEN = false;
+async function loadTodoExtras() {
+  const t = todayStr(), id = ME.id;
+  const [wl, ml, rl] = await Promise.all([
+    sb.from('workout_logs').select('program_day_id, day_completed, kind').eq('client_id', id).eq('log_date', t),
+    sb.from('meals').select('id, meal_items(id)').eq('client_id', id).eq('log_date', t),
+    sb.from('recovery_logs').select('id').eq('client_id', id).eq('log_date', t)
+  ]);
+  let ciDue = false; const ci = await sb.from('checkins').select('log_date').eq('client_id', id).order('log_date', { ascending: false }).limit(1);
+  let firstCi = false; if (!ci.error) { ciDue = !ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= t; firstCi = !ci.data.length; }
+  if (TAB !== 'home') return;
+  const sw = await sb.from('workout_logs').select('log_date').eq('client_id', id).eq('day_completed', true).gte('log_date', addDays(t, -7 * 27)).order('log_date', { ascending: false }).limit(400);
+  if (TAB !== 'home') return;
+  TODO_X = { streak: weekStreak((sw.data || []).map(r => r.log_date)), workedOut: (wl.data || []).some(l => l.day_completed), meals: (ml.data || []).filter(m => (m.meal_items || []).length).length, recovery: !rl.error && (rl.data || []).length > 0, recOk: !rl.error, ciDue, firstCi, ciOk: !ci.error };
+  paintTodo();
+}
+function todoItems() {
+  if (!TODO_X || !DAILY) return null;
+  const X = TODO_X, out = [], sg = ME.step_goal || 8000, wg = ME.water_goal_oz || 80;
+  if (UNREAD[ME.id]) out.push({ ic: '💬', t: 'Reply to ' + COACH_NAME, sub: UNREAD[ME.id] + ' new message' + (UNREAD[ME.id] > 1 ? 's' : ''), done: false, fn: "go('messages')" });
+  if (MYP && MYP.days && MYP.days.length) {
+    const days = MYP.days.filter(d => d.phase_id === MY_PHASE && d.kind !== 'hiit').sort((a, b) => a.day_number - b.day_number), nx = days.find(d => d.id === upNextId(days));
+    if (X.workedOut) out.push({ ic: '🏋️', t: 'Today\'s workout', sub: 'Done — nice work', done: true });
+    else if (nx) out.push({ ic: '🏋️', t: 'Day ' + nx.day_number + (nx.title && nx.title !== 'Day ' + nx.day_number ? ' · ' + nx.title : ''), sub: 'Up next in your program', done: false, fn: 'openWorkout(' + nx.id + ')' });
+  }
+  out.push({ ic: '💧', t: 'Drink ' + wg + ' oz of water', sub: (DAILY.water_oz || 0) + ' / ' + wg + ' oz', done: wg > 0 && (DAILY.water_oz || 0) >= wg, fn: "document.getElementById('todayBox').scrollIntoView({behavior:'smooth',block:'center'})" });
+  out.push({ ic: '👟', t: 'Hit ' + sg.toLocaleString() + ' steps', sub: DAILY.steps != null ? (+DAILY.steps).toLocaleString() + ' logged' : 'Log them before bed', done: sg > 0 && (DAILY.steps || 0) >= sg, fn: "document.getElementById('stepsIn').focus()" });
+  out.push({ ic: '🍽️', t: 'Log your meals', sub: X.meals ? X.meals + ' meal' + (X.meals > 1 ? 's' : '') + ' logged' : 'Snap a photo — AI does the rest', done: X.meals >= 3, fn: "go('food')" });
+  const hab = (MYP && MYP.program && Array.isArray(MYP.program.habits)) ? MYP.program.habits.filter(Boolean) : [];
+  if (hab.length && hasCol(DAILY, 'habits') || hab.length && !DAILY.id) hab.forEach((h, i) => { const on = !!(DAILY.habits || {})[h]; out.push({ ic: '✅', t: h, sub: 'Daily habit', done: on, fn: 'toggleHabit(' + i + ',' + !on + ')' }); });
+  if (X.recOk) out.push({ ic: '😴', t: 'How did you sleep?', sub: 'Quick recovery check — 20 seconds', done: X.recovery, fn: "go('recovery')" });
+  if (X.ciOk && X.ciDue) out.push({ ic: '📏', t: X.firstCi ? 'Set your starting point' : ciName(ME) + ' check-in', sub: X.firstCi ? 'How you feel + measurements — 2 minutes, totally private' : 'Due now — 2 minutes', done: false, fn: "go('progress')" });
+  return out;
+}
+function paintTodo() {
+  const items = todoItems(), left = items ? items.filter(i => !i.done).length : 0;
+  const tb = $('tb-home'); if (tb) { tb.textContent = left; tb.classList.toggle('hidden', !left || !items); }
+  const box = $('todoBox'); if (!box || TAB !== 'home') return;
+  if (!items) { box.innerHTML = ''; return; }
+  const done = items.length - left;
+  box.innerHTML = '<div class="card todo-card"><div class="todo-head">' + ring(done, items.length, left ? 'var(--orange)' : 'var(--green)', 64, done + '/' + items.length, '') +
+    '<div class="grow"><div class="eyebrow" style="margin:0;">Today\'s to-do' + (TODO_X.streak >= 2 ? ' · <span style="color:var(--white)">🔥 ' + TODO_X.streak + '-week streak</span>' : '') + '</div><div class="big">' + (left ? left + ' to-do' + (left > 1 ? 's' : '') + ' left' : 'All done today 🎉') + '</div></div></div>' +
+    (() => { const row = i => '<button class="todo' + (i.done ? ' done' : '') + '"' + (i.fn && !i.done ? ' onclick="' + i.fn + '"' : i.fn && /toggleHabit/.test(i.fn) ? ' onclick="' + i.fn + '"' : '') + '><span class="ck">' + (i.done ? '✓' : '') + '</span><span class="grow"><b>' + i.ic + ' ' + esc(i.t) + '</b><small>' + esc(i.sub) + '</small></span>' + (i.fn && !i.done ? '<span class="chev">›</span>' : '') + '</button>';
+      const open = items.filter(i => !i.done), shut = items.filter(i => i.done), first = open.slice(0, 4), more = open.slice(4);
+      return first.map(row).join('') + (more.length ? '<details class="todo-more"' + (TODO_OPEN ? ' open' : '') + ' ontoggle="TODO_OPEN=this.open"><summary>+ ' + more.length + ' more for today</summary>' + more.map(row).join('') + '</details>' : '') +
+        (shut.length ? '<details class="todo-more"' + (TODO_DONE_OPEN ? ' open' : '') + ' ontoggle="TODO_DONE_OPEN=this.open"><summary>✓ ' + shut.length + ' done' + (left ? '' : ' — amazing day') + '</summary>' + shut.map(row).join('') + '</details>' : ''); })() + '</div>';
+}
+
+/* ════════════════════ COACH · VIEW AS CLIENT (read-only preview) ════════════════════ */
+let VIEW_AS = null, REAL_ME = null;
+if (sb) {
+  const _from = sb.from.bind(sb), _rpc = sb.rpc.bind(sb);
+  const RO = () => { const res = { data: null, error: { message: 'Preview only — nothing was saved.' } }, p = Promise.resolve(res);
+    const b = new Proxy(function () {}, { get(_, k) { if (k === 'then') return p.then.bind(p); if (k === 'catch') return p.catch.bind(p); if (k === 'finally') return p.finally.bind(p); return () => b; }, apply() { return b; } }); return b; };
+  sb.from = t => { const q = _from(t); if (VIEW_AS) ['insert', 'update', 'upsert', 'delete'].forEach(m => { q[m] = () => { toast('👀 Preview only — nothing was saved'); return RO(); }; }); return q; };
+  sb.rpc = (...a) => { if (VIEW_AS) { toast('👀 Preview only — nothing was saved'); return RO(); } return _rpc(...a); };
+}
+function viewAsClient(cid) {
+  const c = CLIENTS.find(x => x.id === cid); if (!c || VIEW_AS) return;
+  REAL_ME = ME; VIEW_AS = c; ME = Object.assign({}, c, { role: 'client' });
+  MYP = null; DAILY = null; TODO_X = null; PG = null; clearInterval(MSG_POLL);
+  const bar = document.createElement('div'); bar.id = 'viewBar'; bar.className = 'viewbar';
+  bar.innerHTML = '<span>👀 Viewing as <b class="notranslate" translate="no">' + esc(c.full_name || c.email) + '</b> · read-only</span><button onclick="exitViewAs()">Close</button>';
+  $('appView').prepend(bar); $('msgBtn').classList.toggle('hidden', !MSG_READY);
+  $('whoName').textContent = (c.full_name || c.email);
+  const u = UNREAD; UNREAD = {}; VIEW_AS._unread = u;
+  buildTabs(); go('home');
+}
+function exitViewAs() {
+  if (!VIEW_AS) return;
+  const cid = VIEW_AS.id; ME = REAL_ME; UNREAD = VIEW_AS._unread || {}; VIEW_AS = null; REAL_ME = null;
+  MYP = null; DAILY = null; TODO_X = null; PG = null;
+  const bar = $('viewBar'); if (bar) bar.remove();
+  $('whoName').textContent = (ME.full_name || ME.email) + ' · Coach';
+  buildTabs(); paintMsgBadge(); openClientHub(cid); refreshUnread();
 }
 
 /* ════════════════════ START-UP ════════════════════ */
@@ -645,7 +1319,16 @@ async function boot() {
   if (!sb) { showLogin(); $('loginMsg').textContent = window.supabase ? '' : 'Couldn\'t load. Check your connection and refresh.'; return; }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return showLogin();
-  const { data: prof, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+  const pk = 'coachos_me_' + session.user.id; let cachedMe = null;
+  try { cachedMe = JSON.parse(localStorage.getItem(pk) || 'null'); } catch (e) {}
+  const freshQ = sb.from('profiles').select('*').eq('id', session.user.id).single();
+  let prof, error;
+  if (cachedMe && cachedMe.id === session.user.id && cachedMe.active) {
+    prof = cachedMe;
+    freshQ.then(({ data }) => { if (!data) return; try { localStorage.setItem(pk, JSON.stringify(data)); } catch (e) {}
+      if (!data.active) { sb.auth.signOut(); try { localStorage.removeItem(pk); } catch (e) {} showLogin('This account is turned off. Message your coach.'); return; }
+      if (ME && ME.id === data.id && !VIEW_AS) { const roleChanged = ME.role !== data.role; Object.assign(ME, data); if (roleChanged) location.reload(); } });
+  } else { ({ data: prof, error } = await freshQ); if (prof) try { localStorage.setItem(pk, JSON.stringify(prof)); } catch (e) {} }
   if (error || !prof) {
     if (navigator.onLine === false) { setNet('bad', 'Offline'); }
     return showLogin(error ? 'Couldn\'t load your account. Try again.' : 'Account not set up yet. Message your coach.');
@@ -665,6 +1348,8 @@ async function boot() {
   buildTabs();
   go(ME.role === 'coach' ? 'clients' : 'home');
   maybeStartTour();
+  startUnreadWatch();
+  if (/[?&]open=messages/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go('messages'), 50); }
   if (ME.role === 'coach') autoStarter();
 }
 /* A brand-new coach never sees an empty library: fill the starter library once, only if it has no exercises at all. */
@@ -700,17 +1385,17 @@ if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' && ME) { M
 
 /* ════════════════════ TABS ════════════════════ */
 const TABS = {
-  coach:  [['clients', '👥', 'Clients'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
-  client: [['home', '🏠', 'Home'], ['calendar', '📅', 'Calendar'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['progress', '📈', 'Progress'], ['account', '⚙️', 'Me']]
+  coach:  [['clients', '👥', 'Clients'], ['business', '💼', 'Business'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
+  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['calendar', '📅', 'Calendar'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['progress', '📈', 'Progress'], ['account', '⚙️', 'Me']]
 };
 function buildTabs() {
   $('tabs').innerHTML = TABS[ME.role].map(([id, ic, label]) =>
-    '<button data-tab="' + id + '" onclick="go(\'' + id + '\')"><span class="ic">' + ic + '</span>' + label + '</button>').join('');
+    '<button data-tab="' + id + '" onclick="go(\'' + id + '\')"><span class="ic">' + ic + '</span>' + label + '<i class="nb hidden" id="tb-' + id + '"></i></button>').join('');
 }
 function go(tab) {
   TAB = tab;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  window.scrollTo(0, 0); closeSheet(); LOG_FOR = null; FOOD_FOR = null; HUB_ID = null; if ($('tourOv') && !(TOUR[ME && ME.role] || []).some(s => s.tab === tab)) endTour();
+  window.scrollTo(0, 0); closeSheet(); LOG_FOR = null; FOOD_FOR = null; HUB_ID = null; MSG_FOR = null; if ($('tourOv') && !(TOUR[ME && ME.role] || []).some(s => s.tab === tab)) endTour();
   if ($('tFab')) showTimerFab(false);
   (SCREENS[tab] || SCREENS.soon)(tab);
 }
@@ -724,6 +1409,9 @@ const SCREENS = {
   programs: renderPrograms,
   recovery: renderRecovery,
   progress: () => renderProgress(ME.id, ME.full_name, false),
+  messages: () => ME.role === 'coach' ? renderInbox() : openThread(ME.id),
+  business: renderBusiness,
+  program: renderProgramTab,
   soon: tab => {
     const what = { library: 'Exercise library', programs: 'Program templates', calendar: 'Your calendar', food: 'Food log' }[tab] || 'This';
     $('screen').innerHTML = '<div class="eyebrow">Coming next</div><h1>' + esc(what) + '</h1><div class="card soon"><p class="muted"><b>' + esc(what) + '</b> is being built. It\'ll show up here automatically.</p></div>';
@@ -737,21 +1425,49 @@ async function renderClients() {
   s.innerHTML = '<div class="eyebrow">' + esc(COACH_NAME) + '</div><h1>Clients</h1>' +
     '<button class="btn block" onclick="openAddClient()">+ Add client</button>' +
     '<div id="clientList" style="margin-top:14px;">' + (CLIENTS.length ? '' : '<div class="empty">Loading…</div>') + '</div>';
+  if (!CLIENTS.length) { try { CLIENTS = JSON.parse(localStorage.getItem('coachos_clients_' + ME.id) || '[]'); } catch (e) { CLIENTS = []; } }
   if (CLIENTS.length) paintClients();
   setNet('busy', 'Loading');
   const { data, error } = await sb.from('profiles').select('*').eq('role', 'client').order('full_name');
   if (error) { setNet('bad', 'Offline'); if (!CLIENTS.length) $('clientList').innerHTML = '<div class="empty">Couldn\'t load clients. Pull down or tap Clients to retry.</div>'; return; }
   setNet('ok', 'Online');
-  CLIENTS = data; if (TAB === 'clients') paintClients();
+  CLIENTS = data; try { localStorage.setItem('coachos_clients_' + ME.id, JSON.stringify(data)); } catch (e) {}
+  if (TAB === 'clients' && !HUB_ID) paintClients();
+  loadClientSignals();
+}
+/* who needs a nudge today: unread messages · no workout in 7+ days · check-in overdue */
+let SIGNALS = {};
+async function loadClientSignals() {
+  const since = addDays(todayStr(), -60);
+  const [wl, ci] = await Promise.all([
+    sb.from('workout_logs').select('client_id, log_date').eq('day_completed', true).gte('log_date', since).order('log_date', { ascending: false }).limit(3000),
+    sb.from('checkins').select('client_id, log_date').order('log_date', { ascending: false }).limit(3000)
+  ]);
+  const S = {};
+  CLIENTS.forEach(c => { S[c.id] = { lastW: null, lastCi: null }; });
+  (wl.data || []).forEach(r => { if (S[r.client_id] && !S[r.client_id].lastW) S[r.client_id].lastW = r.log_date; });
+  if (!ci.error) (ci.data || []).forEach(r => { if (S[r.client_id] && !S[r.client_id].lastCi) S[r.client_id].lastCi = r.log_date; });
+  SIGNALS = { ok: true, ci: !ci.error, by: S };
+  if (TAB === 'clients' && !HUB_ID) paintClients();
+}
+function clientFlags(c) {
+  const f = [], t = todayStr(), S = SIGNALS.by && SIGNALS.by[c.id];
+  if (UNREAD[c.id]) f.push(['red', '💬 ' + UNREAD[c.id] + ' new']);
+  if (!c.active || !S) return f;
+  const joined = (c.created_at || '').slice(0, 10) || t;
+  if (S.lastW ? addDays(S.lastW, 7) <= t : addDays(joined, 7) <= t) f.push(['red', '😴 ' + (S.lastW ? 'No workout ' + Math.round((new Date(t) - new Date(S.lastW)) / 864e5) + 'd' : 'No workouts yet')]);
+  if (SIGNALS.ci && (S.lastCi ? addDays(S.lastCi, ciEvery(c)) <= t : addDays(joined, 3) <= t)) f.push(['', '📏 Check-in due']);
+  return f;
 }
 function paintClients() {
   const list = $('clientList'); if (!list) return;
   if (!CLIENTS.length) { list.innerHTML = '<div class="empty">No clients yet.<br>Tap <b>+ Add client</b> to create their login.</div>'; return; }
-  const on = CLIENTS.filter(c => c.active).length;
-  list.innerHTML = '<p class="muted" style="margin-bottom:8px;">' + on + ' active · ' + (CLIENTS.length - on) + ' turned off · tap a client to open</p>' +
+  const on = CLIENTS.filter(c => c.active).length, need = CLIENTS.filter(c => clientFlags(c).length).length;
+  list.innerHTML = (need ? '<div class="card alert-card" style="padding:12px 14px;"><b>🔥 ' + need + ' client' + (need === 1 ? '' : 's') + ' need' + (need === 1 ? 's' : '') + ' you today</b><div class="muted" style="font-size:0.76rem;margin-top:2px;">Unread messages, missed workouts or a check-in due. A quick message keeps them training (and paying).</div></div>' : '') +
+    '<p class="muted" style="margin-bottom:8px;">' + on + ' active · ' + (CLIENTS.length - on) + ' turned off · tap a client to open</p>' +
     CLIENTS.map(c => '<button class="card client-row" onclick="openClientHub(\'' + c.id + '\')">' +
       '<div class="client"><div class="avatar">' + esc(initials(c.full_name || c.email)) + '</div>' +
-      '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || '(no name)') + (parqFlag(c.parq) ? ' <span title="PAR-Q: needs doctor OK">⚠️</span>' : '') + '</div><div class="email">' + esc(c.email) + (c.language && c.language !== 'en' ? ' · 🌐 ' + esc(langName(c.language)) : '') + '</div></div>' +
+      '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || '(no name)') + (parqFlag(c.parq) ? ' <span title="PAR-Q: needs doctor OK">⚠️</span>' : '') + '</div><div class="email">' + esc(c.email) + (c.language && c.language !== 'en' ? ' · 🌐 ' + esc(langName(c.language)) : '') + '</div>' + (clientFlags(c).length ? '<div class="flags">' + clientFlags(c).map(([k, t]) => '<span class="flag ' + k + '">' + esc(t) + '</span>').join('') + '</div>' : '') + '</div>' +
       '<span class="chip ' + (c.active ? 'on' : 'off') + '">' + (c.active ? 'Active' : 'Off') + '</span><span class="chev">›</span></div></button>').join('');
 }
 
@@ -778,7 +1494,10 @@ async function openClientHub(cid) {
       tile('📅', 'Calendar', 'Every day logged', "openCalendar('" + cid + "','" + nm + "',true)") +
       tile('📈', 'Progress', 'Score, check-ins, charts', "renderProgress('" + cid + "','" + nm + "',true)") +
       tile('🍽️', 'Food', 'Meals & macros', "openClientFood('" + cid + "')") +
-      tile('🎯', 'Goals & targets', 'Steps, water, macros', "openGoals('" + cid + "')") +
+      tile('🎯', 'Goals & targets', 'Steps, water, check-ins', "openGoals('" + cid + "')") +
+      (MSG_READY ? tile('💬', 'Messages', UNREAD[cid] ? '<b style="color:#f87171">' + UNREAD[cid] + ' new</b>' : 'Chat with them', "openThread('" + cid + "')", !!UNREAD[cid]) : '') +
+      tile('👀', 'View as client', 'See exactly what they see', "viewAsClient('" + cid + "')") +
+      (PKG_OK && SHOW_PACKAGES ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
     '</div>' +
     '<div class="grp">Account</div><div class="card hub-acct">' +
       '<button class="row-btn" onclick="openResend(\'' + cid + '\')">📨 Resend their link<span class="chev">›</span></button>' +
@@ -795,6 +1514,7 @@ async function openClientHub(cid) {
     sb.from('workout_logs').select('log_date, title').eq('client_id', cid).eq('day_completed', true).order('log_date', { ascending: false }).limit(1)
   ]);
   if (HUB_ID !== cid || !$('hubSnap')) return;
+  if (SHOW_PACKAGES) paintHubPkg(cid);
   const d = (dl.data || [])[0] || {}, r = (rl.data || [])[0], items = (ml.data || []).flatMap(m => m.meal_items || []);
   const cal = items.reduce((a, x) => a + (+x.calories || 0), 0), pro = items.reduce((a, x) => a + (+x.protein_g || 0), 0), lw = (last.data || [])[0];
   const box = (v, l) => '<div><b>' + v + '</b><span>' + l + '</span></div>';
@@ -1116,7 +1836,10 @@ const MEAL_NAMES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 const MEAL_IC = { Breakfast: '🍳', Lunch: '🥗', Dinner: '🍽️', Snack: '🍎' };
 function guessMeal() { const h = new Date().getHours(); return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 21 ? 'Dinner' : 'Snack'; }
 const MACROS = [['calories', 'Calories', 'cal', 'calorie_goal'], ['protein_g', 'Protein', 'g', 'protein_goal_g'], ['carbs_g', 'Carbs', 'g', 'carbs_goal_g'], ['fat_g', 'Fat', 'g', 'fat_goal_g']];
-const sumItems = items => items.reduce((a, x) => { MACROS.forEach(([k]) => a[k] += +x[k] || 0); return a; }, { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 });
+const MICROS = [['fiber_g', 'Fiber', 'g', 28], ['sugar_g', 'Sugar', 'g', 50], ['sodium_mg', 'Sodium', 'mg', 2300]];   // reference = FDA daily value (sugar: added-sugar DV)
+let MICRO_OK = true;   // false until the coach runs the update that adds these columns
+const ITEM_COLS = () => 'food, portion, calories, protein_g, carbs_g, fat_g' + (MICRO_OK ? ', fiber_g, sugar_g, sodium_mg' : '');
+const sumItems = items => items.reduce((a, x) => { MACROS.concat(MICROS).forEach(([k]) => a[k] += +x[k] || 0); return a; }, { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0 });
 
 function renderFood() {
   FOOD_DATE = FOOD_DATE || todayStr();
@@ -1135,8 +1858,9 @@ function renderFood() {
 }
 async function loadFood() {
   const ds = FOOD_DATE, from = addDays(ds, -6);
-  const { data, error } = await sb.from('meals').select('id, log_date, meal_name, source, notes, created_at, meal_items(id, food, portion, calories, protein_g, carbs_g, fat_g)')
-    .eq('client_id', FOODWHO()).gte('log_date', from).lte('log_date', ds).order('created_at');
+  const q = () => sb.from('meals').select('id, log_date, meal_name, source, notes, created_at, meal_items(id, ' + ITEM_COLS() + ')').eq('client_id', FOODWHO()).gte('log_date', from).lte('log_date', ds).order('created_at');
+  let { data, error } = await q();
+  if (error && MICRO_OK && /fiber|sugar|sodium/.test(error.message || '')) { MICRO_OK = false; ({ data, error } = await q()); }
   if (ds !== FOOD_DATE || !$('foodList')) return;
   if (error) { $('foodList').innerHTML = '<div class="empty">Couldn\'t load. Check your connection and try again.</div>'; return; }
   FOOD_MEALS = data.filter(m => m.log_date === ds);
@@ -1146,10 +1870,34 @@ async function loadFood() {
 function ring(v, goal, color, size, label, sub) {
   const r = size / 2 - 7, C = 2 * Math.PI * r, pct = goal ? Math.min(1, v / goal) : 0, over = goal && v > goal;
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + label + '">' +
-    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#262626" stroke-width="10"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" style="stroke:var(--line)" stroke-width="10"/>' +
     '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (over ? 'var(--red)' : color) + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * pct) + ' ' + C + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
-    '<text x="50%" y="47%" text-anchor="middle" fill="#fff" font-family="Bebas Neue, sans-serif" font-size="' + size / 4.2 + '">' + label + '</text>' +
-    '<text x="50%" y="66%" text-anchor="middle" fill="#8a8a8a" font-family="Inter, sans-serif" font-size="' + size / 13 + '" font-weight="700">' + sub + '</text></svg>';
+    '<text x="50%" y="47%" text-anchor="middle" style="fill:var(--white)" font-family="Bebas Neue, sans-serif" font-size="' + size / 4.2 + '">' + label + '</text>' +
+    '<text x="50%" y="66%" text-anchor="middle" style="fill:var(--grey)" font-family="Inter, sans-serif" font-size="' + size / 13 + '" font-weight="700">' + sub + '</text></svg>';
+}
+function microsHtml(tot, showRef) {
+  if (!MICRO_OK) return '';
+  return '<div class="micros">' + MICROS.map(([k, l, u, ref]) => { const v = tot[k] || 0, hi = k === 'sodium_mg' && v > ref, good = k === 'fiber_g' && v >= ref;
+    return '<div class="' + (hi ? 'hi' : good ? 'good' : '') + '"><b>' + num(v) + u + '</b><span>' + l + (showRef ? ' · ' + (k === 'fiber_g' ? 'aim ' : 'under ') + ref.toLocaleString() + u : '') + '</span></div>'; }).join('') + '</div>';
+}
+/* Daily budget: each target minus what's been eaten today. Calories split across the meals still to come. */
+const BUDGET_ROWS = [['Calories', 'calories', 'calorie_goal', '', null, 'max'], ['Protein', 'protein_g', 'protein_goal_g', 'g', null, 'min'], ['Carbs', 'carbs_g', 'carbs_goal_g', 'g', null, 'max'], ['Fat', 'fat_g', 'fat_goal_g', 'g', null, 'max'],
+  ['Fiber', 'fiber_g', 'fiber_goal_g', 'g', 28, 'min'], ['Sugar', 'sugar_g', 'sugar_goal_g', 'g', 50, 'max'], ['Sodium', 'sodium_mg', 'sodium_goal_mg', 'mg', 2300, 'max']];
+function hasBudget(p) { return !!(p && (p.calorie_goal || p.protein_goal_g || p.carbs_goal_g || p.fat_goal_g)); }
+function budgetHtml(tot) {
+  const P = FOODP(), cg = +P.calorie_goal || 0;
+  const rows = BUDGET_ROWS.filter(([, k, gk, , dv]) => (MICRO_OK || !/fiber|sugar|sodium/.test(k)) && (+P[gk] || dv)).map(([l, k, gk, u, dv, mode]) => {
+    const goal = +P[gk] || dv, v = tot[k] || 0, left = goal - v, over = mode === 'max' && left < 0, hit = mode === 'min' && left <= 0;
+    return '<tr><td>' + l + '</td><td>' + num(v) + '<span class="muted"> / ' + num(goal) + u + '</span></td><td class="' + (over ? 'over' : hit ? 'hit' : '') + '">' + (over ? num(-left) + u + ' over' : hit ? '✓ hit' : num(left) + u + (mode === 'min' ? ' to go' : ' left')) + '</td></tr>';
+  }).join('');
+  let tip = '';
+  if (cg && FOOD_DATE === todayStr()) {
+    const left = cg - (tot.calories || 0), done = new Set(FOOD_MEALS.filter(m => (m.meal_items || []).length).map(m => m.meal_name)), todo = ['Breakfast', 'Lunch', 'Dinner'].filter(n => !done.has(n)), per = todo.length ? Math.round(Math.max(0, left) / todo.length / 10) * 10 : 0;
+    tip = left < 0 ? 'Over by ' + num(-left) + ' cal — no stress. One day doesn\'t undo your progress.' : todo.length ? 'About <b style="color:var(--white)">' + num(per) + ' cal</b> each for ' + todo.map(n => n.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : left > 0 ? num(left) + ' cal left — room for a snack if you\'re hungry.' : 'Right on budget 🎯';
+  }
+  const canEdit = ME.role === 'coach' || ME.goals_self_edit;
+  return '<div class="budget"><div class="row" style="margin-bottom:6px;"><b class="grow">💰 Daily budget</b>' + (canEdit && !VIEW_AS ? '<button class="btn ghost small" onclick="openGoals(\'' + FOODWHO() + '\',true)">🎯 Edit</button>' : '') + '</div>' +
+    '<table class="bud-t"><tr><th></th><th>Eaten / goal</th><th>Left</th></tr>' + rows + '</table>' + (tip ? '<div class="muted" style="font-size:0.74rem;margin-top:6px;">' + tip + '</div>' : '') + '</div>';
 }
 function paintFood() {
   const tot = sumItems(FOOD_MEALS.flatMap(m => m.meal_items || [])), g = k => FOODP()[k] ? +FOODP()[k] : null;
@@ -1158,7 +1906,7 @@ function paintFood() {
     return '<div class="mbar"><div class="row"><span class="grow">' + l + '</span><b>' + num(v) + (goal ? '<span class="muted"> / ' + goal + u + '</span>' : u) + '</b></div><div class="bar"><i style="width:' + (goal ? Math.min(100, v / goal * 100) : 0) + '%;background:' + (goal && v > goal * 1.1 ? 'var(--red)' : col) + '"></i></div></div>'; };
   $('foodRings').innerHTML = '<div class="rings">' + ring(tot.calories, cg, 'var(--green)', 130, num(cg ? Math.abs(cg - tot.calories) : tot.calories), cg ? (tot.calories > cg ? 'OVER' : 'LEFT') : 'EATEN') +
     '<div class="mbars">' + (cg ? '<div class="muted" style="font-size:0.72rem;margin-bottom:6px;">' + num(tot.calories) + ' eaten · goal ' + cg + '</div>' : '') +
-    bar(MACROS[1], 'var(--orange)') + bar(MACROS[2], 'var(--blue)') + bar(MACROS[3], 'var(--purple)') + '</div></div>' + (FOOD_DATE === todayStr() ? '<div id="nextMeal" class="next-meal" onclick="openMealTiming()">' + esc(nextMealHint()) + '</div>' : '');
+    bar(MACROS[1], 'var(--orange)') + bar(MACROS[2], 'var(--blue)') + bar(MACROS[3], 'var(--purple)') + '</div></div>' + (hasBudget(FOODP()) ? budgetHtml(tot) : microsHtml(tot, false) + (ME.role === 'coach' && !VIEW_AS ? '<button class="btn ghost small block" style="margin-top:10px;" onclick="openGoals(\'' + FOODWHO() + '\',true)">🎯 Set a daily budget</button>' : ME.goals_self_edit ? '<button class="btn ghost small block" style="margin-top:10px;" onclick="openGoals(ME.id,true)">🎯 Set my daily budget</button>' : '')) + (FOOD_DATE === todayStr() ? '<div id="nextMeal" class="next-meal" onclick="openMealTiming()">' + esc(nextMealHint()) + '</div>' : '');
   $('foodList').innerHTML = MEAL_NAMES.map(n => {
     const ms = FOOD_MEALS.filter(m => (MEAL_NAMES.includes(m.meal_name) ? m.meal_name : 'Snack') === n), sub = sumItems(ms.flatMap(m => m.meal_items || [])).calories;
     return '<div class="meal-sec"><div class="row"><b class="grow">' + MEAL_IC[n] + ' ' + n + '</b><span class="muted">' + (ms.length ? num(sub) + ' cal' : '') + '</span>' +
@@ -1292,7 +2040,7 @@ function openMealTiming() {
 /* ── review / edit sheet (shared by every way of logging) ── */
 let ED = null;   // { mealId, source, name, items:[{food,portion,calories,…,base:{…},mult,confidence}] }
 const MULTS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-function edItem(x) { const base = { calories: +x.calories || 0, protein_g: +x.protein_g || 0, carbs_g: +x.carbs_g || 0, fat_g: +x.fat_g || 0 }; return Object.assign({ food: '', portion: '', confidence: null }, x, base, { base, mult: 1 }); }
+function edItem(x) { const base = { calories: +x.calories || 0, protein_g: +x.protein_g || 0, carbs_g: +x.carbs_g || 0, fat_g: +x.fat_g || 0, fiber_g: +x.fiber_g || 0, sugar_g: +x.sugar_g || 0, sodium_mg: +x.sodium_mg || 0 }; return Object.assign({ food: '', portion: '', confidence: null }, x, base, { base, mult: 1 }); }
 function openMealEditor(items, source, note, mealName, mealId) {
   ED = { mealId: mealId || null, source: source || 'manual', name: mealName || guessMeal(), items: (items && items.length ? items : [{}]).map(edItem), note };
   paintEditor2();
@@ -1309,15 +2057,16 @@ function paintEditor2() {
       (x.confidence === 'low' ? '<div class="conf">⚠️ Not sure about this one — double-check it</div>' : '') +
       '<input class="in" style="margin-top:6px;" value="' + esc(x.portion) + '" placeholder="Portion (e.g. 1 cup, 150 g)" maxlength="60" oninput="ED.items[' + i + '].portion=this.value"/>' +
       '<div class="mults" role="group" aria-label="Portion size">' + MULTS.map(m => '<button class="' + (x.mult === m ? 'on' : '') + '" onclick="setMult(' + i + ',' + m + ')">' + ({ 0.5: '½', 0.75: '¾', 1: '1×', 1.25: '1¼', 1.5: '1½', 2: '2×' }[m]) + '</button>').join('') + '</div>' +
-      '<div class="fi-nums">' + MACROS.map(([k, l, u]) => '<label><span>' + (k === 'calories' ? 'Cal' : l + ' g') + '</span><input class="in" type="number" inputmode="decimal" min="0" step="any" value="' + num(x[k]) + '" onchange="setNum(' + i + ',\'' + k + '\',this.value)"/></label>').join('') + '</div></div>').join('') +
+      '<div class="fi-nums">' + MACROS.map(([k, l, u]) => '<label><span>' + (k === 'calories' ? 'Cal' : l + ' g') + '</span><input class="in" type="number" inputmode="decimal" min="0" step="any" value="' + num(x[k]) + '" onchange="setNum(' + i + ',\'' + k + '\',this.value)"/></label>').join('') + '</div>' +
+      (MICRO_OK ? '<div class="fi-nums fi3">' + MICROS.map(([k, l, u]) => '<label><span>' + l + ' ' + u + '</span><input class="in" type="number" inputmode="decimal" min="0" step="any" value="' + num(x[k]) + '" onchange="setNum(' + i + ',\'' + k + '\',this.value)"/></label>').join('') + '</div>' : '') + '</div>').join('') +
     '<div class="row" style="margin-top:10px;"><button class="btn ghost small grow" onclick="ED.items.push(edItem({}));paintEditor2()">+ Add food</button><button class="btn ghost small grow" onclick="openRecent(true)">⏱ From recent</button></div>' +
     '<button class="btn block" id="mealSave" style="margin-top:14px;min-height:54px;" onclick="saveMeal()">' + (ED.mealId ? 'Save changes' : 'Log ' + num(t.calories) + ' cal') + '</button>' +
     (ED.mealId ? '<button class="btn danger block" style="margin-top:8px;" onclick="deleteEntry(\'meals\',' + ED.mealId + ')">Delete meal</button>' : '') + '<div class="msg err" id="mealMsg"></div>');
 }
-function setMult(i, m) { const x = ED.items[i]; x.mult = m; MACROS.forEach(([k]) => x[k] = Math.round(x.base[k] * m * 10) / 10); paintEditor2(); }
+function setMult(i, m) { const x = ED.items[i]; x.mult = m; MACROS.concat(MICROS).forEach(([k]) => x[k] = Math.round(x.base[k] * m * 10) / 10); paintEditor2(); }
 function setNum(i, k, v) { const x = ED.items[i]; x[k] = Math.max(0, +v || 0); x.base[k] = x[k] / (x.mult || 1); paintEditor2(); }
 async function saveMeal() {
-  const items = ED.items.filter(x => x.food.trim()).map(x => ({ food: x.food.trim(), portion: (x.portion || '').trim() + (x.mult !== 1 && !/×/.test(x.portion || '') ? ' ×' + x.mult : ''), calories: +x.calories || 0, protein_g: +x.protein_g || 0, carbs_g: +x.carbs_g || 0, fat_g: +x.fat_g || 0 }));
+  const items = ED.items.filter(x => x.food.trim()).map(x => Object.assign({ food: x.food.trim(), portion: (x.portion || '').trim() + (x.mult !== 1 && !/×/.test(x.portion || '') ? ' ×' + x.mult : ''), calories: +x.calories || 0, protein_g: +x.protein_g || 0, carbs_g: +x.carbs_g || 0, fat_g: +x.fat_g || 0 }, MICRO_OK ? { fiber_g: +x.fiber_g || 0, sugar_g: +x.sugar_g || 0, sodium_mg: Math.round(+x.sodium_mg || 0) } : {}));
   if (!items.length) { $('mealMsg').textContent = 'Add at least one food with a name.'; return; }
   const b = $('mealSave'); b.disabled = true; b.textContent = 'Saving…';
   try {
@@ -1369,6 +2118,7 @@ async function shrinkImage(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 async function callAI(payload) {
+  if (VIEW_AS) throw new Error('Preview only — scanning is turned off while viewing as a client.');
   for (let attempt = 0; attempt < 2; attempt++) {
     const { data, error } = await sb.functions.invoke('food-scan', { body: payload });
     if (!error && data && !data.error) return data;
@@ -1466,7 +2216,7 @@ async function lookupBarcode(code) {
     const v = k => +(hasServ ? n[k + '_serving'] : n[k + '_100g']) || 0;
     const kcal = hasServ ? n['energy-kcal_serving'] : (n['energy-kcal_100g'] ?? (n['energy_100g'] ? n['energy_100g'] / 4.184 : 0));
     openMealEditor([{ food: [p.brands && p.brands.split(',')[0], p.product_name].filter(Boolean).join(' · ') || 'Packaged food', portion: hasServ ? (p.serving_size || '1 serving') : '100 g',
-      calories: Math.round(+kcal || 0), protein_g: v('proteins'), carbs_g: v('carbohydrates'), fat_g: v('fat') }], 'barcode', hasServ ? 'From the package. Change the portion if you had more or less.' : 'Per 100 g — use the portion buttons to match what you had.', guessMeal());
+      calories: Math.round(+kcal || 0), protein_g: v('proteins'), carbs_g: v('carbohydrates'), fat_g: v('fat'), fiber_g: v('fiber'), sugar_g: v('sugars'), sodium_mg: Math.round(v('sodium') * 1000) }], 'barcode', hasServ ? 'From the package. Change the portion if you had more or less.' : 'Per 100 g — use the portion buttons to match what you had.', guessMeal());
   } catch (e) { msg.className = 'msg err'; msg.textContent = navigator.onLine === false ? 'You\'re offline.' : 'Couldn\'t reach the food database. Try again.'; }
 }
 
@@ -1475,7 +2225,7 @@ async function openRecent(intoEditor) {
   const keep = intoEditor && ED ? ED : null;
   openSheet('<div class="eyebrow">⏱ Recent foods</div><h2 style="margin-top:4px;">Tap to add</h2><input class="in" id="rcQ" placeholder="Search your foods"/><div id="rcList" style="margin-top:10px;"><div class="empty">Loading…</div></div>' +
     '<button class="btn block" id="rcAdd" style="margin-top:12px;" disabled>Add selected</button>');
-  const { data, error } = await sb.from('meal_items').select('food, portion, calories, protein_g, carbs_g, fat_g, id').eq('client_id', FOODWHO()).order('id', { ascending: false }).limit(300);
+  const { data, error } = await sb.from('meal_items').select(ITEM_COLS() + ', id').eq('client_id', FOODWHO()).order('id', { ascending: false }).limit(300);
   if (!$('rcList')) return;
   if (error) { $('rcList').innerHTML = '<div class="empty">Couldn\'t load.</div>'; return; }
   const seen = new Set(), list = data.filter(x => { const k = x.food.toLowerCase() + '|' + x.portion; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 60), sel = new Set();
@@ -2202,22 +2952,31 @@ function editRoutine(id) {
 async function delRoutine(id) { if (!confirm('Delete this routine?')) return; try { await must(sb.from('mobility_routines').delete().eq('id', id)); closeSheet(); renderLibrary(); } catch (e) { alert(friendlyErr(e)); } }
 
 /* ════════════════════ COACH · CLIENT GOALS ════════════════════ */
-function openGoals(cid) {
-  const c = CLIENTS.find(x => x.id === cid);
-  openSheet('<div class="eyebrow">🎯 Goals & targets</div><h2 style="margin-top:4px;">' + esc(c.full_name || c.email) + '</h2><form id="glForm">' +
-    '<label class="f" for="glSteps">Steps per day</label><input class="in" id="glSteps" type="number" min="0" max="50000" step="500" value="' + (c.step_goal ?? 8000) + '"/>' +
+function openGoals(cid, fromFood) {
+  const self = ME.role !== 'coach', c = self ? ME : (CLIENTS.find(x => x.id === cid) || (FOOD_FOR && FOOD_FOR.id === cid ? FOOD_FOR : null)); if (!c) return;
+  if (self && !c.goals_self_edit) { toast(COACH_NAME + ' sets your targets — message them to change one.'); return; }
+  const micro = hasCol(c, 'fiber_goal_g'), nums = list => '<div class="fi-nums' + (list.length === 3 ? ' fi3' : '') + '" style="margin-top:8px;">' + list.map(([id, l, v, ph]) => '<label><span>' + l + '</span><input class="in" id="' + id + '" type="number" inputmode="numeric" min="0" value="' + (v ?? '') + '" placeholder="' + (ph || '') + '"/></label>').join('') + '</div>';
+  openSheet('<div class="eyebrow">🎯 ' + (self ? 'My goals' : 'Goals & targets') + '</div><h2 style="margin-top:4px;">' + esc(self ? 'Daily targets' : (c.full_name || c.email)) + '</h2><form id="glForm">' +
+    (fromFood ? '' : '<label class="f" for="glSteps">Steps per day</label><input class="in" id="glSteps" type="number" min="0" max="50000" step="500" value="' + (c.step_goal ?? 8000) + '"/>' +
     '<label class="f" for="glWater">Water per day (oz)</label><input class="in" id="glWater" type="number" min="0" max="300" step="8" value="' + (c.water_goal_oz ?? 80) + '"/>' +
-    '<p class="muted" style="font-size:0.75rem;margin-top:6px;">Tip: a common starting point is half their body weight (lb) in ounces.</p>' +
-    '<div class="grp" style="margin-top:18px;">Food targets (optional)</div><p class="muted" style="font-size:0.75rem;">Leave blank for clients who shouldn\'t see numbers to hit — they\'ll just see what they ate.</p>' +
-    '<div class="fi-nums" style="margin-top:8px;">' + [['glCal', 'Calories', c.calorie_goal], ['glP', 'Protein g', c.protein_goal_g], ['glC', 'Carbs g', c.carbs_goal_g], ['glF', 'Fat g', c.fat_goal_g]].map(([id, l, v]) =>
-      '<label><span>' + l + '</span><input class="in" id="' + id + '" type="number" inputmode="numeric" min="0" value="' + (v ?? '') + '"/></label>').join('') + '</div>' +
+    (self ? '' : '<p class="muted" style="font-size:0.75rem;margin-top:6px;">Tip: a common starting point is half their body weight (lb) in ounces.</p>') +
+    (!self && hasCol(c, 'checkin_days') ? '<label class="f" for="glCi">Check-in schedule</label><select class="in" id="glCi">' + CI_OPTS.map(([d, l]) => '<option value="' + d + '"' + (ciEvery(c) === d ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.75rem;margin-top:6px;">Weekly check-ins keep clients most accountable. It shows on their to-do list when it\'s due.</p>' : '')) +
+    '<div class="grp" style="margin-top:18px;">Daily food budget</div><p class="muted" style="font-size:0.75rem;">' + (self ? 'Your coach turned on editing for you. Big changes? Run them by ' + esc(COACH_NAME) + ' first.' : 'Leave blank for clients who shouldn\'t see numbers to hit — they\'ll just see what they ate.') + '</p>' +
+    nums([['glCal', 'Calories', c.calorie_goal], ['glP', 'Protein g', c.protein_goal_g], ['glC', 'Carbs g', c.carbs_goal_g], ['glF', 'Fat g', c.fat_goal_g]]) +
+    (micro ? nums([['glFi', 'Fiber g', c.fiber_goal_g, '28'], ['glSu', 'Sugar g max', c.sugar_goal_g, '50'], ['glNa', 'Sodium mg max', c.sodium_goal_mg, '2300']]) + '<p class="muted" style="font-size:0.7rem;margin-top:4px;">Blank = standard daily values.</p>' : '') +
+    (!self && hasCol(c, 'goals_self_edit') ? '<label class="wc" style="margin-top:14px;"><input type="checkbox" id="glSelf"' + (c.goals_self_edit ? ' checked' : '') + '/><span class="grow"><b>Let them change their own food targets</b><small class="muted" style="display:block;font-size:0.72rem;">Off = only you can. Best for most clients.</small></span></label>' : '') +
     '<button class="btn block" style="margin-top:14px;">Save goals</button><div class="msg err" id="glMsg"></div></form>');
   $('glForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const opt = id => $(id).value === '' ? null : Math.round(+$(id).value);
-    const row = { step_goal: +$('glSteps').value || 0, water_goal_oz: +$('glWater').value || 0, calorie_goal: opt('glCal'), protein_goal_g: opt('glP'), carbs_goal_g: opt('glC'), fat_goal_g: opt('glF') };
-    try { await must(sb.from('profiles').update(row).eq('id', cid)); Object.assign(c, row); closeSheet(); toast('Goals saved ✓'); if (HUB_ID === cid) openClientHub(cid); }
-    catch (err) { $('glMsg').textContent = /goal/.test(err.message) ? 'Run the latest database script in Supabase first.' : friendlyErr(err); }
+    const opt = id => !$(id) || $(id).value === '' ? null : Math.round(+$(id).value);
+    const row = { calorie_goal: opt('glCal'), protein_goal_g: opt('glP'), carbs_goal_g: opt('glC'), fat_goal_g: opt('glF') };
+    if ($('glSteps')) { row.step_goal = +$('glSteps').value || 0; row.water_goal_oz = +$('glWater').value || 0; }
+    if (micro) Object.assign(row, { fiber_goal_g: opt('glFi'), sugar_goal_g: opt('glSu'), sodium_goal_mg: opt('glNa') });
+    if ($('glCi')) row.checkin_days = +$('glCi').value;
+    if ($('glSelf')) row.goals_self_edit = $('glSelf').checked;
+    try { await must(sb.from('profiles').update(row).eq('id', cid)); Object.assign(c, row); if (FOOD_FOR && FOOD_FOR.id === cid) Object.assign(FOOD_FOR, row); closeSheet(); toast('Goals saved ✓');
+      if (TAB === 'food' || fromFood) paintFood(); else if (HUB_ID === cid) openClientHub(cid); }
+    catch (err) { $('glMsg').textContent = /coach sets/.test(err.message) ? err.message : /goal/.test(err.message) ? 'Run the latest database script in Supabase first.' : friendlyErr(err); }
   });
 }
 
@@ -2241,12 +3000,13 @@ function paintDaily() {
   const cups = Math.max(1, Math.round(wg / 8)), full = Math.min(cups, Math.floor(w / 8));
   box.innerHTML = '<div class="card today">' +
     '<div class="row"><b class="grow">👟 Steps</b><span class="muted">' + s.toLocaleString() + ' / ' + sg.toLocaleString() + '</span></div>' + bar(s, sg, 'var(--orange)') +
-    '<div class="row" style="margin-top:8px;"><input class="in grow" id="stepsIn" type="number" inputmode="numeric" min="0" placeholder="Today\'s steps" value="' + (DAILY.steps ?? '') + '"/><button class="btn small" onclick="saveDaily({steps: $(\'stepsIn\').value === \'\' ? null : Math.round(+$(\'stepsIn\').value)});toast(\'Steps saved ✓\')">Save</button></div>' +
+    '<div class="row" style="margin-top:8px;"><input class="in grow" id="stepsIn" type="number" inputmode="numeric" min="0" placeholder="Today\'s steps" value="' + (DAILY.steps ?? '') + '"/><button class="btn ghost small" onclick="saveDaily({steps: $(\'stepsIn\').value === \'\' ? null : Math.round(+$(\'stepsIn\').value)});toast(\'Steps saved ✓\')">Save</button></div>' +
     '<div class="row" style="margin-top:16px;"><b class="grow">💧 Water</b><span class="muted">' + w + ' / ' + wg + ' oz</span></div>' + bar(w, wg, 'var(--blue)') +
     '<div class="cups">' + Array.from({ length: Math.min(cups, 16) }, (_, i) => '<span class="' + (i < full ? 'on' : '') + '">💧</span>').join('') + '</div>' +
     '<div class="row" style="margin-top:6px;"><button class="btn ghost small" onclick="saveDaily({water_oz: Math.max(0, (DAILY.water_oz||0) - 8)})" aria-label="Remove 8 ounces">− 8</button>' +
-    '<button class="btn small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 8})">+ 8 oz</button><button class="btn small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 16})">+ 16 oz</button></div>' +
+    '<button class="btn ghost small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 8})">+ 8 oz</button><button class="btn ghost small grow" onclick="saveDaily({water_oz: (DAILY.water_oz||0) + 16})">+ 16 oz</button></div>' +
     (w >= wg && wg ? '<div class="msg ok">Water goal hit 💧</div>' : '') + '</div>';
+  paintTodo();
 }
 
 /* ════════════════════ CLIENT · RECOVERY TAB ════════════════════ */
@@ -2386,14 +3146,16 @@ async function renderGoalsBox() {
   if (!ok) { box.innerHTML = ''; return; }
   paintGoals();
 }
+let CH_OPEN = false;
 function paintGoals() {
   const box = $('chBox'); if (!box) return;
   const list = GOALS.filter(g => g.period === GOAL_TAB);
   const cnt = p => { const l = GOALS.filter(g => g.period === p); return l.length ? ' ' + l.filter(g => g.done).length + '/' + l.length : ''; };
-  box.innerHTML = '<div class="card ch"><div class="row"><b class="grow">🎯 My challenges</b><button class="btn ghost small" onclick="openTrophies()">🏆 Rewards</button></div>' +
+  const today = GOALS.filter(g => g.period === 'day'), sum = GOALS.length ? GOALS.filter(g => g.done).length + ' of ' + GOALS.length + ' done' : 'Set one, earn a reward 🎁';
+  box.innerHTML = '<details class="card ch calm"' + (CH_OPEN ? ' open' : '') + ' ontoggle="CH_OPEN=this.open"><summary><b class="grow">🎯 My challenges</b><span class="muted" style="font-size:0.78rem;">' + esc(sum) + ' ›</span></summary><div class="row" style="margin-top:10px;"><span class="grow"></span><button class="btn ghost small" onclick="openTrophies()">🏆 Rewards</button></div>' +
     '<div class="seg" style="margin:10px 0;">' + Object.keys(PERIODS).map(p => '<button class="' + (p === GOAL_TAB ? 'on' : '') + '" onclick="GOAL_TAB=\'' + p + '\';paintGoals()">' + { day: 'Day', week: 'Week', month: 'Month', year: 'Year' }[p] + '<small>' + cnt(p) + '</small></button>').join('') + '</div>' +
     (list.length ? list.map(goalRow).join('') : '<div class="muted" style="padding:6px 0 10px;font-size:0.85rem;">No ' + PERIODS[GOAL_TAB].toLowerCase() + ' challenges yet. Set one and earn a reward 🎁</div>') +
-    '<button class="btn small block" onclick="openNewGoal()">+ New ' + { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' }[GOAL_TAB] + ' challenge</button></div>';
+    '<button class="btn ghost small block" onclick="openNewGoal()">+ New ' + { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' }[GOAL_TAB] + ' challenge</button></details>';
 }
 function goalRow(g) {
   const pct = g.target ? Math.min(100, (g.progress / g.target) * 100) : (g.done ? 100 : 0);
@@ -2521,12 +3283,13 @@ function openParq(readonlyFor) {
 
 /* ── daily habits (list set by the coach per program) ── */
 async function paintHabits() {
-  const box = $('habBox'); if (!box) return;
+  const box = $('habBox'); if (!box) { paintTodo(); return; }
   const list = (MYP && MYP.program && Array.isArray(MYP.program.habits)) ? MYP.program.habits.filter(Boolean) : [];
   if (!list.length || !DAILY || !hasCol(DAILY, 'habits') && DAILY.id) { box.innerHTML = ''; return; }
   const h = DAILY.habits || {}, done = list.filter(x => h[x]).length;
   box.innerHTML = '<div class="card habits"><div class="row"><b class="grow">✅ Daily habits</b><span class="muted">' + done + ' / ' + list.length + '</span></div>' +
     list.map((x, i) => '<label class="wc' + (h[x] ? ' done' : '') + '"><input type="checkbox"' + (h[x] ? ' checked' : '') + ' onchange="toggleHabit(' + i + ', this.checked)"/><span class="grow"><b>' + esc(x) + '</b></span></label>').join('') + '</div>';
+  paintTodo();
 }
 async function toggleHabit(i, on) {
   const name = MYP.program.habits.filter(Boolean)[i];
@@ -2665,7 +3428,7 @@ async function renderProgress(clientId, name, back) {
   const wkDots = Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), lg = logs.find(l => l.log_date === d && l.day_completed);
     return '<div class="wd' + (lg ? ' on' : '') + (d === todayStr() ? ' today' : '') + '"><span>' + 'MTWTFSS'[i] + '</span><i>' + (lg ? '✓' : '') + '</i></div>'; }).join('');
   const total = logs.filter(l => l.day_completed).length;
-  const lastCi = checkins && checkins.length ? checkins[checkins.length - 1] : null, due = !lastCi || addDays(lastCi.log_date, 28) <= todayStr();
+  const ciN = ciEvery(PG.prof), lastCi = checkins && checkins.length ? checkins[checkins.length - 1] : null, due = !lastCi || addDays(lastCi.log_date, ciN) <= todayStr();
   const pq = PG.prof.parq;
   let html = '<div class="card score"><div class="rings">' + ring(score, 100, score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--orange)' : 'var(--red)', 120, score + '%', 'THIS WEEK') +
     '<div class="mbars"><div class="row"><span class="grow">💪 Workouts</span><b>' + done + ' / ' + target + '</b></div>' + (habits.length ? '<div class="row"><span class="grow">✅ Habits</span><b>' + habTicks + ' / ' + habits.length * daysSoFar + '</b></div>' : '') +
@@ -2675,8 +3438,8 @@ async function renderProgress(clientId, name, back) {
     '</div>' + (pq ? '<button class="btn ghost small" style="margin-top:8px;" onclick="openParq(PG.prof)">See answers</button>' : '') + '</div>';
   if (checkins === null) html += '<div class="card soon"><p class="muted">Check-ins need one setup step (latest database script).</p></div>';
   else {
-    html += '<div class="card"><div class="row"><b class="grow">📏 Monthly check-in</b>' + (isMe ? '<button class="btn small" onclick="openCheckin()">+ New</button>' : '') + '</div>' +
-      '<p class="muted" style="font-size:0.78rem;margin-top:4px;">' + (lastCi ? 'Last: ' + esc(fmtDate(lastCi.log_date)) + (due ? ' · <b style="color:var(--orange)">due now</b>' : ' · next around ' + esc(fmtDate(addDays(lastCi.log_date, 28)))) : 'Do your first one to set your baseline.') + ' Same morning, after the bathroom, before eating.</p></div>';
+    html += '<div class="card"><div class="row"><b class="grow">📏 ' + ciName(PG.prof) + ' check-in</b>' + (isMe ? '<button class="btn small" onclick="openCheckin()">+ New</button>' : '') + '</div>' +
+      '<p class="muted" style="font-size:0.78rem;margin-top:4px;">' + (lastCi ? 'Last: ' + esc(fmtDate(lastCi.log_date)) + (due ? ' · <b style="color:var(--orange)">due now</b>' : ' · next around ' + esc(fmtDate(addDays(lastCi.log_date, ciN)))) : 'Do your first one to set your baseline.') + ' Same morning, after the bathroom, before eating.</p></div>';
     if (checkins.length) {
       const pts = k => checkins.filter(c => c[k] != null).map(c => ({ x: c.log_date, y: +c[k] }));
       if (isMe) html += '<details class="card body-stats"><summary><b class="grow">🔒 My body stats</b><span class="muted">Tap to view ›</span></summary><p class="muted" style="font-size:0.74rem;margin:6px 0 2px;">Private — only you and your coach. Numbers go up and down; how you feel and perform matters most.</p>';
@@ -2687,6 +3450,7 @@ async function renderProgress(clientId, name, back) {
       if (isMe) html += '</details>';
     }
   }
+  html += photosShell(isMe);
   const names = [...new Set(sets.filter(s => s.weight != null).map(s => s.exercise_name))].sort();
   if (names.length) html += '<div class="card"><div class="row"><b class="grow">🏋️ Strength trend</b></div><select class="in" id="pgEx" style="margin-top:8px;" onchange="paintLiftChart()">' + names.map(n => '<option>' + esc(n) + '</option>').join('') + '</select><div id="liftChart"></div></div>';
   html += '<div class="card"><b>📝 Session history</b>' + (logs.length ? logs.slice(0, 40).map(l => {
@@ -2699,6 +3463,7 @@ async function renderProgress(clientId, name, back) {
   }).join('') : '<p class="muted" style="margin-top:6px;">No workouts yet.</p>') + '</div>';
   $('pgBody').innerHTML = html;
   if (names.length) paintLiftChart();
+  loadPhotos();
 }
 function chartCard(title, series, unit, sub) {
   const all = series.flatMap(s => s.pts); if (!all.length) return '';
@@ -2811,27 +3576,47 @@ async function coachLogSession(cid, name) {
 }
 /* ════════════════════ CLIENT · HOME (program) ════════════════════ */
 let MYP = null, MY_PHASE = null;
+const AFFIRM = ['Small steps every day add up to big results.', 'You don\'t have to be perfect — just consistent.', 'Progress, not perfection.', 'Your body can do amazing things. Let\'s prove it today.', 'Every workout is a vote for the person you\'re becoming.', 'Showing up is the hardest part — and you\'re here.', 'Strong is built one rep at a time.', 'Be proud of how far you\'ve come.', 'Today is a great day to feel good.', 'Rest, fuel, move. You\'ve got this.'];
+const greetWord = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 async function renderClientHome() {
   const first = (ME.full_name || '').split(' ')[0] || 'there';
-  $('screen').innerHTML = '<div class="eyebrow">Welcome back</div><h1>Hey ' + esc(first) + ' 👋</h1>' +
-    '<div class="row" style="margin-bottom:14px;"><button class="btn ghost small grow" onclick="openAddCardio()">+ Cardio</button><button class="btn ghost small grow" onclick="openAddMobility()">+ Mobility</button><button class="btn ghost small grow" onclick="go(\'food\')">+ Food</button></div>' +
-    '<div id="homeAlerts"></div><div id="todayBox"></div><div id="habBox"></div><div id="chBox"></div><div id="myProg"><div class="empty">Loading your program…</div></div>';
-  loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
-  paintHomeAlerts();
+  $('screen').innerHTML = '<div class="eyebrow">' + esc(greetWord()) + '</div><h1 style="margin-bottom:2px;">Hey ' + esc(first) + ' 👋</h1><p class="affirm">' + esc(AFFIRM[(new Date().getDate() + first.length) % AFFIRM.length]) + '</p>' +
+    '<div id="homeAlerts"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
+    '<div class="quick"><button onclick="openAddCardio()">🏃 Cardio</button><button onclick="openAddMobility()">🧘 Mobility</button><button onclick="go(\'food\')">🍽️ Food</button></div>';
+  TODO_X = null; loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
+  paintHomeAlerts(); loadTodoExtras(); paintClientPkg();
   renderGoalsBox();
+  loadMyProg('home');
+}
+function renderProgramTab() {
+  $('screen').innerHTML = '<div id="myProg" style="margin-top:6px;"><div class="empty">Loading your program…</div></div>';
+  loadMyProg('program');
+}
+async function loadMyProg(tab) {
+  const ck = 'coachos_myp_' + ME.id, me = ME.id;
+  const show = () => {
+    try { MY_PHASE = +localStorage.getItem('coachos_phase_' + MYP.program.id) || null; } catch (e) {}
+    if (!MYP.phases.find(p => p.id === MY_PHASE)) MY_PHASE = MYP.phases.length ? MYP.phases[0].id : null;
+    paintMyProgram(); paintHabits(); paintTodo();
+  };
+  if (!VIEW_AS) { try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && c.program && c.days) { MYP = c; show(); } } catch (e) {} }   // last-known program shows instantly
   try {
-    const r = await must(sb.from('programs').select('id').eq('client_id', ME.id).eq('is_active', true).order('created_at', { ascending: false }).limit(1));
-    if (!r.length) { if ($('myProg')) $('myProg').innerHTML = '<div class="card soon"><p class="muted"><b>No program yet.</b> ' + esc(COACH_NAME) + ' will assign one — it\'ll show up here. You can still log cardio, mobility and food.</p></div>'; return; }
-    MYP = await loadProgram(r[0].id);
+    const r = await must(sb.from('programs').select('id').eq('client_id', me).eq('is_active', true).order('created_at', { ascending: false }).limit(1));
+    if (ME.id !== me) return;
+    if (!r.length) { try { localStorage.removeItem(ck); } catch (e) {} MYP = null; if ($('myProg')) $('myProg').innerHTML = '<div class="card soon"><p class="muted"><b>No program yet.</b> ' + esc(COACH_NAME) + ' will assign one — it\'ll show up here. You can still log cardio, mobility and food.</p></div>'; paintHabits(); paintTodo(); return; }
     const since = addDays(todayStr(), -6);
-    MYP.recent = await must(sb.from('workout_logs').select('program_day_id, log_date, day_completed').eq('client_id', ME.id).gte('log_date', since).eq('day_completed', true));
-    MYP.lastDone = (await sb.from('workout_logs').select('program_day_id, log_date').eq('client_id', ME.id).eq('day_completed', true).in('program_day_id', MYP.days.map(d => d.id).concat([0])).order('log_date', { ascending: false }).limit(20)).data || [];
-    paintHabits();
-  } catch (e) { if ($('myProg')) $('myProg').innerHTML = '<div class="empty">' + esc(friendlyErr(e)) + '</div>'; return; }
-  if (TAB !== 'home') return;
-  try { MY_PHASE = +localStorage.getItem('coachos_phase_' + MYP.program.id) || null; } catch (e) {}
-  if (!MYP.phases.find(p => p.id === MY_PHASE)) MY_PHASE = MYP.phases.length ? MYP.phases[0].id : null;
-  paintMyProgram();
+    const [P, recent, last] = await Promise.all([
+      loadProgram(r[0].id),
+      must(sb.from('workout_logs').select('program_day_id, log_date, day_completed').eq('client_id', me).gte('log_date', since).eq('day_completed', true)),
+      sb.from('workout_logs').select('program_day_id, log_date').eq('client_id', me).eq('day_completed', true).order('log_date', { ascending: false }).limit(60)
+    ]);
+    if (ME.id !== me) return;
+    const ids = new Set(P.days.map(d => d.id));
+    P.recent = recent; P.lastDone = ((last && last.data) || []).filter(x => ids.has(x.program_day_id)).slice(0, 20);
+    MYP = P; if (!VIEW_AS) { try { localStorage.setItem(ck, JSON.stringify(P)); } catch (e) {} }
+  } catch (e) { if (!MYP && $('myProg')) $('myProg').innerHTML = '<div class="empty">' + esc(friendlyErr(e)) + '</div>'; return; }
+  if (TAB !== tab) return;
+  show();
 }
 function paintMyProgram() {
   if (!$('myProg') || !MYP) return;
@@ -2889,9 +3674,10 @@ async function paintHomeAlerts() {
   if (hasCol(ME, 'parq') && !ME.parq) html += '<button class="card li alert-card" onclick="openParq()"><b>🩺 Quick health check</b><span class="muted">7 yes/no questions before your first workout — takes 1 minute.</span></button>';
   else if (parqFlag(ME.parq)) html += '<div class="card alert-card warn-card"><b>🩺 Doctor\'s okay needed</b><span class="muted">You answered YES on the health check. Please check with your doctor before training. <a href="#" onclick="openParq();return false;">Redo it</a> if things changed.</span></div>';
   const ci = await sb.from('checkins').select('log_date').eq('client_id', ME.id).order('log_date', { ascending: false }).limit(1);
-  if (!ci.error && (!ci.data.length || addDays(ci.data[0].log_date, 28) <= todayStr())) html += '<button class="card li alert-card" onclick="go(\'progress\')"><b>📏 ' + (ci.data.length ? 'Monthly check-in due' : 'Set your starting point') + '</b><span class="muted">Weight, measurements and how you feel — 2 minutes.</span></button>';
+  if (!$('todoBox') && !ci.error && (!ci.data.length || addDays(ci.data[0].log_date, ciEvery(ME)) <= todayStr())) html += '<button class="card li alert-card" onclick="go(\'progress\')"><b>📏 ' + (ci.data.length ? ciName(ME) + ' check-in due' : 'Set your starting point') + '</b><span class="muted">Weight, measurements and how you feel — 2 minutes.</span></button>';
   if ($('homeAlerts')) $('homeAlerts').innerHTML = html;
-  maybeCelebrateOnOpen().catch(() => {});
+  pushNudge();
+  if (!VIEW_AS) maybeCelebrateOnOpen().catch(() => {});
 }
 
 /* ════════════════════ CLIENT · WORKOUT ════════════════════ */
@@ -3006,6 +3792,7 @@ async function saveSets(pexId) {
     WK.sets = WK.sets.filter(s => s.program_exercise_id !== pexId).concat(rows.map(r => Object.assign({ program_exercise_id: pexId }, r)));
     b.textContent = 'Saved ✓ — update';
     const rest = x.rest_seconds; if (rest && rows.length) startRest(rest);
+    checkPR(name, rows, log.id);
   } catch (e) { b.textContent = 'Couldn\'t save — tap to retry'; toast(friendlyErr(e)); }
   b.disabled = false;
 }
@@ -3015,7 +3802,8 @@ async function toggleDayCompleted() {
     const log = await ensureLog(), val = !log.day_completed;
     await must(sb.from('workout_logs').update({ day_completed: val, completed_at: val ? new Date().toISOString() : null }).eq('id', log.id));
     log.day_completed = val;
-    if (val) { MYP.recent.push({ program_day_id: WK.day.id, log_date: WK.date, day_completed: true }); audioDing('done'); endWorkoutMode(); toast(LOG_FOR ? 'Session saved to ' + LOG_FOR_NAME + '\'s history ✓' : 'Day completed 💪 Your coach has been notified.'); }
+    if (val) { MYP.recent.push({ program_day_id: WK.day.id, log_date: WK.date, day_completed: true }); audioDing('done'); endWorkoutMode(); toast(LOG_FOR ? 'Session saved to ' + LOG_FOR_NAME + '\'s history ✓' : 'Day completed 💪 Your coach has been notified.');
+      if (LOG_FOR) offerUseSession(LOG_FOR, LOG_FOR_NAME); else checkMilestone(); }
     else MYP.recent = MYP.recent.filter(r => !(r.program_day_id === WK.day.id && r.log_date === WK.date));
     paintWorkout();
   } catch (e) { toast(friendlyErr(e)); b.disabled = false; }
@@ -3161,6 +3949,8 @@ function stopSet(quiet) { if (TEMPO) clearInterval(TEMPO.iv); TEMPO = null; if (
 
 /* ════════════════════ ACCOUNT (both) ════════════════════ */
 function renderAccount() {
+  setTimeout(paintPushCard, 0);
+  if (VIEW_AS) { $('screen').innerHTML = '<div class="eyebrow">Me</div><h1>Their settings</h1><div class="card soon"><p class="muted">This is where <b>' + esc(VIEW_AS.full_name || 'they') + '</b> pick their app color, language and password. Hidden in preview so nothing changes on their account.</p></div>'; return; }
   $('screen').innerHTML = '<div class="eyebrow">Account</div><h1>' + esc(ME.full_name || 'Your account') + '</h1>' +
     '<div class="card"><label class="f" style="margin-top:0;">Email</label><div style="font-weight:600;word-break:break-all;">' + esc(ME.email) + '</div>' +
     '<form id="nameForm"><label class="f" for="accName">Name</label><div class="row"><input class="in grow" id="accName" value="' + esc(ME.full_name) + '"/>' +
@@ -3170,8 +3960,11 @@ function renderAccount() {
     '<button type="button" class="btn ghost small" onclick="togglePass(\'accPass\', this)">Show</button></div>' +
     '<p class="muted" style="font-size:0.75rem;margin-top:6px;">At least 8 characters.</p>' +
     '<button class="btn block" style="margin-top:12px;">Change password</button><div class="msg" id="pwMsg"></div></form></div>' +
+    '<div class="card" id="pushRow"><b>🔔 Alerts on this phone</b></div>' +
+    '<div class="card" id="themeRow"><b>🌗 Light or dark</b><p class="muted" style="font-size:0.78rem;margin:2px 0 10px;">Only changes your screen. Auto follows your phone.</p><div class="seg">' +
+      [['dark', '🌙 Dark'], ['light', '☀️ Light'], ['auto', '📱 Auto']].map(([k, l]) => '<button type="button" class="' + (myTheme() === k ? 'on' : '') + '" onclick="pickTheme(\'' + k + '\')">' + l + '</button>').join('') + '</div></div>' +
     '<div class="card" id="colorRow"><b>🎨 App color</b><p class="muted" style="font-size:0.78rem;margin:2px 0 10px;">Pick the color you like. Only changes your screen.</p><div class="row" style="flex-wrap:wrap;gap:10px;">' +
-      THEME_COLORS.filter(([n, c]) => !c || c.toUpperCase() !== ACCENT.toUpperCase()).map(([n, c]) => { const v = c || ACCENT, saved = (() => { try { return localStorage.getItem('coachos_color_' + SUPABASE_URL) || ''; } catch (e) { return ''; } })(), on = saved.toUpperCase() === c.toUpperCase(); return '<button type="button" onclick="pickColor(\'' + c + '\')" aria-label="' + n + '" title="' + n + '" style="width:40px;height:40px;border-radius:50%;background:' + v + ';border:3px solid ' + (on ? '#fff' : 'transparent') + ';cursor:pointer;"></button>'; }).join('') + '</div></div>' +
+      THEME_COLORS.filter(([n, c]) => !c || c.toUpperCase() !== ACCENT.toUpperCase()).map(([n, c]) => { const v = c || ACCENT, saved = (() => { try { return localStorage.getItem('coachos_color_' + SUPABASE_URL) || ''; } catch (e) { return ''; } })(), on = saved.toUpperCase() === c.toUpperCase(); return '<button type="button" onclick="pickColor(\'' + c + '\')" aria-label="' + n + '" title="' + n + '" style="width:40px;height:40px;border-radius:50%;background:' + v + ';border:3px solid ' + (on ? 'var(--white)' : 'transparent') + ';cursor:pointer;"></button>'; }).join('') + '</div></div>' +
     '<button class="card li lang-row" onclick="openLangPicker()"><b>🌐 Language</b><span class="muted notranslate" translate="no">' + esc(langName(getLang())) + ' ›</span></button>' +
     '<button class="card li lang-row" onclick="startIntro()"><b>▶ App tour</b><span class="muted">Replay ›</span></button>' +
     '<button class="btn ghost block" onclick="signOut()" style="margin-top:8px;">Sign out</button>';
