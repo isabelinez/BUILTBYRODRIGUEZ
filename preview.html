@@ -880,7 +880,7 @@ async function paintClientPkg() {
   if (!p) { box.innerHTML = ''; return; }
   const due = pkgDue(p);
   if (!due) { box.innerHTML = '<div class="pkg-line">📦 ' + esc(pkgLine(p)) + '</div>'; return; }
-  box.innerHTML = '<div class="card' + (due ? ' alert-card' : '') + '" style="padding:12px 14px;"><div class="row"><b class="grow">📦 ' + esc(p.name || 'Your package') + '</b>' + (due && !VIEW_AS ? '<button class="btn small" onclick="openThread(ME.id, \'Hi! I\\\'d like to renew my package 🙌\')">Renew</button>' : '') + '</div><div class="muted" style="font-size:0.8rem;margin-top:2px;">' + esc(pkgLine(p)) + '</div>' +
+  box.innerHTML = '<div class="card' + (due ? ' alert-card' : '') + '" style="padding:12px 14px;"><div class="row"><b class="grow">📦 ' + esc(p.name || 'Your package') + '</b>' + '' + '</div><div class="muted" style="font-size:0.8rem;margin-top:2px;">' + esc(pkgLine(p)) + '</div>' +
     (pkgLeft(p) != null && p.sessions_total ? '<div class="bar"><i style="width:' + Math.min(100, (p.sessions_used || 0) / p.sessions_total * 100) + '%;background:' + (due ? 'var(--red)' : 'var(--orange)') + '"></i></div>' : '') + '</div>';
 }
 async function openPackage(cid) {
