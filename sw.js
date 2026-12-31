@@ -9,7 +9,8 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const target = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) if (c.url.startsWith(self.registration.scope)) { c.postMessage({ open: 'messages' }); return c.focus(); }
+    const open = (target.match(/[?&]open=(\w+)/) || [])[1];
+    for (const c of list) if (c.url.startsWith(self.registration.scope)) { if (open) c.postMessage({ open }); return c.focus(); }
     return self.clients.openWindow(target);
   }));
 });
