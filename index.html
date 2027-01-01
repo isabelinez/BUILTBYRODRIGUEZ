@@ -628,8 +628,10 @@ const TOUR = {
     { sel: '#todayBox .card', tab: 'home', t: '👟 Steps & 💧 water', d: 'Type in your steps and tap +8 oz every time you drink. Your coach sets your daily goals.' },
     { sel: '#chBox .card', tab: 'home', t: '🎯 Your challenges', d: 'Set goals for today, this week, month or year. Finish one and you unlock a surprise reward.' },
     { sel: '[data-tab=program]', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
-    { sel: '[data-tab=calendar]', tab: 'home', t: '📅 Calendar', d: 'Every workout, cardio, mobility session and meal shows up here. Tap any day to see what you did.' },
-    { sel: '[data-tab=me]', tab: 'home', t: '👤 Me', d: 'Everything else lives here: 🍽️ Food (snap a photo and AI fills in calories), 📈 Progress, 📸 Photos, 😴 Recovery, 💬 Messages and ⚙️ Settings.' }
+    { sel: '[data-tab=food]', tab: 'home', t: '🍽️ Food', d: 'Snap a photo of your meal and AI fills in the calories and macros. Log every meal here, one tap from anywhere.' },
+    { sel: '#ciBox .card', tab: 'home', t: '👋 Daily check-in', d: 'Tell your coach how you slept and how you feel, once a day, in 20 seconds. If you skip it here, it pops up before your workout.' },
+    { sel: '[data-tab=recovery]', tab: 'home', t: '😴 Recovery', d: 'Sleep, soreness, stress and mobility routines. Your check-ins show up here too.' },
+    { sel: '[data-tab=me]', tab: 'home', t: '👤 Me', d: 'Everything else lives here: 📈 Progress, 📸 Photos, 📅 Calendar, 💬 Messages and ⚙️ Settings. Your calendar is also on Home.' }
   ],
   coach: [
     { sel: '#screen .btn.block', tab: 'clients', t: '👥 Add clients', d: 'Create a login for each client. You get a ready-to-send message with their link, email and password.' },
@@ -841,10 +843,30 @@ async function needPreCheck() {
   if (r.data.length) { try { localStorage.setItem('coachos_precheck_' + ME.id, ds); } catch (e) {} return false; }
   return true;
 }
+async function paintHomeCheckin() {   // the daily check-in lives on Home; the pre-workout pop-up only shows if it wasn't done yet
+  const box = $('ciBox'); if (!box || VIEW_AS || ME.role !== 'client') return;
+  const ds = todayStr(), r = await sb.from('recovery_logs').select('sleep_hours, energy, soreness, stress, ate, flags').eq('client_id', ME.id).eq('log_date', ds).maybeSingle();
+  if (!$('ciBox') || TAB !== 'home') return;
+  if (r.error) { box.innerHTML = ''; return; }
+  const x = r.data;
+  if (!x) { box.innerHTML = '<div class="card" style="border-color:var(--orange);"><div class="row"><span style="font-size:1.6rem;">👋</span><div class="grow"><b>How are you feeling today?</b><div class="muted" style="font-size:0.8rem;">20-second check-in for ' + esc(COACH_NAME) + '</div></div><button class="btn small" onclick="preCheck()">Check in</button></div></div>'; return; }
+  try { localStorage.setItem('coachos_precheck_' + ME.id, ds); } catch (e) {}
+  const E = ['', '😩', '😕', '🙂', '😃', '🔥'], S = ['', '😌', '🙂', '😐', '😣', '🤯'], bits = [];
+  if (x.sleep_hours) bits.push('😴 ' + x.sleep_hours + 'h'); if (x.energy) bits.push('⚡ ' + E[x.energy]); if (x.soreness) bits.push('💢 ' + ['', 'None', 'A bit', 'Some', 'Sore', 'Very'][x.soreness]); if (x.stress) bits.push('🧠 ' + S[x.stress]); if (x.ate && ATE[x.ate]) bits.push(ATE[x.ate]);
+  box.innerHTML = '<div class="card"><div class="row"><span style="font-size:1.4rem;">✅</span><div class="grow"><b>Checked in today</b><div class="muted" style="font-size:0.8rem;">' + (bits.join(' · ') || 'Thanks!') + '</div></div></div></div>';
+}
+function paintWeekStrip() {   // this week at a glance on Home + the way into the full calendar
+  const box = $('weekBox'); if (!box) return;
+  const t = todayStr(), dow = (new Date(t + 'T12:00:00').getDay() + 6) % 7, mon = addDays(t, -dow), L = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const draw = done => { if (!$('weekBox')) return; box.innerHTML = '<div class="card"><div class="row" style="margin-bottom:10px;"><b class="grow">📅 This week</b><button class="btn ghost small" onclick="go(\'calendar\')">Full calendar ›</button></div><div class="row" style="justify-content:space-between;">' +
+    L.map((l, i) => { const d = addDays(mon, i), on = done.has(d), today = d === t; return '<div style="text-align:center;flex:1;"><div class="muted" style="font-size:0.7rem;">' + l + '</div><div style="margin:4px auto 0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;' + (on ? 'background:var(--orange);color:var(--on-acc);' : today ? 'border:2px solid var(--orange);' : 'background:rgba(127,127,127,0.12);') + '">' + (on ? '✓' : +d.slice(8)) + '</div></div>'; }).join('') + '</div></div>'; };
+  draw(new Set());
+  sb.from('workout_logs').select('log_date').eq('client_id', (VIEW_AS || ME).id).eq('day_completed', true).gte('log_date', mon).then(r => { if (!r.error) draw(new Set((r.data || []).map(x => x.log_date))); });
+}
 function preCheck(dayId) {
-  const d = MYP.days.find(x => x.id === dayId) || {}, nm = 'Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + d.title : '');
+  const home = !dayId, d = (!home && MYP && MYP.days.find(x => x.id === dayId)) || {}, nm = home ? 'today' : 'Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + d.title : '');
   const row = (key, label, opts) => '<div style="margin-top:14px;"><b style="font-size:0.9rem;">' + label + '</b><div class="pick" id="pc_' + key + '" style="margin-top:6px;">' + opts.map(([v, t]) => '<button type="button" class="pk" data-v="' + v + '" style="flex:1;padding:10px 0;font-size:1.05rem;">' + t + '</button>').join('') + '</div></div>';
-  openSheet('<div class="eyebrow">👋 Quick check-in · 20 seconds</div><h2 style="margin-top:4px;">How are you feeling today?</h2><p class="muted" style="font-size:0.8rem;">Before ' + esc(nm) + '. ' + esc(COACH_NAME) + ' uses this to keep your training right for you.</p>' +
+  openSheet('<div class="eyebrow">👋 Quick check-in · 20 seconds</div><h2 style="margin-top:4px;">How are you feeling today?</h2><p class="muted" style="font-size:0.8rem;">' + (home ? 'Once a day. ' : 'Before ' + esc(nm) + '. ') + esc(COACH_NAME) + ' uses this to keep your training right for you.</p>' +
     row('sleep', '😴 Sleep last night', [[4, '≤4h'], [5, '5h'], [6, '6h'], [7, '7h'], [8, '8h'], [9, '9h+']]) +
     row('energy', '⚡ Energy', [[1, '😩'], [2, '😕'], [3, '🙂'], [4, '😃'], [5, '🔥']]) +
     row('soreness', '💢 Soreness', [[1, 'None'], [2, 'A bit'], [3, 'Some'], [4, 'Sore'], [5, 'Very']]) +
@@ -852,13 +874,13 @@ function preCheck(dayId) {
     '<div style="margin-top:14px;"><b style="font-size:0.9rem;">🥑 Did you eat today?</b><div class="pick" id="pc_ate" style="margin-top:6px;">' + Object.keys(ATE).map(k => '<button type="button" class="pk" data-v="' + k + '" style="flex:1;padding:10px 0;font-size:0.85rem;">' + ATE[k] + '</button>').join('') + '</div></div>' +
     (momOf(ME) ? '<div style="margin-top:16px;"><b style="font-size:0.9rem;">⚠️ Any of these today?</b><div id="pc_signs" style="margin-top:4px;">' + MOM_SIGNS[momOf(ME).stage].map((x, i) => '<button type="button" class="pc-sign" data-i="' + i + '">' + esc(x) + '</button>').join('') + '<button type="button" class="pc-sign none" data-i="none">✅ None of these</button></div></div>' : '') +
     '<label class="f" for="pcNote">Anything hurting or off today? (optional)</label><input class="in" id="pcNote" maxlength="300" placeholder="e.g. left knee feels tight"/>' +
-    '<button class="btn block" style="margin-top:16px;" id="pcGo">Start my workout 💪</button><button class="btn ghost block" style="margin-top:8px;" id="pcSkip">Skip today</button>');
+    '<button class="btn block" style="margin-top:16px;" id="pcGo">' + (home ? 'Save my check-in ✅' : 'Start my workout 💪') + '</button><button class="btn ghost block" style="margin-top:8px;" id="pcSkip">' + (home ? 'Not now' : 'Skip today') + '</button>');
   ['sleep', 'energy', 'soreness', 'stress', 'ate'].forEach(k => pickGroup('pc_' + k));
   if ($('pc_signs')) $('pc_signs').querySelectorAll('.pc-sign').forEach(b => b.onclick = () => {
     const none = b.dataset.i === 'none'; if (none) $('pc_signs').querySelectorAll('.pc-sign').forEach(x => x.classList.toggle('on', x === b && !b.classList.contains('on')));
     else { $('pc_signs').querySelector('.none').classList.remove('on'); b.classList.toggle('on'); } });
-  const go2 = () => { closeSheet(); openWorkout(dayId, null, true); };
-  $('pcSkip').onclick = () => { try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {} PRE_TIP = ''; go2(); };
+  const go2 = () => { closeSheet(); if (home) { if (TAB === 'home') paintHomeCheckin(); } else openWorkout(dayId, null, true); };
+  $('pcSkip').onclick = () => { if (home) { closeSheet(); return; } try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {} PRE_TIP = ''; go2(); };
   $('pcGo').onclick = async () => {
     const v = k => $('pc_' + k).dataset.v ? +$('pc_' + k).dataset.v : null, b = $('pcGo');
     const row = { client_id: ME.id, log_date: todayStr(), sleep_hours: v('sleep'), energy: v('energy'), soreness: v('soreness'), stress: v('stress'), notes: $('pcNote').value.trim(), updated_at: new Date().toISOString() };
@@ -870,12 +892,12 @@ function preCheck(dayId) {
     b.disabled = true; b.textContent = 'Saving…';
     let r = await sb.from('recovery_logs').upsert(ate ? { ...row, ate } : row, { onConflict: 'client_id,log_date' });
     if (r.error && ate && /ate/.test(r.error.message)) r = await sb.from('recovery_logs').upsert({ ...row, notes: [row.notes, ATE[ate]].filter(Boolean).join(' · ') }, { onConflict: 'client_id,log_date' });   // before the database update
-    if (r.error) { b.disabled = false; b.textContent = 'Start my workout 💪'; toast(friendlyErr(r.error)); return; }
+    if (r.error) { b.disabled = false; b.textContent = home ? 'Save my check-in ✅' : 'Start my workout 💪'; toast(friendlyErr(r.error)); return; }
     try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {}
     PRE_TIP = ate === 'no' ? '🍌 Grab a quick snack first (banana, protein bar, yogurt) so you don\'t feel dizzy. Then crush it! 💪'
       : (row.soreness >= 4 || row.energy === 1 || (row.sleep_hours && row.sleep_hours <= 4) || row.notes)
       ? '💛 Go a little lighter today: fewer reps or less weight is totally fine. ' + esc(COACH_NAME) + ' can see your check-in.' : (row.energy >= 4 ? '🔥 Feeling good? Push for a little more weight today!' : '');
-    toast('Thanks! Have a great workout 💪'); go2();
+    toast(home ? 'Checked in ✅ ' + esc(COACH_NAME) + ' can see it' : 'Thanks! Have a great workout 💪'); go2();
   };
 }
 
@@ -1688,7 +1710,7 @@ if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' && ME) { M
 /* ════════════════════ TABS ════════════════════ */
 const TABS = {
   coach:  [['clients', '👥', 'Clients'], ['business', '💼', 'Business'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
-  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['calendar', '📅', 'Calendar'], ['me', '👤', 'Me']]
+  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['me', '👤', 'Me']]
 };
 function buildTabs() {
   $('tabs').innerHTML = TABS[ME.role].map(([id, ic, label]) =>
@@ -1697,8 +1719,9 @@ function buildTabs() {
 function go(tab) {
   TAB = tab;
   const sub = ME && ME.role === 'client' && ME_SUBS.includes(tab);   // Food, Progress, etc. live inside "Me"
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === (sub ? 'me' : tab)));
-  if ($('subBack')) $('subBack').classList.toggle('hidden', !sub);
+  const parent = sub ? (SUB_PARENT[tab] || 'me') : tab;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === parent));
+  if ($('subBack')) { $('subBack').classList.toggle('hidden', !sub); $('subBack').textContent = '‹ ' + (parent === 'home' ? 'Home' : 'Me'); $('subBack').onclick = () => go(parent); }
   window.scrollTo(0, 0); closeSheet(); LOG_FOR = null; FOOD_FOR = null; HUB_ID = null; MSG_FOR = null; if ($('tourOv') && !(TOUR[ME && ME.role] || []).some(s => s.tab === tab)) endTour();
   if ($('tFab')) showTimerFab(false);
   (SCREENS[tab] || SCREENS.soon)(tab);
@@ -1724,7 +1747,8 @@ const SCREENS = {
 };
 
 /* ════════════════════ CLIENT · ME (Instagram-style: everything else lives here as tiles) ════════════════════ */
-const ME_SUBS = ['food', 'progress', 'recovery', 'account', 'messages'];
+const ME_SUBS = ['progress', 'account', 'messages', 'calendar'];
+const SUB_PARENT = { calendar: 'home' };   // opened from Home; everything else in ME_SUBS belongs to Me
 async function renderMe() {
   const nm = ME.full_name || ME.email || 'Me', who = VIEW_AS || ME;
   const tile = (ic, t, sub, fn, hot) => '<button class="hub-tile' + (hot ? ' hot' : '') + '" onclick="' + fn + '"><span class="ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small></button>';
@@ -1732,10 +1756,9 @@ async function renderMe() {
       '<div class="muted" style="font-size:0.8rem;">Coached by ' + esc(COACH_NAME) + '</div></div></div>' +
     '<div class="me-stats"><div><b id="msStreak">–</b><small>🔥 week streak</small></div><div><b id="msMonth">–</b><small>💪 this month</small></div><div><b id="msTotal">–</b><small>🏆 workouts</small></div></div>' +
     '<div class="hub-grid">' +
-      tile('🍽️', 'Food', 'Meals & macros', "go('food')") +
       tile('📈', 'Progress', 'Score, check-ins, charts', "go('progress')") +
       tile('📸', 'Photos', 'Your progress pics', 'openMyPhotos()') +
-      tile('😴', 'Recovery', 'Sleep, soreness, mobility', "go('recovery')") +
+      tile('📅', 'Calendar', 'Every workout, cardio & meal', "go('calendar')") +
       (momOf(who) ? tile(momOf(who).stage === 'pregnant' ? '🤰' : '👶', 'My guide', momOf(who).short.replace(/^\S+ /, ''), 'openMomGuide()', true) : '') +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[ME.id] ? '<b style="color:#f87171">' + UNREAD[ME.id] + ' new</b>' : 'Chat with ' + esc(COACH_NAME), "go('messages')", !!UNREAD[ME.id]) : '') +
       tile('⚙️', 'Settings', 'Alerts, Apple Health, theme', "go('account')") +
@@ -4106,8 +4129,9 @@ const greetWord = () => { const h = new Date().getHours(); return h < 12 ? 'Good
 async function renderClientHome() {
   const first = (ME.full_name || '').split(' ')[0] || 'there';
   $('screen').innerHTML = '<div class="eyebrow">' + esc(greetWord()) + '</div><h1 style="margin-bottom:2px;">Hey ' + esc(first) + ' 👋</h1><p class="affirm">' + esc(AFFIRM[(new Date().getDate() + first.length) % AFFIRM.length]) + '</p>' +
-    momBanner(VIEW_AS || ME) + '<div id="homeAlerts"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
-    '<div class="quick"><button onclick="openAddCardio()">🏃 Cardio</button><button onclick="openAddMobility()">🧘 Mobility</button><button onclick="go(\'food\')">🍽️ Food</button></div>';
+    momBanner(VIEW_AS || ME) + '<div id="homeAlerts"></div><div id="ciBox"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
+    '<div id="weekBox"></div><div class="quick"><button onclick="openAddCardio()">🏃 Cardio</button><button onclick="openAddMobility()">🧘 Mobility</button><button onclick="go(\'food\')">🍽️ Food</button></div>';
+  paintHomeCheckin(); paintWeekStrip();
   TODO_X = null; loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
   paintHomeAlerts(); loadTodoExtras(); paintClientPkg();
   renderGoalsBox();
