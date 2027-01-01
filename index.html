@@ -16,7 +16,7 @@
 <style>
 :root {
   --black: #0A0A0A; --dark: #111; --card: #161616; --card2: #1c1c1c; --line: #2a2a2a;
-  --orange: #FF6B00; --orange-rgb: 255,107,0; --orange-dim: rgba(var(--orange-rgb),0.12); --white: #fff; --light: #EFEFEF; --grey: #8a8a8a; --grey2: #555;
+  --orange: #FF6B00; --orange-rgb: 255,107,0; --acc-text: var(--orange); --orange-dim: rgba(var(--orange-rgb),0.12); --white: #fff; --light: #EFEFEF; --grey: #8a8a8a; --grey2: #555;
   --green: #22c55e; --red: #ef4444; --blue: #4da3ff; --purple: #c084fc;
   --safe-b: env(safe-area-inset-bottom, 0px); --on-acc: #0A0A0A;
 }
@@ -25,6 +25,10 @@ html[data-theme="light"] .chip.off, html[data-theme="light"] .bar, html[data-the
 html[data-theme="light"] .dots i:not(.on) { background: #D4D4DA; }
 html[data-theme="light"] .card, html[data-theme="light"] .hub-tile { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
 html[data-theme="light"] .nb { box-shadow: 0 0 0 2px var(--black); }
+html[data-pastel] .logo span { background: var(--orange); color: #121214; padding: 0 0.18em; border-radius: 4px; margin-left: 0.06em; }
+html[data-pastel] nav.tabs button.on .ic { background: var(--orange); border-radius: 12px; padding: 2px 12px; }
+html[data-pastel] .eyebrow, html[data-pastel] .grp { color: #121214; } html[data-pastel] .eyebrow::before, html[data-pastel] .grp::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+html[data-pastel] header.top { border-bottom-color: var(--orange); }
 html[data-theme="light"] .sheet .x { border-color: var(--line); }
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { background: var(--black); color: var(--white); font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -37,7 +41,7 @@ button { cursor: pointer; }
 /* ── top bar ── */
 .top { position: sticky; top: 0; z-index: 50; background: var(--dark); border-bottom: 2px solid var(--orange); padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; display: flex; align-items: center; gap: 10px; }
 .logo { overflow-wrap: anywhere; font-family: 'Bebas Neue', sans-serif; font-size: calc(1.7rem * var(--logo-scale, 1)); letter-spacing: 3px; line-height: 1; }
-.logo span { color: var(--orange); }
+.logo span { color: var(--acc-text); }
 .top .who { margin-left: auto; font-size: 0.7rem; color: var(--grey); font-weight: 600; text-align: right; line-height: 1.3; }
 .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.62rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--grey2); }
@@ -46,7 +50,7 @@ button { cursor: pointer; }
 
 /* ── layout ── */
 main { max-width: 640px; margin: 0 auto; padding: 18px 16px calc(96px + var(--safe-b)); }
-.eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); }
+.eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--acc-text); }
 h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 2.6rem; letter-spacing: 2px; line-height: 1; margin: 4px 0 14px; }
 h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: 1.5px; margin: 22px 0 10px; }
 p.muted, .muted { color: var(--grey); font-size: 0.85rem; line-height: 1.5; }
@@ -75,12 +79,12 @@ input.in:focus, select.in:focus, textarea.in:focus { border-color: var(--orange)
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--dark); border-top: 1px solid var(--line); display: flex; padding-bottom: var(--safe-b); }
 nav.tabs button { flex: 1; background: none; border: none; color: var(--grey); padding: 10px 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.62rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; min-height: 58px; }
 nav.tabs button .ic { font-size: 1.25rem; line-height: 1; filter: grayscale(1); opacity: 0.7; }
-nav.tabs button.on { color: var(--orange); }
+nav.tabs button.on { color: var(--acc-text); }
 nav.tabs button.on .ic { filter: none; opacity: 1; }
 
 /* ── client list ── */
 .client { display: flex; align-items: center; gap: 12px; }
-.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--orange-dim); border: 1px solid rgba(var(--orange-rgb),0.35); color: var(--orange); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--orange-dim); border: 1px solid rgba(var(--orange-rgb),0.35); color: var(--acc-text); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
 .client .name { font-weight: 700; font-size: 0.95rem; }
 .client .email { font-size: 0.75rem; color: var(--grey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip { font-size: 0.58rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; }
@@ -140,7 +144,7 @@ nav.tabs button.on .ic { filter: none; opacity: 1; }
 .three .f { display: block; margin: 12px 0 6px; }
 .card.li { display: block; width: 100%; text-align: left; color: var(--white); font-size: 0.92rem; }
 .card.li span.muted { display: block; font-size: 0.78rem; margin-top: 4px; }
-.grp { font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); margin: 18px 0 8px; }
+.grp { font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--acc-text); margin: 18px 0 8px; }
 .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
 .seg button { flex: 1; min-height: 40px; border: none; border-radius: 8px; background: none; color: var(--grey); font-weight: 700; font-size: 0.82rem; }
 .seg button.on { background: var(--orange); color: var(--on-acc); }
@@ -164,8 +168,8 @@ nav.tabs button.on .ic { filter: none; opacity: 1; }
 .mv:disabled { opacity: 0.25; }
 .day-btn.done { border-color: rgba(34,197,94,0.45); }
 /* workout */
-.ex-meta { font-size: 0.78rem; color: var(--orange); font-weight: 700; margin-top: 4px; }
-.vid { font-size: 0.72rem; font-weight: 800; color: var(--orange); text-decoration: none; border: 1px solid rgba(var(--orange-rgb),0.4); border-radius: 6px; padding: 6px 9px; white-space: nowrap; }
+.ex-meta { font-size: 0.78rem; color: var(--acc-text); font-weight: 700; margin-top: 4px; }
+.vid { font-size: 0.72rem; font-weight: 800; color: var(--acc-text); text-decoration: none; border: 1px solid rgba(var(--orange-rgb),0.4); border-radius: 6px; padding: 6px 9px; white-space: nowrap; }
 details { margin-top: 6px; } summary { font-size: 0.75rem; color: var(--grey); cursor: pointer; } details p { margin-top: 4px; font-size: 0.8rem; }
 .prev { font-size: 0.74rem; color: var(--blue); margin-top: 6px; }
 .srow { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
@@ -178,7 +182,7 @@ details { margin-top: 6px; } summary { font-size: 0.75rem; color: var(--grey); c
 .pe-sec { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #333; }
 .pe-sec:first-of-type { border-top: none; }
 .pe-h { font-size: 0.66rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--grey); }
-.warn { color: var(--orange); }
+.warn { color: var(--acc-text); }
 .wc-card { border-color: rgba(77,163,255,0.3); }
 .wc { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.86rem; cursor: pointer; }
 .wc input { width: 22px; height: 22px; accent-color: var(--green); flex-shrink: 0; }
@@ -205,6 +209,11 @@ nav.tabs button:nth-last-child(n+7), nav.tabs button:nth-last-child(n+7) ~ butto
 .snap div { background: var(--dark); border-radius: 10px; padding: 8px 4px; text-align: center; }
 .snap b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.35rem; line-height: 1.1; }
 .snap span { font-size: 0.56rem; color: var(--grey); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; display: block; }
+.sub-back { display: block; margin: 8px 16px -4px; background: none; border: 0; color: var(--acc-text); font-weight: 700; font-size: 0.95rem; padding: 6px 0; cursor: pointer; }
+.sub-back.hidden { display: none; }
+.me-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
+.me-stats div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; text-align: center; }
+.me-stats b { display: block; font-size: 1.35rem; } .me-stats small { color: var(--grey); font-size: 0.68rem; }
 .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .hub-tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; text-align: left; color: var(--white); min-height: 96px; }
 .hub-tile .ic { font-size: 1.6rem; display: block; margin-bottom: 6px; } .hub-tile b { display: block; font-size: 0.92rem; } .hub-tile small { color: var(--grey); font-size: 0.72rem; }
@@ -264,7 +273,7 @@ nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: c
 .ph-new { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .ph-new img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; display: block; } .ph-new .in { margin-top: 4px; padding: 6px; min-height: 36px; font-size: 0.8rem; }
 .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
-.kpis div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .kpis b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 2rem; line-height: 1; color: var(--orange); } .kpis span { font-size: 0.68rem; font-weight: 700; color: var(--grey); text-transform: uppercase; letter-spacing: 0.5px; }
+.kpis div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .kpis b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 2rem; line-height: 1; color: var(--acc-text); } .kpis span { font-size: 0.68rem; font-weight: 700; color: var(--grey); text-transform: uppercase; letter-spacing: 0.5px; }
 .biz-row { cursor: pointer; } .biz-row .btn.small { min-height: 36px; font-size: 0.72rem; }
 .dot-red, .dot-yellow, .dot-green { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; } .dot-red { background: #ef4444; } .dot-yellow { background: #eab308; } .dot-green { background: var(--green); }
 .score-pill { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
@@ -287,12 +296,12 @@ nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: c
 .viewbar { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; gap: 10px; background: var(--orange); color: var(--on-acc); padding: 9px 14px; font-size: 0.82rem; font-weight: 700; }
 .viewbar button { margin-left: auto; background: var(--black); color: var(--white); border: none; border-radius: 16px; padding: 6px 14px; font-weight: 800; font-size: 0.75rem; }
 .flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.flag { font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(var(--orange-rgb),0.14); color: var(--orange); }
+.flag { font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(var(--orange-rgb),0.14); color: var(--acc-text); }
 .flag.red { background: rgba(239,68,68,0.14); color: #f87171; }
 
 .day-btn.next { border-color: rgba(var(--orange-rgb),0.6); }
 .alert-card { border-color: rgba(var(--orange-rgb),0.5) !important; } .warn-card { border-color: rgba(239,68,68,0.5) !important; }
-.alert-card .muted { display: block; margin-top: 4px; font-size: 0.8rem; } .alert-card a { color: var(--orange); }
+.alert-card .muted { display: block; margin-top: 4px; font-size: 0.8rem; } .alert-card a { color: var(--acc-text); }
 .parq-q { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.84rem; line-height: 1.45; }
 .parq-q .yn { flex-shrink: 0; flex-wrap: nowrap; } .parq-q .yn .pk { min-width: 52px; }
 .guide .md p, .guide .md li { font-size: 0.86rem; color: var(--light); line-height: 1.55; } .md p + p, .md ul { margin-top: 8px; } .md ul { padding-left: 18px; }
@@ -330,7 +339,7 @@ nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: c
 .tour-hole { position: absolute; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.72), 0 0 0 3px var(--orange); transition: all .2s; pointer-events: none; }
 .tour-card { position: absolute; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; background: var(--card); border: 1px solid #333; border-top: 3px solid var(--orange); border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
 .tour-card b { font-size: 1rem; } .tour-card p { font-size: 0.86rem; color: var(--light); line-height: 1.5; margin-top: 6px; }
-.tour-step { font-size: 0.62rem; font-weight: 800; letter-spacing: 2px; color: var(--orange); margin-bottom: 4px; }
+.tour-step { font-size: 0.62rem; font-weight: 800; letter-spacing: 2px; color: var(--acc-text); margin-bottom: 4px; }
 .install { text-align: left; margin: 16px auto 0; max-width: 320px; padding-left: 22px; font-size: 0.9rem; line-height: 1.6; color: var(--light); }
 .kbd { display: inline-block; border: 1px solid #444; border-radius: 6px; padding: 0 6px; }
 /* language */
@@ -375,7 +384,7 @@ font { background: transparent !important; box-shadow: none !important; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { background: rgba(74,222,128,0.12); color: #a7f3c5; border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; }
 .chips.lim span { background: rgba(248,113,113,0.12); color: #fca5a5; }
 .mt { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222; } .mt small { display: block; color: var(--grey); font-size: 0.76rem; margin-top: 2px; }
-.mt-t { min-width: 84px; white-space: nowrap; font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--green); } .mt.wo .mt-t { color: var(--orange); } .mt.water .mt-t { color: #60a5fa; }
+.mt-t { min-width: 84px; white-space: nowrap; font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--green); } .mt.wo .mt-t { color: var(--acc-text); } .mt.water .mt-t { color: #60a5fa; }
 .scan-cta { display: flex; align-items: center; gap: 14px; width: 100%; border: none; border-radius: 14px; padding: 16px; margin: 4px 0 10px; background: linear-gradient(135deg, var(--orange), color-mix(in srgb, var(--orange) 70%, #fff)); color: var(--on-acc); text-align: left; box-shadow: 0 8px 24px rgba(var(--orange-rgb),0.25); }
 .scan-cta .ic { font-size: 2rem; }
 .scan-cta b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; letter-spacing: 1px; line-height: 1; }
@@ -428,7 +437,7 @@ label.btn { cursor: pointer; }
 .rw-tier { display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; background: #222; color: var(--light); }
 .tier-rare { background: rgba(77,163,255,0.18); color: var(--blue); } .tier-epic { background: rgba(192,132,252,0.18); color: var(--purple); } .tier-legendary { background: rgba(250,204,21,0.18); color: #facc15; }
 .treat { margin-top: 14px; background: var(--dark); border: 1px dashed rgba(var(--orange-rgb),0.5); border-radius: 12px; padding: 12px; }
-.treat span { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--orange); margin-bottom: 4px; }
+.treat span { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--acc-text); margin-bottom: 4px; }
 .tr-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
 .tr-stats div { background: var(--dark); border-radius: 10px; padding: 8px 4px; text-align: center; }
 .tr-stats b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; font-weight: 400; }
@@ -478,6 +487,7 @@ label.btn { cursor: pointer; }
     <div class="who"><div id="whoName" class="notranslate" translate="no"></div><span class="badge"><span class="dot" id="netDot"></span><span id="netText">Online</span></span></div>
     <button class="hdr-btn hidden" id="msgBtn" onclick="go('messages')" aria-label="Messages">💬<i class="nb hidden" id="msgBadge"></i></button>
   </header>
+  <button class="sub-back hidden" id="subBack" onclick="go('me')">‹ Me</button>
   <main id="screen"></main>
   <nav class="tabs" id="tabs"></nav>
 </div>
@@ -508,9 +518,13 @@ function pickTheme(t) { try { if (t === 'auto') localStorage.removeItem('coachos
 if (window.matchMedia) try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (myTheme() === 'auto') applyTheme(); }); } catch (e) {}
 function setAccent(c) {
   let hex = c.replace('#', ''), v = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16));
-  if (document.documentElement.getAttribute('data-theme') === 'light' && (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) > 170) { v = v.map(x => Math.round(x * 0.58)); c = '#' + v.map(x => x.toString(16).padStart(2, '0')).join(''); }   // very light colors get deeper so they show on white
+  // The brand color itself never changes (buttons, highlights, chips stay the exact same tone).
+  // Only on white backgrounds, TEXT in a very light brand color uses a deeper shade of the same hue so it can be read.
+  const pastel = document.documentElement.getAttribute('data-theme') === 'light' && (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) > 170;
+  const txt = pastel ? '#121214' : c;   // pastel text can't be read on white: text goes dark, the pink stays exactly the same everywhere it shows
+  document.documentElement.toggleAttribute('data-pastel', pastel);
   const rgb = v.join(',');
-  document.documentElement.style.setProperty('--orange', c); document.documentElement.style.setProperty('--orange-rgb', rgb);
+  document.documentElement.style.setProperty('--orange', c); document.documentElement.style.setProperty('--orange-rgb', rgb); document.documentElement.style.setProperty('--acc-text', txt);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F3F3F5' : '#0A0A0A');
 }
 function pickColor(c) { try { if (c) localStorage.setItem('coachos_color_' + SUPABASE_URL, c); else localStorage.removeItem('coachos_color_' + SUPABASE_URL); } catch (e) {} setAccent(c || ACCENT); if (typeof renderAccount === 'function' && $('colorRow')) renderAccount(); }
@@ -611,10 +625,7 @@ const TOUR = {
     { sel: '#chBox .card', tab: 'home', t: '🎯 Your challenges', d: 'Set goals for today, this week, month or year. Finish one and you unlock a surprise reward.' },
     { sel: '[data-tab=program]', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
     { sel: '[data-tab=calendar]', tab: 'home', t: '📅 Calendar', d: 'Every workout, cardio, mobility session and meal shows up here. Tap any day to see what you did.' },
-    { sel: '[data-tab=food]', tab: 'home', t: '🍽️ Food', d: 'Snap a photo of your meal and AI fills in the calories and protein. You can also describe it, scan a barcode or pick a recent food.' },
-    { sel: '[data-tab=recovery]', tab: 'home', t: '😴 Recovery', d: 'A 30-second daily check-in on sleep, soreness, energy and stress — plus guided mobility routines.' },
-    { sel: '[data-tab=progress]', tab: 'home', t: '📈 Progress', d: 'Your weekly score, monthly check-ins (weight & measurements), charts of your lifts and every session you\'ve done.' },
-    { sel: '[data-tab=account]', tab: 'home', t: '⚙️ Me', d: 'Change your language, your password, or replay this tour anytime.' }
+    { sel: '[data-tab=me]', tab: 'home', t: '👤 Me', d: 'Everything else lives here: 🍽️ Food (snap a photo and AI fills in calories), 📈 Progress, 📸 Photos, 😴 Recovery, 💬 Messages and ⚙️ Settings.' }
   ],
   coach: [
     { sel: '#screen .btn.block', tab: 'clients', t: '👥 Add clients', d: 'Create a login for each client. You get a ready-to-send message with their link, email and password.' },
@@ -778,6 +789,33 @@ async function paintPushCard() {
     unsupported: '<span class="muted" style="font-size:0.8rem;">This browser can\'t show alerts. On iPhone use Safari and add the app to your home screen; on Android use Chrome.</span>' }[st];
   box.innerHTML = '<b>🔔 Alerts on this phone</b><div style="margin-top:4px;">' + body + '</div>';
 }
+/* ════════════════════ APPLE HEALTH (steps fill in by themselves via an iPhone Shortcut) ════════════════════ */
+const HEALTH_SHORTCUT = '';   // iCloud link to the shared "Sync my steps" Shortcut (same for every coach)
+let HEALTH_LINK = null;
+async function healthLink() {
+  if (HEALTH_LINK) return HEALTH_LINK;
+  let r = await sb.from('health_links').select('token, last_sync').eq('user_id', ME.id).maybeSingle();
+  if (!r.error && !r.data) { await sb.from('health_links').insert({ user_id: ME.id }); r = await sb.from('health_links').select('token, last_sync').eq('user_id', ME.id).maybeSingle(); }
+  if (r.error || !r.data) return null;
+  HEALTH_LINK = { url: SUPABASE_URL + '/functions/v1/health?t=' + r.data.token, last: r.data.last_sync }; return HEALTH_LINK;
+}
+async function copyHealthLink(btn) {
+  const h = await healthLink(); if (!h) { toast('Apple Health needs the latest update from your coach.'); return; }
+  try { await navigator.clipboard.writeText(h.url); toast('Copied ✓ Now tap “Get the Shortcut”'); if (btn) btn.textContent = '✓ Copied'; }
+  catch (e) { prompt('Copy this link:', h.url); }
+}
+async function paintHealthCard() {
+  const box = $('healthRow'); if (!box) return;
+  const h = await healthLink(); if (!$('healthRow')) return;
+  if (!h) { box.remove(); return; }
+  const when = h.last ? new Date(h.last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  box.innerHTML = '<b>❤️ Apple Health steps</b><p class="muted" style="font-size:0.78rem;margin:2px 0 10px;">Your iPhone steps fill in here by themselves. One-time setup, about 1 minute. iPhone only.</p>' +
+    (when ? '<p style="font-size:0.8rem;margin:0 0 10px;">✅ Connected · last sync ' + esc(when) + '</p>' : '') +
+    '<button class="btn ghost small block" onclick="copyHealthLink(this)">1️⃣ Copy my Health link</button>' +
+    (HEALTH_SHORTCUT ? '<a class="btn ghost small block" style="margin-top:8px;text-align:center;" href="' + esc(HEALTH_SHORTCUT) + '" target="_blank" rel="noopener">2️⃣ Get the Shortcut → paste your link when it asks</a>'
+      : '<p class="muted" style="font-size:0.78rem;margin:8px 0 0;">2️⃣ Get the “Sync my steps” Shortcut from ' + esc(COACH_NAME) + ' and paste your link when it asks.</p>') +
+    '<details style="margin-top:10px;"><summary class="muted" style="font-size:0.8rem;cursor:pointer;">3️⃣ Make it automatic (every night)</summary><p class="muted" style="font-size:0.78rem;margin-top:6px;line-height:1.5;">Open the <b>Shortcuts</b> app → <b>Automation</b> → <b>+</b> → <b>Time of Day</b> → pick <b>9:00 PM</b>, <b>Daily</b> → <b>Run Immediately</b> → Next → choose <b>Sync my steps</b>. Done — your steps send every night. You can also tap the Shortcut any time.</p></details>';
+}
 async function pushNudge() {
   if (!ME || ME.role === 'coach' || VIEW_AS || !$('homeAlerts')) return;
   try { const t = +localStorage.getItem('coachos_pushask_' + ME.id) || 0; if (Date.now() - t < 14 * 864e5) return; } catch (e) { return; }
@@ -786,6 +824,48 @@ async function pushNudge() {
   d.innerHTML = '<div class="row"><b class="grow">🔔 Never miss a message from ' + esc(COACH_NAME) + '</b><button class="x-sm" aria-label="Not now" onclick="try{localStorage.setItem(\'coachos_pushask_\'+ME.id,Date.now())}catch(e){};this.closest(\'.card\').remove()">✕</button></div>' +
     (st === 'off' ? '<button class="btn ghost small block" style="margin-top:8px;" onclick="enablePush(this)">Turn on alerts</button>' : '<p class="muted" style="font-size:0.78rem;margin-top:4px;">' + IOS_STEPS + '</p>');
   $('homeAlerts').appendChild(d);
+}
+
+
+/* ════════════════════ DAILY CHECK-IN POP-UP (before the workout starts) ════════════════════ */
+let PRE_TIP = '';
+const ATE = { meal: '🍽️ Ate a meal', snack: '🍎 Just a snack', no: '🚫 Not yet' };
+async function needPreCheck() {
+  const ds = todayStr(); try { if (localStorage.getItem('coachos_precheck_' + ME.id) === ds) return false; } catch (e) {}
+  const r = await sb.from('recovery_logs').select('id').eq('client_id', ME.id).eq('log_date', ds).limit(1);
+  if (r.error) return false;   // table missing: never block a workout
+  if (r.data.length) { try { localStorage.setItem('coachos_precheck_' + ME.id, ds); } catch (e) {} return false; }
+  return true;
+}
+function preCheck(dayId) {
+  const d = MYP.days.find(x => x.id === dayId) || {}, nm = 'Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + d.title : '');
+  const row = (key, label, opts) => '<div style="margin-top:14px;"><b style="font-size:0.9rem;">' + label + '</b><div class="pick" id="pc_' + key + '" style="margin-top:6px;">' + opts.map(([v, t]) => '<button type="button" class="pk" data-v="' + v + '" style="flex:1;padding:10px 0;font-size:1.05rem;">' + t + '</button>').join('') + '</div></div>';
+  openSheet('<div class="eyebrow">👋 Quick check-in · 20 seconds</div><h2 style="margin-top:4px;">How are you feeling today?</h2><p class="muted" style="font-size:0.8rem;">Before ' + esc(nm) + '. ' + esc(COACH_NAME) + ' uses this to keep your training right for you.</p>' +
+    row('sleep', '😴 Sleep last night', [[4, '≤4h'], [5, '5h'], [6, '6h'], [7, '7h'], [8, '8h'], [9, '9h+']]) +
+    row('energy', '⚡ Energy', [[1, '😩'], [2, '😕'], [3, '🙂'], [4, '😃'], [5, '🔥']]) +
+    row('soreness', '💢 Soreness', [[1, 'None'], [2, 'A bit'], [3, 'Some'], [4, 'Sore'], [5, 'Very']]) +
+    row('stress', '🧠 Stress', [[1, '😌'], [2, '🙂'], [3, '😐'], [4, '😣'], [5, '🤯']]) +
+    '<div style="margin-top:14px;"><b style="font-size:0.9rem;">🥑 Did you eat today?</b><div class="pick" id="pc_ate" style="margin-top:6px;">' + Object.keys(ATE).map(k => '<button type="button" class="pk" data-v="' + k + '" style="flex:1;padding:10px 0;font-size:0.85rem;">' + ATE[k] + '</button>').join('') + '</div></div>' +
+    '<label class="f" for="pcNote">Anything hurting or off today? (optional)</label><input class="in" id="pcNote" maxlength="300" placeholder="e.g. left knee feels tight"/>' +
+    '<button class="btn block" style="margin-top:16px;" id="pcGo">Start my workout 💪</button><button class="btn ghost block" style="margin-top:8px;" id="pcSkip">Skip today</button>');
+  ['sleep', 'energy', 'soreness', 'stress', 'ate'].forEach(k => pickGroup('pc_' + k));
+  const go2 = () => { closeSheet(); openWorkout(dayId, null, true); };
+  $('pcSkip').onclick = () => { try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {} PRE_TIP = ''; go2(); };
+  $('pcGo').onclick = async () => {
+    const v = k => $('pc_' + k).dataset.v ? +$('pc_' + k).dataset.v : null, b = $('pcGo');
+    const row = { client_id: ME.id, log_date: todayStr(), sleep_hours: v('sleep'), energy: v('energy'), soreness: v('soreness'), stress: v('stress'), notes: $('pcNote').value.trim(), updated_at: new Date().toISOString() };
+    const ate = $('pc_ate').dataset.v || null;
+    if (row.sleep_hours == null && row.energy == null && row.soreness == null && row.stress == null && !row.notes && !ate) { toast('Tap an answer, or tap Skip today'); return; }
+    b.disabled = true; b.textContent = 'Saving…';
+    let r = await sb.from('recovery_logs').upsert(ate ? { ...row, ate } : row, { onConflict: 'client_id,log_date' });
+    if (r.error && ate && /ate/.test(r.error.message)) r = await sb.from('recovery_logs').upsert({ ...row, notes: [row.notes, ATE[ate]].filter(Boolean).join(' · ') }, { onConflict: 'client_id,log_date' });   // before the database update
+    if (r.error) { b.disabled = false; b.textContent = 'Start my workout 💪'; toast(friendlyErr(r.error)); return; }
+    try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {}
+    PRE_TIP = ate === 'no' ? '🍌 Grab a quick snack first (banana, protein bar, yogurt) so you don\'t feel dizzy. Then crush it! 💪'
+      : (row.soreness >= 4 || row.energy === 1 || (row.sleep_hours && row.sleep_hours <= 4) || row.notes)
+      ? '💛 Go a little lighter today: fewer reps or less weight is totally fine. ' + esc(COACH_NAME) + ' can see your check-in.' : (row.energy >= 4 ? '🔥 Feeling good? Push for a little more weight today!' : '');
+    toast('Thanks! Have a great workout 💪'); go2();
+  };
 }
 
 /* ════════════════════ CHECK-IN SCHEDULE ════════════════════ */
@@ -1392,7 +1472,7 @@ if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' && ME) { M
 /* ════════════════════ TABS ════════════════════ */
 const TABS = {
   coach:  [['clients', '👥', 'Clients'], ['business', '💼', 'Business'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
-  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['calendar', '📅', 'Calendar'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['progress', '📈', 'Progress'], ['account', '⚙️', 'Me']]
+  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['calendar', '📅', 'Calendar'], ['me', '👤', 'Me']]
 };
 function buildTabs() {
   $('tabs').innerHTML = TABS[ME.role].map(([id, ic, label]) =>
@@ -1400,7 +1480,9 @@ function buildTabs() {
 }
 function go(tab) {
   TAB = tab;
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const sub = ME && ME.role === 'client' && ME_SUBS.includes(tab);   // Food, Progress, etc. live inside "Me"
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === (sub ? 'me' : tab)));
+  if ($('subBack')) $('subBack').classList.toggle('hidden', !sub);
   window.scrollTo(0, 0); closeSheet(); LOG_FOR = null; FOOD_FOR = null; HUB_ID = null; MSG_FOR = null; if ($('tourOv') && !(TOUR[ME && ME.role] || []).some(s => s.tab === tab)) endTour();
   if ($('tFab')) showTimerFab(false);
   (SCREENS[tab] || SCREENS.soon)(tab);
@@ -1418,11 +1500,38 @@ const SCREENS = {
   messages: () => ME.role === 'coach' ? renderInbox() : openThread(ME.id),
   business: renderBusiness,
   program: renderProgramTab,
+  me: renderMe,
   soon: tab => {
     const what = { library: 'Exercise library', programs: 'Program templates', calendar: 'Your calendar', food: 'Food log' }[tab] || 'This';
     $('screen').innerHTML = '<div class="eyebrow">Coming next</div><h1>' + esc(what) + '</h1><div class="card soon"><p class="muted"><b>' + esc(what) + '</b> is being built. It\'ll show up here automatically.</p></div>';
   }
 };
+
+/* ════════════════════ CLIENT · ME (Instagram-style: everything else lives here as tiles) ════════════════════ */
+const ME_SUBS = ['food', 'progress', 'recovery', 'account', 'messages'];
+async function renderMe() {
+  const nm = ME.full_name || ME.email || 'Me', who = VIEW_AS || ME;
+  const tile = (ic, t, sub, fn, hot) => '<button class="hub-tile' + (hot ? ' hot' : '') + '" onclick="' + fn + '"><span class="ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small></button>';
+  $('screen').innerHTML = '<div class="hub-head"><div class="avatar big">' + esc(initials(nm)) + '</div><div class="grow notranslate" translate="no"><h1 style="margin:0;font-size:2.1rem;">' + esc(nm) + '</h1>' +
+      '<div class="muted" style="font-size:0.8rem;">Coached by ' + esc(COACH_NAME) + '</div></div></div>' +
+    '<div class="me-stats"><div><b id="msStreak">–</b><small>🔥 week streak</small></div><div><b id="msMonth">–</b><small>💪 this month</small></div><div><b id="msTotal">–</b><small>🏆 workouts</small></div></div>' +
+    '<div class="hub-grid">' +
+      tile('🍽️', 'Food', 'Meals & macros', "go('food')") +
+      tile('📈', 'Progress', 'Score, check-ins, charts', "go('progress')") +
+      tile('📸', 'Photos', 'Your progress pics', 'openMyPhotos()') +
+      tile('😴', 'Recovery', 'Sleep, soreness, mobility', "go('recovery')") +
+      (MSG_READY ? tile('💬', 'Messages', UNREAD[ME.id] ? '<b style="color:#f87171">' + UNREAD[ME.id] + ' new</b>' : 'Chat with ' + esc(COACH_NAME), "go('messages')", !!UNREAD[ME.id]) : '') +
+      tile('⚙️', 'Settings', 'Alerts, Apple Health, theme', "go('account')") +
+    '</div>';
+  const r = await sb.from('workout_logs').select('log_date').eq('client_id', who.id).eq('day_completed', true).gte('log_date', addDays(todayStr(), -400));
+  if (r.error || TAB !== 'me' || !$('msStreak')) return;
+  const dates = [...new Set((r.data || []).map(x => x.log_date))], mon = todayStr().slice(0, 7);
+  $('msStreak').textContent = weekStreak(dates); $('msMonth').textContent = dates.filter(d => d.slice(0, 7) === mon).length; $('msTotal').textContent = dates.length;
+}
+async function openMyPhotos() {
+  go('progress');
+  for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 100)); const w = $('phWrap'); if (w) { if (w.tagName === 'DETAILS' && !w.open) w.querySelector('summary').click(); w.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
+}
 
 /* ════════════════════ COACH · CLIENTS ════════════════════ */
 let CLIENTS = [];
@@ -1527,7 +1636,7 @@ async function openClientHub(cid) {
   $('hubSnap').innerHTML = '<div class="row" style="margin-bottom:8px;"><b class="grow">Today</b><span class="muted" style="font-size:0.75rem;">' + (lw ? 'Last workout ' + esc(fmtDate(lw.log_date)) : 'No workouts yet') + '</span></div>' +
     '<div class="snap">' + box(((wl.data || []).length) + '', 'workouts this wk') + box(d.steps != null ? (+d.steps).toLocaleString() : '–', 'steps / ' + (c.step_goal || 8000).toLocaleString()) +
       box((d.water_oz || 0) + ' oz', 'water / ' + (c.water_goal_oz || 80)) + box(num(cal), 'cal · ' + num(pro) + 'g pro') + '</div>' +
-    (r ? '<div class="muted" style="font-size:0.78rem;margin-top:10px;">😴 ' + esc(fmtDate(r.log_date)) + ' check-in: ' + [r.sleep_hours != null ? r.sleep_hours + 'h sleep' : '', r.soreness ? 'soreness ' + r.soreness + '/5' : '', r.energy ? 'energy ' + r.energy + '/5' : '', r.stress ? 'stress ' + r.stress + '/5' : ''].filter(Boolean).join(' · ') + (r.notes ? ' — “' + esc(r.notes) + '”' : '') + '</div>' : '');
+    (r ? '<div class="muted" style="font-size:0.78rem;margin-top:10px;">😴 ' + esc(fmtDate(r.log_date)) + ' check-in: ' + [r.sleep_hours != null ? r.sleep_hours + 'h sleep' : '', r.soreness ? 'soreness ' + r.soreness + '/5' : '', r.energy ? 'energy ' + r.energy + '/5' : '', r.stress ? 'stress ' + r.stress + '/5' : '', r.ate ? ATE[r.ate] : ''].filter(Boolean).join(' · ') + (r.notes ? ' — “' + esc(r.notes) + '”' : '') + '</div>' : '');
 }
 function openClientFood(cid) {
   const c = CLIENTS.find(x => x.id === cid); if (!c) return;
@@ -1735,7 +1844,7 @@ async function openDay(ds) {
   if (d.recovery) {
     const r = d.recovery, sc = (l, v) => v ? '<span class="rc">' + l + ' <b>' + v + '/5</b></span>' : '';
     html += '<div class="day-sec"><div class="day-h" style="color:var(--purple)">😴 Recovery check-in</div><div class="day-item">' + (r.sleep_hours != null ? '<div>Sleep <b>' + r.sleep_hours + ' h</b></div>' : '') +
-      '<div class="rcs">' + sc('Soreness', r.soreness) + sc('Energy', r.energy) + sc('Stress', r.stress) + '</div>' + (r.notes ? '<div class="muted">💬 ' + esc(r.notes) + '</div>' : '') + '</div></div>';
+      '<div class="rcs">' + sc('Soreness', r.soreness) + sc('Energy', r.energy) + sc('Stress', r.stress) + (r.ate ? '<span class="rc">' + ATE[r.ate] + '</span>' : '') + '</div>' + (r.notes ? '<div class="muted">💬 ' + esc(r.notes) + '</div>' : '') + '</div></div>';
   }
   if (d.meals.length) {
     const tot = { cal: 0, p: 0, c: 0, f: 0 };
@@ -1765,7 +1874,13 @@ async function openDay(ds) {
 }
 
 /* ════════════════════ SHARED LITTLE HELPERS ════════════════════ */
-const ytSearch = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' exercise form');
+const ytSearch = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to do ' + n + ' exercise proper form');
+const LEVELS = [['', 'Standard'], ['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']];
+function myLevel() { const w = VIEW_AS || ME; return (w && w.level) || ''; }
+function exVideo(e) {   // the exact demo for this client's level, else the standard one, else a YouTube search
+  if (!e) return '#'; const lv = myLevel();
+  return (lv === 'beginner' && e.video_beginner) || (lv === 'advanced' && e.video_advanced) || e.video_url || e.video_beginner || e.video_advanced || ytSearch(e.name);
+}
 const fmtDate = ds => new Date(ds + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 const addDays = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 function toast(t) {
@@ -2278,7 +2393,7 @@ function paintLibrary() {
   body.innerHTML = '<div class="row"><input class="in grow" id="libQ" placeholder="Search ' + EXERCISES.length + ' exercises" value="' + esc(LIB_Q) + '"/><button class="btn ghost" onclick="openQuickAdd()" title="Add from a photo, screenshot, text or links">⚡ Quick add</button><button class="btn" onclick="editExercise()">+ New</button></div>' +
     (EXERCISES.length ? '' : '<div class="card" style="margin-top:12px;"><p class="muted">Your library is empty. Start with ready-made exercises, HIIT workouts and 2, 3 and 4-day phased templates — you can edit everything after.</p><button class="btn block" style="margin-top:10px;" onclick="seedStarter(this)">Add starter library & templates</button></div>') +
     '<div id="libList">' + Object.keys(groups).sort().map(g => '<div class="grp">' + esc(g) + '</div>' + groups[g].map(x =>
-      '<button class="card li" onclick="editExercise(' + x.id + ')"><b>' + esc(x.name) + '</b>' + (x.instructions ? '<span class="muted">' + esc(x.instructions.slice(0, 90)) + (x.instructions.length > 90 ? '…' : '') + '</span>' : '') + '</button>').join('')).join('') + '</div>' +
+      '<button class="card li" onclick="editExercise(' + x.id + ')"><b>' + esc(x.name) + (x.video_url || x.video_beginner || x.video_advanced ? ' <span title="Has a demo video" style="font-size:0.8rem;">🎬</span>' : '') + '</b>' + (x.instructions ? '<span class="muted">' + esc(x.instructions.slice(0, 90)) + (x.instructions.length > 90 ? '…' : '') + '</span>' : '') + '</button>').join('')).join('') + '</div>' +
     (EXERCISES.length ? '<div class="card" style="margin-top:16px;"><p class="muted">Adds any missing warm-up and cool-down moves, 3+ warm-ups and 3+ cool-downs to every workout day that doesn\'t have them (templates and client programs), 5 starter mobility routines, the 5-day template, and fills in swaps, at-home versions, form cues, program guides, daily habits, finishers and superset pairs wherever they are blank. Never overwrites what you wrote. Safe to tap more than once.</p><button class="btn ghost block" style="margin-top:10px;" onclick="updateStarter(this)">Update starter content</button></div>' : '');
   const inp = $('libQ'); inp.oninput = () => { LIB_Q = inp.value; const pos = inp.selectionStart; paintLibrary(); const n = $('libQ'); n.focus(); n.setSelectionRange(pos, pos); };
 }
@@ -2353,8 +2468,11 @@ function editExercise(id) {
     '<label class="f" for="exName">Name</label><input class="in" id="exName" required maxlength="80" value="' + esc(x.name) + '"/>' +
     '<label class="f" for="exGroup">Muscle group</label><select class="in" id="exGroup">' + MUSCLES.concat(MUSCLES.includes(x.muscle_group) ? [] : [x.muscle_group]).map(m => '<option' + (m === x.muscle_group ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select>' +
     '<label class="f" for="exIns">Short instructions</label><textarea class="in" id="exIns" rows="3" maxlength="500">' + esc(x.instructions) + '</textarea>' +
-    '<label class="f" for="exVid">Video link (optional)</label><input class="in" id="exVid" type="url" placeholder="https://…" value="' + esc(x.video_url || '') + '"/>' +
-    '<p class="muted" style="font-size:0.72rem;margin-top:4px;">Leave blank and clients get a YouTube search button instead.</p>' +
+    '<div class="grp" style="margin-top:18px;">🎬 Demo videos</div><p class="muted" style="font-size:0.74rem;">Paste the exact video you want them to watch (YouTube, Instagram, TikTok, Drive…). Each client sees the one for their level (set it in their Goals).</p>' +
+    [['exVid', 'Standard (everyone)', x.video_url, ''], ['exVidB', '🌱 Beginner version', x.video_beginner, ' beginner'], ['exVidA', '🔥 Advanced version', x.video_advanced, ' advanced']].map(([id, l, v, q]) =>
+      '<label class="f" for="' + id + '">' + l + '</label><div class="row"><input class="in grow" id="' + id + '" type="url" placeholder="https://…" value="' + esc(v || '') + '"/>' +
+      '<a class="btn ghost small" target="_blank" rel="noopener" onclick="this.href=\'https://www.youtube.com/results?search_query=\'+encodeURIComponent(($(\'exName\').value||\'exercise\')+\'' + q + ' exercise form\')" href="#">🔎 Find</a></div>').join('') +
+    '<p class="muted" style="font-size:0.72rem;margin-top:4px;">🔎 Find opens YouTube. Copy the link of the right video and paste it here. No video? Clients get a YouTube search button.</p>' +
     '<div class="grp" style="margin-top:18px;">Swaps clients can pick</div>' +
     '<label class="f" for="exEasy">🪶 Easier version</label><input class="in" id="exEasy" maxlength="80" value="' + esc(x.easier || '') + '" placeholder="e.g. Box Squat"/>' +
     '<label class="f" for="exHome">🏠 At-home / no-equipment version</label><input class="in" id="exHome" maxlength="80" value="' + esc(x.home_alt || '') + '" placeholder="e.g. Backpack Goblet Squat"/>' +
@@ -2363,10 +2481,10 @@ function editExercise(id) {
     '<button class="btn block" style="margin-top:14px;">Save</button>' + (id ? '<button type="button" class="btn danger block" style="margin-top:8px;" onclick="delExercise(' + id + ')">Delete</button>' : '') + '<div class="msg err" id="exMsg"></div></form>');
   $('exForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const row = { name: $('exName').value.trim(), muscle_group: $('exGroup').value, instructions: $('exIns').value.trim(), video_url: $('exVid').value.trim() || null,
+    const row = { name: $('exName').value.trim(), muscle_group: $('exGroup').value, instructions: $('exIns').value.trim(), video_url: $('exVid').value.trim() || null, ...((!EXERCISES.length || hasCol(EXERCISES[0], 'video_beginner')) ? { video_beginner: $('exVidB').value.trim() || null, video_advanced: $('exVidA').value.trim() || null } : {}),
       easier: $('exEasy').value.trim(), home_alt: $('exHome').value.trim(), swaps: $('exSw').value.split(',').map(v => v.trim()).filter(Boolean), cues: $('exCues').value.split('\n').map(v => v.trim()).filter(Boolean) };
     try { await must(id ? sb.from('exercises').update(row).eq('id', id) : sb.from('exercises').insert(row)); closeSheet(); toast('Saved ✓'); renderLibrary(); }
-    catch (err) { $('exMsg').textContent = /easier|home_alt|swaps|cues/.test(err.message) ? 'Run the latest database script in Supabase first (swaps need it).' : friendlyErr(err); }
+    catch (err) { $('exMsg').textContent = /easier|home_alt|swaps|cues|video_beginner|video_advanced/.test(err.message) ? 'Run the latest database update in Supabase first.' : friendlyErr(err); }
   });
 }
 async function delExercise(id) {
@@ -2401,7 +2519,7 @@ async function loadProgram(pid) {
     sb.from('programs').select('*').eq('id', pid).single(),
     sb.from('program_phases').select('*').eq('program_id', pid).order('phase_number'),
     sb.from('program_days').select('*').eq('program_id', pid).order('day_number'),
-    sb.from('program_exercises').select('*, exercises(name, muscle_group, instructions, video_url, easier, home_alt, swaps, cues)').eq('program_id', pid).order('sort_order')
+    sb.from('program_exercises').select('*, exercises(*)').eq('program_id', pid).order('sort_order')
   ]);
   if (x.error && /easier|home_alt|swaps|cues/.test(x.error.message)) x = await sb.from('program_exercises').select('*, exercises(name, muscle_group, instructions, video_url)').eq('program_id', pid).order('sort_order');
   const err = p.error || ph.error || d.error || x.error; if (err) throw err;
@@ -2432,7 +2550,7 @@ async function copyProgram(pid, opts) {
 
 let PROGRAMS = [];
 async function renderPrograms() {
-  $('screen').innerHTML = '<div class="eyebrow">Coach</div><h1>Programs</h1><button class="btn block" onclick="newTemplate()">+ New template</button><div id="progList" style="margin-top:12px;"><div class="empty">Loading…</div></div>';
+  $('screen').innerHTML = '<div class="eyebrow">Coach</div><h1>Programs</h1><button class="btn block" onclick="openImport()">✨ Import a program (AI)</button><button class="btn ghost block" style="margin-top:8px;" onclick="newTemplate()">+ New template from scratch</button><div id="progList" style="margin-top:12px;"><div class="empty">Loading…</div></div>';
   const { data, error } = await sb.from('programs').select('id, name, days_per_week, is_template, client_id, is_active, created_at').order('created_at', { ascending: false });
   if (error) { $('progList').innerHTML = '<div class="empty">Couldn\'t load programs.</div>'; return; }
   PROGRAMS = data; if (!CLIENTS.length) { const c = await sb.from('profiles').select('id, email, full_name, role, active').eq('role', 'client').order('full_name'); if (!c.error) CLIENTS = c.data; }
@@ -2499,6 +2617,144 @@ async function openAssign(pid, clientId) {
 async function openClientProgram(cid) {
   const { data } = await sb.from('programs').select('id').eq('client_id', cid).eq('is_active', true).order('created_at', { ascending: false }).limit(1);
   if (data && data.length) openProgramEditor(data[0].id); else openAssign(null, cid);
+}
+
+
+/* ════════════════════ ✨ PROGRAM IMPORT: screenshots · screen recordings · PDFs · YouTube · text → AI draft → coach approves ════════════════════ */
+let PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' }, PI = null;
+const PI_SEC = { warmup: '🔥 Warm-up', main: '💪 Main', cooldown: '🧘 Cool-down' };
+function imgToJpeg(src, max, q) {   // src: Image / video / canvas element
+  const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+  const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return { b64: c.toDataURL('image/jpeg', q || 0.72).split(',')[1], c };
+}
+async function fileToImage(file) {
+  const url = URL.createObjectURL(file);
+  try { return await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Couldn\'t read ' + file.name + '.')); i.src = url; }); }
+  finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+}
+function tinySig(canvas) { const t = document.createElement('canvas'); t.width = 16; t.height = 24; const x = t.getContext('2d'); x.drawImage(canvas, 0, 0, 16, 24); const d = x.getImageData(0, 0, 16, 24).data, out = []; for (let i = 0; i < d.length; i += 4) out.push((d[i] + d[i + 1] + d[i + 2]) / 3); return out; }
+const sigDiff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+async function videoFrames(file, onStep) {
+  const url = URL.createObjectURL(file), v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('Couldn\'t open that video. Try screenshots instead.')); setTimeout(() => rej(new Error('That video took too long to open. Try a shorter clip.')), 20000); });
+    try { await v.play(); v.pause(); } catch (e) {}
+    const d = v.duration; if (!isFinite(d) || d <= 0) throw new Error('Couldn\'t read that video. Try screenshots instead.');
+    const n = Math.max(3, Math.min(40, Math.ceil(d / 1.5))), out = []; let last = null;
+    for (let i = 0; i < n && out.length < 20; i++) {
+      await new Promise(res => { const done = () => { v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); v.currentTime = Math.min(d - 0.05, d * (i + 0.5) / n); setTimeout(done, 3000); });
+      const f = imgToJpeg(v, 1400, 0.7), sig = tinySig(f.c);
+      if (!last || sigDiff(sig, last) > 4) { out.push(f.b64); last = sig; }   // skip frames where the screen didn't change
+      if (onStep) onStep(i + 1, n);
+    }
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+function openImport(keep) {
+  if (!keep) PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' };
+  const have = PI_SRC.labels.length || PI_SRC.pdf;
+  openSheet('<div class="eyebrow">Programs</div><h2 style="margin-top:4px;">✨ Import a program</h2>' +
+    '<p class="muted" style="font-size:0.82rem;">Add anything and AI builds the whole program: days, exercises, sets, reps, rest and notes. <b>Nothing goes to a client until you approve it.</b></p>' +
+    '<p class="muted" style="font-size:0.76rem;">From Kahunas or any app: take screenshots, or screen-record while you scroll through the program.</p>' +
+    '<label class="btn block" style="margin-top:12px;cursor:pointer;">📸 Screenshots or photos<input type="file" accept="image/*" multiple id="piImg" hidden/></label>' +
+    '<label class="btn ghost block" style="margin-top:8px;cursor:pointer;">🎥 Screen recording or video<input type="file" accept="video/*" id="piVid" hidden/></label>' +
+    '<label class="btn ghost block" style="margin-top:8px;cursor:pointer;">📄 PDF<input type="file" accept="application/pdf" id="piPdf" hidden/></label>' +
+    '<label class="f" for="piText">YouTube link, program text, or just describe it</label><textarea class="in" id="piText" rows="5" placeholder="Paste a YouTube link, copy-paste a program, or type it, e.g.\nDay 1 Lower: hip thrust 4x8-10, RDL 3x10, walking lunges 3x12/leg\nDay 2 Upper: …">' + esc(PI_SRC.text || '') + '</textarea>' +
+    '<div id="piHave" style="margin-top:10px;">' + (have ? '<div class="card" style="padding:10px 12px;"><div class="row"><span class="grow" style="font-size:0.85rem;">' + esc([PI_SRC.labels.join(' · '), PI_SRC.pdfName ? '📄 ' + PI_SRC.pdfName : ''].filter(Boolean).join(' · ')) + '</span><button class="x-sm" aria-label="Clear" onclick="openImport()">✕</button></div></div>' : '') + '</div>' +
+    '<button class="btn block" style="margin-top:12px;" id="piGo">✨ Build my program</button><div class="msg err" id="piMsg"></div>');
+  const keepText = () => { PI_SRC.text = $('piText').value; };
+  $('piImg').onchange = async e => { keepText(); const fs = [...e.target.files]; if (!fs.length) return; $('piMsg').textContent = 'Reading ' + fs.length + ' image(s)…';
+    try { for (const f of fs.slice(0, 24 - PI_SRC.images.length)) PI_SRC.images.push(imgToJpeg(await fileToImage(f), 1600, 0.75).b64); PI_SRC.labels.push('📸 ' + fs.length + ' screenshot' + (fs.length > 1 ? 's' : '')); openImport(true); }
+    catch (err) { $('piMsg').textContent = friendlyErr(err); } };
+  $('piVid').onchange = async e => { keepText(); const f = e.target.files[0]; if (!f) return;
+    try { const fr = await videoFrames(f, (i, n) => { if ($('piMsg')) $('piMsg').textContent = 'Reading your video… ' + Math.round(i / n * 100) + '%'; });
+      PI_SRC.images.push(...fr.slice(0, 24 - PI_SRC.images.length)); PI_SRC.labels.push('🎥 ' + fr.length + ' frames from your video'); openImport(true); }
+    catch (err) { $('piMsg').textContent = friendlyErr(err); } };
+  $('piPdf').onchange = async e => { keepText(); const f = e.target.files[0]; if (!f) return; if (f.size > 9.5e6) { $('piMsg').textContent = 'That PDF is too big (max 9 MB). Try screenshots of the pages.'; return; }
+    PI_SRC.pdf = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(f); }); PI_SRC.pdfName = f.name; openImport(true); };
+  $('piGo').onclick = async () => {
+    const t = $('piText').value.trim(); PI_SRC.text = t;
+    if (!t && !PI_SRC.images.length && !PI_SRC.pdf) { $('piMsg').textContent = 'Add screenshots, a video, a PDF, or paste something first.'; return; }
+    openSheet('<div style="text-align:center;padding:30px 0;"><div class="spin" style="margin:0 auto 14px;"></div><b>Building your program…</b><p class="muted" style="font-size:0.8rem;margin-top:6px;">Usually 20–60 seconds. Keep this screen open.</p></div>');
+    try {
+      const links = (t.match(/https?:\/\/\S+/g) || []).slice(0, 5);
+      const data = await callAI({ kind: 'program', images: PI_SRC.images, pdf: PI_SRC.pdf || undefined, links, text: t });
+      const P = data && data.program;
+      if (!P || !P.phases || !P.phases.length) throw new Error((P && P.warnings && P.warnings[0]) || 'No workout program found in that. Try clearer screenshots or paste the text.');
+      if (!EXERCISES.length) await loadLibrary();
+      PI = P; if (!PI.name) PI.name = 'Imported program'; piReview();
+    } catch (err) {
+      openSheet('<div class="eyebrow" style="color:var(--red)">Couldn\'t finish that</div><h2 style="margin-top:4px;">No worries</h2><p class="muted">' + esc(/not found|404|Failed to send|FunctionsFetchError/i.test(String(err && err.message)) ? 'Program import needs the latest update on your Supabase.' : friendlyErr(err)) + '</p><button class="btn block" style="margin-top:16px;" onclick="openImport(true)">Back</button>');
+    }
+  };
+}
+const piNorm = n => String(n || '').toLowerCase().replace(/\bdb\b/g, 'dumbbell').replace(/\bbb\b/g, 'barbell').replace(/\bkb\b/g, 'kettlebell').replace(/\brdl\b/g, 'romanian deadlift').replace(/[^a-z0-9]/g, '').replace(/s$/, '');
+const piBare = k => k.replace(/dumbbell|barbell|kettlebell|cable|machine|banded|smith/g, '');
+function piMatch(name) {   // exact name first; then the same move without the equipment word (DB RDL → Romanian Deadlift)
+  const k = piNorm(name); if (!k) return null;
+  const ex = EXERCISES.find(e => piNorm(e.name) === k); if (ex) return ex;
+  const bk = piBare(k), hits = bk.length > 3 ? EXERCISES.filter(e => piBare(piNorm(e.name)) === bk) : [];
+  return hits.length === 1 ? hits[0] : null;
+}
+function piBadge(name) { return piMatch(name) ? '<span class="chip on" title="Already in your library">✓ library</span>' : '<span class="chip" title="Will be added to your library">➕ new</span>'; }
+function piReview() {
+  const P = PI, nEx = P.phases.reduce((a, ph) => a + ph.days.reduce((b, d) => b + d.exercises.length, 0), 0), nNew = new Set(P.phases.flatMap(ph => ph.days.flatMap(d => d.exercises.filter(x => !piMatch(x.name)).map(x => piNorm(x.name))))).size;
+  const exRow = (pi, di, xi, x) => { const at = pi + ',' + di + ',' + xi;
+    return '<div class="card" style="padding:10px;margin:6px 0;"><div class="row" style="gap:6px;">' +
+      '<select class="in" style="width:auto;padding:6px;font-size:0.78rem;" onchange="PI.phases[' + pi + '].days[' + di + '].exercises[' + xi + '].section=this.value">' + Object.keys(PI_SEC).map(k => '<option value="' + k + '"' + (x.section === k ? ' selected' : '') + '>' + PI_SEC[k] + '</option>').join('') + '</select>' +
+      '<span class="grow"></span><span id="pib-' + pi + '-' + di + '-' + xi + '">' + piBadge(x.name) + '</span><button class="x-sm" aria-label="Remove" onclick="piDel(' + at + ')">✕</button></div>' +
+      '<input class="in" style="margin-top:6px;font-weight:700;" list="piLib" value="' + esc(x.name) + '" oninput="piSet(' + at + ',\'name\',this.value);$(\'pib-' + pi + '-' + di + '-' + xi + '\').innerHTML=piBadge(this.value)"/>' +
+      '<div class="row" style="gap:6px;margin-top:6px;">' +
+        '<label style="width:58px;"><span class="f" style="margin:0;font-size:0.66rem;">Sets</span><input class="in" type="number" min="1" max="20" value="' + x.sets + '" oninput="piSet(' + at + ',\'sets\',Math.max(1,+this.value||1))"/></label>' +
+        '<label class="grow"><span class="f" style="margin:0;font-size:0.66rem;">Reps</span><input class="in" value="' + esc(x.reps) + '" oninput="piSet(' + at + ',\'reps\',this.value)"/></label>' +
+        '<label style="width:70px;"><span class="f" style="margin:0;font-size:0.66rem;">Rest sec</span><input class="in" type="number" min="0" max="900" value="' + (x.rest_seconds ?? '') + '" oninput="piSet(' + at + ',\'rest_seconds\',this.value===\'\'?null:+this.value)"/></label>' +
+        '<label style="width:52px;"><span class="f" style="margin:0;font-size:0.66rem;">Label</span><input class="in" maxlength="8" value="' + esc(x.label || '') + '" placeholder="A1" oninput="piSet(' + at + ',\'label\',this.value)"/></label></div>' +
+      '<input class="in" style="margin-top:6px;font-size:0.8rem;" value="' + esc(x.notes || '') + '" placeholder="Notes for the client (optional)" oninput="piSet(' + at + ',\'notes\',this.value)"/></div>'; };
+  openSheet('<div class="eyebrow">✨ Review before saving</div><h2 style="margin-top:4px;">Check your program</h2>' +
+    '<p class="muted" style="font-size:0.8rem;">' + nEx + ' exercises' + (nNew ? ' · ' + nNew + ' new to your library' : ' · all already in your library') + '. Fix anything, then approve. It saves as a <b>template</b>: no client sees it until you assign it.</p>' +
+    (P.warnings && P.warnings.length ? '<div class="card warn-card" style="padding:10px 12px;"><b>⚠️ Double-check</b>' + P.warnings.map(w => '<div class="muted" style="font-size:0.78rem;margin-top:4px;">• ' + esc(w) + '</div>').join('') + '</div>' : '') +
+    '<label class="f" for="piName">Program name</label><input class="in" id="piName" maxlength="80" value="' + esc(P.name) + '" oninput="PI.name=this.value"/>' +
+    '<datalist id="piLib">' + EXERCISES.map(e => '<option value="' + esc(e.name) + '">').join('') + '</datalist>' +
+    P.phases.map((ph, pi) => '<div class="grp" style="margin-top:18px;">Phase ' + (pi + 1) + '</div><div class="row" style="gap:6px;"><input class="in grow" value="' + esc(ph.name) + '" oninput="PI.phases[' + pi + '].name=this.value"/><label style="width:80px;"><input class="in" type="number" min="1" max="52" value="' + ph.weeks + '" oninput="PI.phases[' + pi + '].weeks=Math.max(1,+this.value||1)"/></label><span class="muted" style="font-size:0.75rem;">weeks</span></div>' +
+      ph.days.map((d, di) => '<div class="card" style="margin-top:10px;background:transparent;"><div class="row"><input class="in grow" style="font-weight:800;" value="' + esc(d.title) + '" oninput="PI.phases[' + pi + '].days[' + di + '].title=this.value"/><button class="x-sm" aria-label="Remove day" onclick="piDelDay(' + pi + ',' + di + ')">✕</button></div>' +
+        d.exercises.map((x, xi) => exRow(pi, di, xi, x)).join('') +
+        '<button class="btn ghost small block" style="margin-top:6px;" onclick="piAdd(' + pi + ',' + di + ')">+ Add exercise</button></div>').join('')).join('') +
+    '<button class="btn block" style="margin-top:18px;" id="piSave" onclick="piSave(this)">✅ Approve & save as template</button>' +
+    '<button class="btn ghost block" style="margin-top:8px;" onclick="openImport(true)">Start over</button><div class="msg err" id="piMsg"></div>');
+}
+function piSet(pi, di, xi, k, v) { PI.phases[pi].days[di].exercises[xi][k] = v; }
+function piDel(pi, di, xi) { PI.phases[pi].days[di].exercises.splice(xi, 1); piReview(); }
+function piDelDay(pi, di) { if (!confirm('Remove this whole day?')) return; PI.phases[pi].days.splice(di, 1); if (!PI.phases[pi].days.length) PI.phases.splice(pi, 1); if (!PI.phases.length) return openImport(true); piReview(); }
+function piAdd(pi, di) { PI.phases[pi].days[di].exercises.push({ name: '', muscle_group: 'Full body', section: 'main', label: '', sets: 3, reps: '10-12', rest_seconds: null, tempo: '', notes: '', video_url: '' }); piReview(); }
+async function piSave(btn) {
+  const P = PI; P.phases.forEach(ph => ph.days.forEach(d => { d.exercises = d.exercises.filter(x => String(x.name).trim()); })); P.phases = P.phases.map(ph => ({ ...ph, days: ph.days.filter(d => d.exercises.length) })).filter(ph => ph.days.length);
+  if (!P.phases.length) { $('piMsg').textContent = 'Add at least one exercise.'; return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await loadLibrary();
+    const all = P.phases.flatMap(ph => ph.days.flatMap(d => d.exercises)), need = {};
+    all.forEach(x => { x.name = String(x.name).trim().slice(0, 80); if (!piMatch(x.name)) need[piNorm(x.name)] = need[piNorm(x.name)] || x; });
+    const rows = Object.values(need).map(x => ({ name: x.name, muscle_group: x.muscle_group || 'Full body', instructions: '', video_url: x.video_url || null }));
+    if (rows.length) { const added = await must(sb.from('exercises').insert(rows).select('*')); EXERCISES.push(...added); }
+    for (const x of all) { const e = piMatch(x.name); if (e && x.video_url && !e.video_url) { await sb.from('exercises').update({ video_url: x.video_url }).eq('id', e.id); e.video_url = x.video_url; } }   // only fills an empty video — never replaces yours
+    const dpw = Math.max(1, Math.min(7, Math.max(...P.phases.map(ph => ph.days.length))));
+    const pr = await must(sb.from('programs').insert({ name: String(P.name || 'Imported program').trim().slice(0, 80), days_per_week: dpw, is_template: true, notes: String(P.notes || '').slice(0, 1000) }).select('id').single());
+    for (let i = 0; i < P.phases.length; i++) {
+      const ph = P.phases[i], phr = await must(sb.from('program_phases').insert({ program_id: pr.id, phase_number: i + 1, name: ph.name || 'Phase ' + (i + 1), weeks: ph.weeks || 4 }).select('id').single());
+      for (let j = 0; j < ph.days.length; j++) {
+        const d = ph.days[j], dr = await must(sb.from('program_days').insert({ program_id: pr.id, phase_id: phr.id, day_number: j + 1, title: d.title || 'Day ' + (j + 1), kind: 'strength' }).select('id').single());
+        await must(sb.from('program_exercises').insert(d.exercises.map((x, k) => ({ program_id: pr.id, program_day_id: dr.id, exercise_id: piMatch(x.name).id, sort_order: k, sets: x.sets || 3, reps: String(x.reps || '10-12'), tempo: x.tempo || '', rest_seconds: x.rest_seconds ?? null, notes: x.notes || '', section: x.section || 'main', label: x.label || '' }))));
+      }
+    }
+    PI = null; PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' };
+    if (TAB === 'programs') renderPrograms();
+    openSheet('<div style="text-align:center;padding:10px 0 4px;"><div style="font-size:2.6rem;">✅</div><h2 style="margin-top:6px;">Saved as a template</h2><p class="muted" style="font-size:0.82rem;">Nothing was sent to any client.' + (rows.length ? ' ' + rows.length + ' new exercise' + (rows.length > 1 ? 's were' : ' was') + ' added to your library (add demo videos anytime).' : '') + '</p></div>' +
+      '<button class="btn block" style="margin-top:12px;" onclick="openAssign(' + pr.id + ')">Assign to a client</button><button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet();openProgramEditor(' + pr.id + ')">Open & fine-tune</button><button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet()">Done</button>');
+  } catch (err) { btn.disabled = false; btn.textContent = '✅ Approve & save as template'; $('piMsg').textContent = friendlyErr(err); }
 }
 
 /* ════════════════════ PROGRAM EDITOR (coach) ════════════════════ */
@@ -2966,6 +3222,7 @@ function openGoals(cid, fromFood) {
     (fromFood ? '' : '<label class="f" for="glSteps">Steps per day</label><input class="in" id="glSteps" type="number" min="0" max="50000" step="500" value="' + (c.step_goal ?? 8000) + '"/>' +
     '<label class="f" for="glWater">Water per day (oz)</label><input class="in" id="glWater" type="number" min="0" max="300" step="8" value="' + (c.water_goal_oz ?? 80) + '"/>' +
     (self ? '' : '<p class="muted" style="font-size:0.75rem;margin-top:6px;">Tip: a common starting point is half their body weight (lb) in ounces.</p>') +
+    (!self && hasCol(c, 'level') ? '<label class="f" for="glLv">Level (which demo videos they see)</label><select class="in" id="glLv">' + LEVELS.map(([v, l]) => '<option value="' + v + '"' + ((c.level || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' : '') +
     (!self && hasCol(c, 'checkin_days') ? '<label class="f" for="glCi">Check-in schedule</label><select class="in" id="glCi">' + CI_OPTS.map(([d, l]) => '<option value="' + d + '"' + (ciEvery(c) === d ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><p class="muted" style="font-size:0.75rem;margin-top:6px;">Weekly check-ins keep clients most accountable. It shows on their to-do list when it\'s due.</p>' : '')) +
     '<div class="grp" style="margin-top:18px;">Daily food budget</div><p class="muted" style="font-size:0.75rem;">' + (self ? 'Your coach turned on editing for you. Big changes? Run them by ' + esc(COACH_NAME) + ' first.' : 'Leave blank for clients who shouldn\'t see numbers to hit — they\'ll just see what they ate.') + '</p>' +
     nums([['glCal', 'Calories', c.calorie_goal], ['glP', 'Protein g', c.protein_goal_g], ['glC', 'Carbs g', c.carbs_goal_g], ['glF', 'Fat g', c.fat_goal_g]]) +
@@ -2979,6 +3236,7 @@ function openGoals(cid, fromFood) {
     if ($('glSteps')) { row.step_goal = +$('glSteps').value || 0; row.water_goal_oz = +$('glWater').value || 0; }
     if (micro) Object.assign(row, { fiber_goal_g: opt('glFi'), sugar_goal_g: opt('glSu'), sodium_goal_mg: opt('glNa') });
     if ($('glCi')) row.checkin_days = +$('glCi').value;
+    if ($('glLv')) row.level = $('glLv').value || null;
     if ($('glSelf')) row.goals_self_edit = $('glSelf').checked;
     try { await must(sb.from('profiles').update(row).eq('id', cid)); Object.assign(c, row); if (FOOD_FOR && FOOD_FOR.id === cid) Object.assign(FOOD_FOR, row); closeSheet(); toast('Goals saved ✓');
       if (TAB === 'food' || fromFood) paintFood(); else if (HUB_ID === cid) openClientHub(cid); }
@@ -3040,11 +3298,12 @@ function scale(key, label, lo, hi) {
     [1, 2, 3, 4, 5].map(n => '<button type="button" class="pk' + (REC[key] === n ? ' on' : '') + '" data-v="' + n + '">' + n + '</button>').join('') + '</div></div>';
 }
 function paintRecForm() {
-  $('recBox').innerHTML = '<div class="card"><b>Today\'s check-in</b>' + (REC.id ? ' <span class="chip on">Saved</span>' : '') +
+  const sum = REC.id ? '<div class="muted" style="font-size:0.8rem;margin-top:4px;">' + [REC.sleep_hours != null ? '😴 ' + REC.sleep_hours + 'h sleep' : '', REC.energy ? '⚡ energy ' + REC.energy + '/5' : '', REC.soreness ? '💢 soreness ' + REC.soreness + '/5' : '', REC.stress ? '🧠 stress ' + REC.stress + '/5' : '', REC.ate ? ATE[REC.ate] : ''].filter(Boolean).join(' · ') + '</div>' : '<div class="muted" style="font-size:0.8rem;margin-top:4px;">You\'ll get a quick pop-up before your workout. Rest day? Check in here.</div>';
+  $('recBox').innerHTML = '<details class="card"' + (REC.id ? '' : '') + '><summary style="cursor:pointer;"><b>Today\'s check-in</b>' + (REC.id ? ' <span class="chip on">Done ✓</span>' : '') + sum + '</summary>' +
     '<label class="f" for="recSleep">Hours of sleep last night</label><input class="in" id="recSleep" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="' + (REC.sleep_hours ?? '') + '"/>' +
     scale('soreness', 'Soreness', '1 none', '5 very sore') + scale('energy', 'Energy', '1 drained', '5 great') + scale('stress', 'Stress', '1 calm', '5 very stressed') +
     '<label class="f" for="recNotes">Anything your coach should know?</label><input class="in" id="recNotes" maxlength="300" value="' + esc(REC.notes || '') + '"/>' +
-    '<button class="btn block" style="margin-top:14px;" id="recBtn" onclick="saveRecovery()">Save check-in</button></div>';
+    '<button class="btn block" style="margin-top:14px;" id="recBtn" onclick="saveRecovery()">Save check-in</button></details>';
   ['soreness', 'energy', 'stress'].forEach(k => pickGroup('sc_' + k));
 }
 async function saveRecovery() {
@@ -3102,7 +3361,7 @@ function wcBlock(list, sec) {
     '<button class="btn ghost small" onclick="guideSection(\'' + sec + '\')">▶ Guide me</button></div>' +
     list.map(x => { const e = x.exercises || { name: '(removed)' };
       return '<label class="wc' + (st[x.id] ? ' done' : '') + '"><input type="checkbox"' + (st[x.id] ? ' checked' : '') + ' onchange="wcToggle(' + x.id + ', this)"/><span class="grow"><b>' + esc(e.name) + '</b><span class="muted"> · ' + (x.sets > 1 ? x.sets + ' × ' : '') + esc(x.reps) + '</span>' +
-        (x.notes ? '<br><span class="muted">' + esc(x.notes) + '</span>' : '') + '</span><a class="vid" href="' + esc(e.video_url || ytSearch(e.name)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶</a></label>'; }).join('') + '</div>';
+        (x.notes ? '<br><span class="muted">' + esc(x.notes) + '</span>' : '') + '</span><a class="vid" href="' + esc(exVideo(e)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶</a></label>'; }).join('') + '</div>';
 }
 
 /* ════════════════════ CHALLENGES (client goals: day / week / month / year) + rewards ════════════════════ */
@@ -3445,7 +3704,7 @@ async function renderProgress(clientId, name, back) {
   if (checkins === null) html += '<div class="card soon"><p class="muted">Check-ins need one setup step (latest database script).</p></div>';
   else {
     html += '<div class="card"><div class="row"><b class="grow">📏 ' + ciName(PG.prof) + ' check-in</b>' + (isMe ? '<button class="btn small" onclick="openCheckin()">+ New</button>' : '') + '</div>' +
-      '<p class="muted" style="font-size:0.78rem;margin-top:4px;">' + (lastCi ? 'Last: ' + esc(fmtDate(lastCi.log_date)) + (due ? ' · <b style="color:var(--orange)">due now</b>' : ' · next around ' + esc(fmtDate(addDays(lastCi.log_date, ciN)))) : 'Do your first one to set your baseline.') + ' Same morning, after the bathroom, before eating.</p></div>';
+      '<p class="muted" style="font-size:0.78rem;margin-top:4px;">' + (lastCi ? 'Last: ' + esc(fmtDate(lastCi.log_date)) + (due ? ' · <b style="color: var(--acc-text)">due now</b>' : ' · next around ' + esc(fmtDate(addDays(lastCi.log_date, ciN)))) : 'Do your first one to set your baseline.') + ' Same morning, after the bathroom, before eating.</p></div>';
     if (checkins.length) {
       const pts = k => checkins.filter(c => c[k] != null).map(c => ({ x: c.log_date, y: +c[k] }));
       if (isMe) html += '<details class="card body-stats"><summary><b class="grow">🔒 My body stats</b><span class="muted">Tap to view ›</span></summary><p class="muted" style="font-size:0.74rem;margin:6px 0 2px;">Private — only you and your coach. Numbers go up and down; how you feel and perform matters most.</p>';
@@ -3688,7 +3947,8 @@ async function paintHomeAlerts() {
 
 /* ════════════════════ CLIENT · WORKOUT ════════════════════ */
 let WK = null;   // { day, date, log, prev }
-async function openWorkout(dayId, date) {
+async function openWorkout(dayId, date, checked) {
+  if (!checked && !date && ME.role === 'client' && !VIEW_AS && await needPreCheck()) return preCheck(dayId);
   if (!HIITS.length) await loadLibrary();
   const day = MYP.days.find(d => d.id === dayId);
   WK = { day, date: date || todayStr(), log: null, sets: [], prev: {} };
@@ -3728,7 +3988,7 @@ function paintWorkout() {
   } else {
     body = ex.map((x, i) => {
       const e = x.exercises || { name: '(exercise removed)' }, mine = WK.sets.filter(s => s.program_exercise_id === x.id), prev = WK.prev[x.id];
-      const name = effName(x), swapped = name !== e.name, vid = swapped ? ytSearch(name) : (e.video_url || ytSearch(e.name));
+      const name = effName(x), swapped = name !== e.name, vid = swapped ? ytSearch(name) : exVideo(e);
       const first = mine[0] || {};
       let rows = '';
       for (let s = 1; s <= x.sets; s++) {
@@ -3753,11 +4013,12 @@ function paintWorkout() {
     const fin = f ? '<div class="card fin"><div class="row"><b class="grow">🔥 Finisher · ' + esc(f.name) + '</b><a class="vid" href="' + ytSearch(f.name) + '" target="_blank" rel="noopener">▶</a></div><div class="muted" style="margin:4px 0 10px;">' + f.rounds + ' rounds · ' + f.on + 's work / ' + f.off + 's rest. Short on time or energy? It\'s okay to skip it.</div>' +
       '<button class="btn block" onclick="startIntervals(' + f.rounds + ',' + f.on + ',' + f.off + ',[&quot;' + esc(f.name).replace(/&quot;/g, '') + '&quot;])">▶ Start finisher timer</button></div>' : '';
     body = (anyAlt ? '<button class="home-toggle' + (home ? ' on' : '') + '" onclick="toggleHomeMode()"><span>🏠</span><span class="grow"><b>Training at home today?</b><small>' + (home ? 'On — showing at-home versions' : 'Tap to switch to at-home versions') + '</small></span><i>' + (home ? 'ON' : 'OFF') + '</i></button>' : '') +
-      wcBlock(allEx.filter(x => secOf(x) === 'warmup'), 'warmup') + (ex.length ? '<div class="day-h" style="color:var(--orange);margin:14px 0 8px;">🏋️ Workout</div>' : '') + body + fin + wcBlock(allEx.filter(x => secOf(x) === 'cooldown'), 'cooldown');
+      wcBlock(allEx.filter(x => secOf(x) === 'warmup'), 'warmup') + (ex.length ? '<div class="day-h" style="color: var(--acc-text);margin:14px 0 8px;">🏋️ Workout</div>' : '') + body + fin + wcBlock(allEx.filter(x => secOf(x) === 'cooldown'), 'cooldown');
   }
   $('screen').innerHTML = '<button class="btn ghost small" onclick="backToProgram()" style="margin-bottom:10px;">← Program</button>' +
     (LOG_FOR ? '<div class="log-for">🏋️ Logging for <b>' + esc(LOG_FOR_NAME) + '</b></div>' : '') +
     '<div class="eyebrow">' + esc(ph ? ph.name : '') + '</div><h1>' + esc(dayLabel(d)) + '</h1>' +
+    (PRE_TIP && !LOG_FOR && WK.date === todayStr() ? '<div class="card" style="padding:10px 12px;font-size:0.85rem;">' + PRE_TIP + '</div>' : '') +
     '<div class="row" style="margin-bottom:12px;"><label class="muted" for="wkDate" style="font-size:0.75rem;">Logging for</label><input class="in grow" id="wkDate" type="date" max="' + todayStr() + '" value="' + WK.date + '" onchange="openWorkout(' + d.id + ', this.value)" style="min-height:40px;padding:6px 10px;"/></div>' +
     body +
     '<label class="f" for="wkNotes" style="margin-top:16px;">📝 How did it go? (your coach sees this)</label><textarea class="in" id="wkNotes" rows="2" maxlength="600" placeholder="Energy, what felt hard, anything that hurt…" onchange="workoutNotes(this.value.trim())">' + esc((WK.log && WK.log.notes) || '') + '</textarea>' +
@@ -3809,7 +4070,7 @@ async function toggleDayCompleted() {
     await must(sb.from('workout_logs').update({ day_completed: val, completed_at: val ? new Date().toISOString() : null }).eq('id', log.id));
     log.day_completed = val;
     if (val) { MYP.recent.push({ program_day_id: WK.day.id, log_date: WK.date, day_completed: true }); audioDing('done'); endWorkoutMode(); toast(LOG_FOR ? 'Session saved to ' + LOG_FOR_NAME + '\'s history ✓' : 'Day completed 💪 Your coach has been notified.');
-      if (LOG_FOR) offerUseSession(LOG_FOR, LOG_FOR_NAME); else checkMilestone(); }
+      if (LOG_FOR) offerUseSession(LOG_FOR, LOG_FOR_NAME); else { checkMilestone(); sb.functions.invoke('push', { body: { action: 'workout', log_id: log.id, day: dayLabel(WK.day) } }).catch(() => {}); } }
     else MYP.recent = MYP.recent.filter(r => !(r.program_day_id === WK.day.id && r.log_date === WK.date));
     paintWorkout();
   } catch (e) { toast(friendlyErr(e)); b.disabled = false; }
@@ -3955,7 +4216,7 @@ function stopSet(quiet) { if (TEMPO) clearInterval(TEMPO.iv); TEMPO = null; if (
 
 /* ════════════════════ ACCOUNT (both) ════════════════════ */
 function renderAccount() {
-  setTimeout(paintPushCard, 0);
+  setTimeout(paintPushCard, 0); setTimeout(paintHealthCard, 0);
   if (VIEW_AS) { $('screen').innerHTML = '<div class="eyebrow">Me</div><h1>Their settings</h1><div class="card soon"><p class="muted">This is where <b>' + esc(VIEW_AS.full_name || 'they') + '</b> pick their app color, language and password. Hidden in preview so nothing changes on their account.</p></div>'; return; }
   $('screen').innerHTML = '<div class="eyebrow">Account</div><h1>' + esc(ME.full_name || 'Your account') + '</h1>' +
     '<div class="card"><label class="f" style="margin-top:0;">Email</label><div style="font-weight:600;word-break:break-all;">' + esc(ME.email) + '</div>' +
@@ -3967,6 +4228,7 @@ function renderAccount() {
     '<p class="muted" style="font-size:0.75rem;margin-top:6px;">At least 8 characters.</p>' +
     '<button class="btn block" style="margin-top:12px;">Change password</button><div class="msg" id="pwMsg"></div></form></div>' +
     '<div class="card" id="pushRow"><b>🔔 Alerts on this phone</b></div>' +
+    (ME.role === 'client' && !VIEW_AS ? '<div class="card" id="healthRow"><b>❤️ Apple Health steps</b></div>' : '') +
     '<div class="card" id="themeRow"><b>🌗 Light or dark</b><p class="muted" style="font-size:0.78rem;margin:2px 0 10px;">Only changes your screen. Auto follows your phone.</p><div class="seg">' +
       [['dark', '🌙 Dark'], ['light', '☀️ Light'], ['auto', '📱 Auto']].map(([k, l]) => '<button type="button" class="' + (myTheme() === k ? 'on' : '') + '" onclick="pickTheme(\'' + k + '\')">' + l + '</button>').join('') + '</div></div>' +
     '<div class="card" id="colorRow"><b>🎨 App color</b><p class="muted" style="font-size:0.78rem;margin:2px 0 10px;">Pick the color you like. Only changes your screen.</p><div class="row" style="flex-wrap:wrap;gap:10px;">' +
