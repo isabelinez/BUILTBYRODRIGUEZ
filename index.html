@@ -209,6 +209,10 @@ nav.tabs button:nth-last-child(n+7), nav.tabs button:nth-last-child(n+7) ~ butto
 .snap div { background: var(--dark); border-radius: 10px; padding: 8px 4px; text-align: center; }
 .snap b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.35rem; line-height: 1.1; }
 .snap span { font-size: 0.56rem; color: var(--grey); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; display: block; }
+.mom-card { border-color: rgba(var(--orange-rgb),0.45); background: linear-gradient(135deg, rgba(var(--orange-rgb),0.10), var(--card)); }
+.mom-warn { display: block; width: 100%; margin-top: 10px; background: none; border: 1px solid rgba(248,113,113,0.5); color: #f87171; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+.pc-sign { border: 1px solid var(--line); background: var(--card); color: var(--white); border-radius: 999px; padding: 8px 12px; font-size: 0.8rem; margin: 4px 4px 0 0; cursor: pointer; }
+.pc-sign.on { background: #f87171; border-color: #f87171; color: #fff; } .pc-sign.none.on { background: var(--green); border-color: var(--green); }
 .sub-back { display: block; margin: 8px 16px -4px; background: none; border: 0; color: var(--acc-text); font-weight: 700; font-size: 0.95rem; padding: 6px 0; cursor: pointer; }
 .sub-back.hidden { display: none; }
 .me-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
@@ -846,15 +850,22 @@ function preCheck(dayId) {
     row('soreness', '💢 Soreness', [[1, 'None'], [2, 'A bit'], [3, 'Some'], [4, 'Sore'], [5, 'Very']]) +
     row('stress', '🧠 Stress', [[1, '😌'], [2, '🙂'], [3, '😐'], [4, '😣'], [5, '🤯']]) +
     '<div style="margin-top:14px;"><b style="font-size:0.9rem;">🥑 Did you eat today?</b><div class="pick" id="pc_ate" style="margin-top:6px;">' + Object.keys(ATE).map(k => '<button type="button" class="pk" data-v="' + k + '" style="flex:1;padding:10px 0;font-size:0.85rem;">' + ATE[k] + '</button>').join('') + '</div></div>' +
+    (momOf(ME) ? '<div style="margin-top:16px;"><b style="font-size:0.9rem;">⚠️ Any of these today?</b><div id="pc_signs" style="margin-top:4px;">' + MOM_SIGNS[momOf(ME).stage].map((x, i) => '<button type="button" class="pc-sign" data-i="' + i + '">' + esc(x) + '</button>').join('') + '<button type="button" class="pc-sign none" data-i="none">✅ None of these</button></div></div>' : '') +
     '<label class="f" for="pcNote">Anything hurting or off today? (optional)</label><input class="in" id="pcNote" maxlength="300" placeholder="e.g. left knee feels tight"/>' +
     '<button class="btn block" style="margin-top:16px;" id="pcGo">Start my workout 💪</button><button class="btn ghost block" style="margin-top:8px;" id="pcSkip">Skip today</button>');
   ['sleep', 'energy', 'soreness', 'stress', 'ate'].forEach(k => pickGroup('pc_' + k));
+  if ($('pc_signs')) $('pc_signs').querySelectorAll('.pc-sign').forEach(b => b.onclick = () => {
+    const none = b.dataset.i === 'none'; if (none) $('pc_signs').querySelectorAll('.pc-sign').forEach(x => x.classList.toggle('on', x === b && !b.classList.contains('on')));
+    else { $('pc_signs').querySelector('.none').classList.remove('on'); b.classList.toggle('on'); } });
   const go2 = () => { closeSheet(); openWorkout(dayId, null, true); };
   $('pcSkip').onclick = () => { try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {} PRE_TIP = ''; go2(); };
   $('pcGo').onclick = async () => {
     const v = k => $('pc_' + k).dataset.v ? +$('pc_' + k).dataset.v : null, b = $('pcGo');
     const row = { client_id: ME.id, log_date: todayStr(), sleep_hours: v('sleep'), energy: v('energy'), soreness: v('soreness'), stress: v('stress'), notes: $('pcNote').value.trim(), updated_at: new Date().toISOString() };
-    const ate = $('pc_ate').dataset.v || null;
+    const ate = $('pc_ate').dataset.v || null, mm = momOf(ME);
+    const signs = $('pc_signs') ? [...$('pc_signs').querySelectorAll('.pc-sign.on:not(.none)')].map(x => MOM_SIGNS[mm.stage][+x.dataset.i]) : [];
+    if ($('pc_signs') && !signs.length && !$('pc_signs').querySelector('.none.on')) { toast('Tap any that apply, or "None of these"'); return; }
+    if (signs.length) { momStop(row, signs, ate, dayId); return; }
     if (row.sleep_hours == null && row.energy == null && row.soreness == null && row.stress == null && !row.notes && !ate) { toast('Tap an answer, or tap Skip today'); return; }
     b.disabled = true; b.textContent = 'Saving…';
     let r = await sb.from('recovery_logs').upsert(ate ? { ...row, ate } : row, { onConflict: 'client_id,log_date' });
@@ -868,6 +879,211 @@ function preCheck(dayId) {
   };
 }
 
+
+/* ════════════════════ 🤰 PREGNANCY & POSTPARTUM MODE (coach turns it on per client) ════════════════════
+   Content follows ACOG Committee Opinion 804 (exercise in pregnancy & postpartum), NHS postnatal return-to-exercise
+   guidance, Dietary Reference Intakes (+340 / +452 kcal in trimesters 2 / 3) and CDC (+330–400 kcal breastfeeding).
+   It supports — never replaces — the client's doctor or midwife. */
+const MOM_SIGNS = {
+  pregnant: ['Vaginal bleeding', 'Regular, painful contractions', 'Fluid leaking', 'Short of breath before starting', 'Dizzy or faint', 'Headache', 'Chest pain', 'Calf pain or swelling', 'Weak muscles / off balance', 'Baby moving less than usual'],
+  postpartum: ['Bleeding got heavier or bright red again', 'Pain at the scar, stitches or pelvis', 'Heaviness or dragging in the pelvis', 'Leaking urine or stool', 'Chest pain or short of breath', 'Calf pain or swelling', 'Fever, or a red / hot wound', 'Dizzy or faint']
+};
+function momOf(p) {
+  if (!p || !p.mom_stage) return null;
+  const t = new Date(todayStr() + 'T12:00:00');
+  if (p.mom_stage === 'pregnant') {
+    if (!p.due_date) return { stage: 'pregnant', label: '🤰 Pregnant', short: '🤰', tri: 0, week: 0 };
+    const days = Math.round((new Date(p.due_date + 'T12:00:00') - t) / 864e5), week = Math.max(1, Math.min(42, Math.floor((280 - days) / 7)));
+    const tri = week < 14 ? 1 : week < 28 ? 2 : 3;
+    return { stage: 'pregnant', week, tri, label: '🤰 Week ' + week + ' · ' + ['', '1st', '2nd', '3rd'][tri] + ' trimester', short: '🤰 ' + week + ' wks' };
+  }
+  const wk = p.birth_date ? Math.max(0, Math.floor((t - new Date(p.birth_date + 'T12:00:00')) / (7 * 864e5))) : null;
+  return { stage: 'postpartum', week: wk, cleared: !!p.cleared_on, label: '👶 ' + (wk == null ? 'Postpartum' : wk + ' week' + (wk === 1 ? '' : 's') + ' postpartum'), short: '👶 ' + (wk == null ? 'PP' : wk + ' wks PP') };
+}
+function momTip(m, p) {
+  if (m.stage === 'pregnant') return [
+    '',
+    'Tired or queasy? Shorter, easier sessions still count. Sip water and keep snacks handy.',
+    'From here on, swap moves that lie flat on your back for incline, seated or side-lying versions.',
+    'Your balance is changing: hold something for single-leg moves, shorten the range, and go by feel.'][m.tri] || 'Move most days, at a pace where you can still talk.';
+  if (!m.cleared && (m.week == null || m.week < 6)) return 'Right now rest IS training: 360° breathing, gentle pelvic floor squeezes and short walks. Your full plan starts after your provider\'s OK.';
+  if (m.week != null && m.week < 12) return 'Build slowly: light strength, longer walks, low-impact cardio like the bike. Stop with leaking, heaviness or pain.';
+  return 'Running or jumping only once you can walk 30 min, hop and jog on the spot with no leaking, heaviness or pain. A pelvic floor physio check is gold.' + (p && p.delivery === 'csection' ? ' Keep caring for your scar.' : '');
+}
+function momBanner(p) {
+  const m = momOf(p); if (!m) return '';
+  return '<div class="card mom-card"><div class="row"><b class="grow" style="font-size:1.05rem;">' + m.label + '</b><button class="btn ghost small" onclick="openMomGuide()">My guide</button></div>' +
+    '<p style="font-size:0.85rem;margin:6px 0 0;">' + esc(momTip(m, p)) + '</p>' +
+    (m.stage === 'postpartum' && !m.cleared ? '<p class="muted" style="font-size:0.74rem;margin-top:6px;">⏳ Waiting on your doctor or midwife\'s OK to exercise (usually around 6 weeks). Tell ' + esc(COACH_NAME) + ' when you get it.</p>' : '') +
+    '<button class="mom-warn" onclick="openMomSigns()">⚠️ When to stop and call your provider</button></div>';
+}
+function openMomSigns() {
+  const p = VIEW_AS || ME, m = momOf(p) || { stage: 'pregnant' };
+  openSheet('<div class="eyebrow" style="color:var(--red)">⚠️ Your safety comes first</div><h2 style="margin-top:4px;">Stop exercising and call your doctor or midwife if you notice:</h2>' +
+    '<ul style="margin:10px 0 0 18px;line-height:1.7;">' + MOM_SIGNS[m.stage].map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' +
+    '<p style="margin-top:12px;font-weight:700;">If it feels severe or like an emergency, call 911.</p><p class="muted" style="font-size:0.78rem;">This app supports your care. It never replaces your doctor or midwife.</p>');
+}
+const MOM_GUIDE = {
+  pregnant: [
+    ['🏋️ Training', '- Aim to move most days. Strength 2–3× a week is great if your provider says it\'s OK.\n- Use the **talk test**: you should be able to hold a conversation.\n- After the first trimester, avoid lying flat on your back for long: use an incline bench, seated or side-lying moves.\n- Exhale on the effort and avoid holding your breath while lifting.\n- Skip contact sports, moves with a fall risk, and hot yoga / hot Pilates.'],
+    ['🏃 Cardio & steps', '- Build toward **150 minutes a week** of moderate activity (for example 30 min × 5 days).\n- Walking, the bike, swimming and the elliptical are great choices.\n- Don\'t overheat: train somewhere cool and keep water close.'],
+    ['🧘 Mobility & recovery', '- Hips, upper back and calves love daily gentle mobility.\n- Sleep on your side with a pillow between your knees.\n- Tired days are real: an easy walk still counts.'],
+    ['🥗 Nutrition', '- **1st trimester:** no extra calories needed.\n- **2nd trimester:** about **+340 calories** a day. **3rd trimester:** about **+450** a day.\n- Protein at every meal (at least **71 g a day**), plus plenty of water.\n- Keep caffeine under **200 mg a day** (about one 12-oz coffee). No alcohol.\n- Skip raw or undercooked meat, fish and eggs, unpasteurized cheese, and high-mercury fish.\n- Your coach sets your exact targets. Check big changes with your provider.']
+  ],
+  postpartum: [
+    ['🏋️ Training', '- **Weeks 0–6:** 360° breathing, gentle pelvic floor squeezes, heel slides, bridges, clamshells and short walks.\n- **After your provider\'s OK (often around 6 weeks):** light strength. Start with loads about the weight of a car seat.\n- **Running, jumping or HIIT:** usually not before **12 weeks**, and only when a 30-min walk, hops and jogging on the spot cause no leaking, heaviness or pain.\n- C-section: no heavy lifting until you\'re cleared. Gentle scar care once it has healed.'],
+    ['🏃 Cardio & steps', '- Start with short walks and build a little each week.\n- Low-impact first: walking, the bike, the elliptical.\n- Goal over time: **150 minutes a week** of moderate activity.'],
+    ['🧘 Mobility & recovery', '- Sleep when you can. Recovery is part of the plan.\n- Watch for doming or coning down the middle of your belly during core moves: make the move easier if you see it.\n- A pelvic floor physio check is one of the best things you can do.'],
+    ['🥗 Nutrition', '- Breastfeeding? About **+330–400 calories** a day and lots of water.\n- Protein and fiber at every meal help energy and recovery.\n- Go slow with weight loss: about 1 lb a week is plenty while breastfeeding.\n- Your coach sets your exact targets.']
+  ]
+};
+function openMomGuide() {
+  const p = VIEW_AS || ME, m = momOf(p); if (!m) return;
+  openSheet('<div class="eyebrow">' + esc(m.label) + '</div><h2 style="margin-top:4px;">Your ' + (m.stage === 'pregnant' ? 'pregnancy' : 'postpartum') + ' guide</h2>' +
+    '<p class="muted" style="font-size:0.8rem;">From ' + esc(COACH_NAME) + '. It supports, never replaces, your doctor or midwife.</p>' +
+    MOM_GUIDE[m.stage].map(([t, b]) => '<div class="card guide"><div class="day-h" style="margin-bottom:6px;">' + t + '</div><div class="md">' + mdText(b) + '</div></div>').join('') +
+    '<button class="btn ghost block" style="margin-top:10px;" onclick="openMomSigns()">⚠️ When to stop and call your provider</button>');
+}
+function momFoodCard(p) {
+  const m = momOf(p); if (!m || $('momFood')) return '';
+  const line = m.stage === 'pregnant' ? (m.tri === 3 ? 'Third trimester: about +450 calories a day.' : m.tri === 2 ? 'Second trimester: about +340 calories a day.' : 'First trimester: no extra calories needed yet.') + ' Protein at every meal, caffeine under 200 mg.'
+    : (p.breastfeeding ? 'Breastfeeding: about +330–400 calories a day and lots of water.' : 'Protein and fiber at every meal help your energy and recovery.');
+  return '<div class="card mom-card" id="momFood" style="padding:10px 12px;"><b>' + m.short + ' Nutrition</b><div class="muted" style="font-size:0.8rem;margin-top:2px;">' + esc(line) + ' Your coach sets your exact targets.</div></div>';
+}
+/* coach: turn it on for one client */
+function openMom(cid) {
+  const c = CLIENTS.find(x => x.id === cid); if (!c) return;
+  if (!hasCol(c, 'mom_stage')) { toast('Pregnancy & postpartum needs the latest database update.'); return; }
+  const v = k => c[k] == null ? '' : c[k];
+  openSheet('<div class="eyebrow">🤰 Pregnancy & postpartum</div><h2 style="margin-top:4px;">' + esc(c.full_name || c.email) + '</h2>' +
+    '<p class="muted" style="font-size:0.78rem;">Only for clients who need it. Turning it on adds a safety check before every workout, a weekly guide, stage tips and warning signs. Private to you and them.</p>' +
+    '<label class="f" for="mmS">Stage</label><select class="in" id="mmS"><option value="">Off</option><option value="pregnant"' + (c.mom_stage === 'pregnant' ? ' selected' : '') + '>🤰 Pregnant</option><option value="postpartum"' + (c.mom_stage === 'postpartum' ? ' selected' : '') + '>👶 Postpartum</option></select>' +
+    '<div id="mmP"><label class="f" for="mmDue">Due date</label><input class="in" id="mmDue" type="date" value="' + v('due_date') + '"/></div>' +
+    '<div id="mmPP"><label class="f" for="mmBirth">Baby\'s birthday</label><input class="in" id="mmBirth" type="date" max="' + todayStr() + '" value="' + v('birth_date') + '"/>' +
+      '<label class="f" for="mmDel">Delivery</label><select class="in" id="mmDel"><option value="">—</option><option value="vaginal"' + (c.delivery === 'vaginal' ? ' selected' : '') + '>Vaginal</option><option value="csection"' + (c.delivery === 'csection' ? ' selected' : '') + '>C-section</option></select>' +
+      '<label class="f" for="mmClr">Cleared to exercise by their provider on</label><input class="in" id="mmClr" type="date" max="' + todayStr() + '" value="' + v('cleared_on') + '"/><p class="muted" style="font-size:0.72rem;margin-top:4px;">Leave blank until they tell you they\'re cleared.</p>' +
+      '<label class="wc" style="margin-top:10px;"><input type="checkbox" id="mmBf"' + (c.breastfeeding ? ' checked' : '') + '/><span class="grow"><b>Breastfeeding</b></span></label></div>' +
+    '<div class="card" style="margin-top:12px;padding:10px 12px;"><b style="font-size:0.85rem;">💡 Food targets</b><div class="muted" style="font-size:0.76rem;" id="mmFood"></div></div>' +
+    '<button class="btn block" style="margin-top:14px;" id="mmSave">Save</button><div class="msg err" id="mmMsg"></div>');
+  const sync = () => { const s = $('mmS').value; $('mmP').style.display = s === 'pregnant' ? '' : 'none'; $('mmPP').style.display = s === 'postpartum' ? '' : 'none';
+    const m = momOf({ mom_stage: s, due_date: $('mmDue').value, birth_date: $('mmBirth').value, cleared_on: $('mmClr').value });
+    $('mmFood').textContent = !m ? 'Turn it on to see suggestions.' : m.stage === 'pregnant' ? (m.tri === 3 ? '3rd trimester: about +450 kcal/day on their usual calories. ' : m.tri === 2 ? '2nd trimester: about +340 kcal/day on their usual calories. ' : '1st trimester: no extra calories. ') + 'Protein at least 71 g/day. Set it in Goals & targets.'
+      : ($('mmBf').checked ? 'Breastfeeding: about +330–400 kcal/day. ' : '') + 'No aggressive cuts postpartum. Set it in Goals & targets.'; };
+  ['mmS', 'mmDue', 'mmBirth', 'mmClr', 'mmBf'].forEach(id => $(id).addEventListener('change', sync)); sync();
+  $('mmSave').onclick = async () => {
+    const s = $('mmS').value || null, d = id => $(id).value || null;
+    const row = { mom_stage: s, due_date: s === 'pregnant' ? d('mmDue') : null, birth_date: s === 'postpartum' ? d('mmBirth') : null, delivery: s === 'postpartum' ? d('mmDel') : null, cleared_on: s === 'postpartum' ? d('mmClr') : null, breastfeeding: s === 'postpartum' && $('mmBf').checked };
+    if (s === 'pregnant' && !row.due_date) { $('mmMsg').textContent = 'Add the due date so the app can show the right week.'; return; }
+    try { await must(sb.from('profiles').update(row).eq('id', cid)); Object.assign(c, row); closeSheet(); toast(s ? 'Saved ✓ ' + momOf(c).short : 'Turned off'); openClientHub(cid); }
+    catch (e) { $('mmMsg').textContent = friendlyErr(e); }
+  };
+}
+/* starter pack: exercises, mobility routines and 3 templates (add-only, skips anything already there) */
+const MOM_EX = [
+  ['360 Breathing', 'Core', 'Sit tall or lie on your side. Breathe in so your ribs and belly widen all the way around, then breathe out slowly and let everything gently draw in.'],
+  ['Pelvic Floor Contractions', 'Core', 'Breathe out and gently lift and squeeze as if stopping the flow of urine. Hold 3–5 seconds, then fully relax for the same time.'],
+  ['Heel Slides', 'Core', 'Lying down with knees bent, breathe out and slowly slide one heel away, then back. Keep your lower back relaxed.'],
+  ['Side-Lying Clamshell', 'Glutes', 'Lie on your side, knees bent, feet together. Lift the top knee without rolling back, then lower slowly.'],
+  ['Bench-Supported Glute Bridge', 'Glutes', 'Upper back on a bench (not flat on the floor), feet planted. Drive your hips up, squeeze, and lower with control.'],
+  ['Goblet Squat to Box', 'Legs', 'Hold a dumbbell at your chest and sit back to a box or bench, then stand up tall. Use the box as your depth guide.'],
+  ['Supported Split Squat', 'Legs', 'Hold a wall or rail for balance. Lower straight down until the back knee is close to the floor, then press up through the front foot.'],
+  ['Incline Push-Up', 'Chest', 'Hands on a bench or counter, body in a straight line. Lower your chest to the edge, then press away.'],
+  ['Seated Cable Row', 'Back', 'Sit tall, chest up. Pull the handle to your ribs, squeeze your shoulder blades, then let it go forward slowly.'],
+  ['Band Pull-Apart', 'Shoulders', 'Hold a band at shoulder height, arms straight. Pull it apart until it touches your chest, then return slowly.'],
+  ['Seated Dumbbell Shoulder Press', 'Shoulders', 'Sit with back support. Press the dumbbells overhead without arching your lower back, then lower to shoulder height.'],
+  ['Kneeling Side Plank', 'Core', 'On your side with knees bent, lift your hips so your body is straight from knees to head. Keep breathing.'],
+  ['Pallof Press', 'Core', 'Stand side-on to a cable or band at chest height. Press it straight out and resist the twist, then bring it back.'],
+  ['Bird Dog', 'Core', 'On hands and knees, reach one arm and the opposite leg long without your back moving. Return and switch sides.'],
+  ['Suitcase Carry', 'Full body', 'Hold one weight at your side and walk tall without leaning. Switch hands halfway.'],
+  ['Step-Up (Low Box)', 'Legs', 'Step onto a low box with your whole foot, stand tall, then step down with control. Hold something for balance if needed.'],
+  ['Dumbbell Romanian Deadlift', 'Legs', 'Soft knees, push your hips back and slide the dumbbells down your legs, then stand tall by squeezing your glutes.'],
+  ['Standing Pelvic Tilts', 'Warm-up', 'Stand with soft knees and gently rock your pelvis forward and back with your breath.'],
+  ['Cat-Cow', 'Warm-up', 'On hands and knees, round your back as you breathe out, then gently let your chest drop as you breathe in.'],
+  ['Wide-Knee Child\'s Pose', 'Cool-down', 'Knees wide, sit your hips back and rest your arms and head forward. Breathe into your back.'],
+  ['Seated Figure-4 Stretch', 'Cool-down', 'Sitting on a bench, cross one ankle over the other knee and hinge forward gently until you feel it in your hip.']
+];
+// [name, sets, reps, rest, section, notes]
+const MOM_TPL = [
+  { name: 'Pregnancy · Strong Mama (3-day)', dpw: 3, cardio: [3, 30], phases: [
+      { name: 'Trimesters 1–2', weeks: 24, notes: 'Moderate effort: you should be able to talk. Stop with any warning sign.' },
+      { name: 'Trimester 3', weeks: 12, notes: 'Lighter, more support, shorter range. Balance first.' }],
+    days: [
+      ['Full Body A', [['Cat-Cow', 1, '8 breaths', null, 'warmup', ''], ['Standing Pelvic Tilts', 1, '10', null, 'warmup', ''], ['Goblet Squat to Box', 3, '10-12', 75, 'main', 'Sit to the box every rep'], ['Incline Push-Up', 3, '8-12', 60, 'main', ''], ['Bench-Supported Glute Bridge', 3, '12', 60, 'main', 'Upper back on the bench, not the floor'], ['Seated Cable Row', 3, '10-12', 60, 'main', ''], ['Pallof Press', 2, '8 / side', 45, 'main', 'Breathe out as you press'], ['Wide-Knee Child\'s Pose', 1, '60 sec', null, 'cooldown', '']]],
+      ['Full Body B', [['Cat-Cow', 1, '8 breaths', null, 'warmup', ''], ['360 Breathing', 1, '6 breaths', null, 'warmup', ''], ['Supported Split Squat', 3, '8 / leg', 75, 'main', 'Hold the wall'], ['Seated Dumbbell Shoulder Press', 3, '10', 60, 'main', 'Back supported'], ['Dumbbell Romanian Deadlift', 3, '10', 75, 'main', 'Light to moderate'], ['Band Pull-Apart', 3, '15', 45, 'main', ''], ['Kneeling Side Plank', 2, '20 sec / side', 45, 'main', ''], ['Seated Figure-4 Stretch', 1, '45 sec / side', null, 'cooldown', '']]],
+      ['Full Body C', [['Standing Pelvic Tilts', 1, '10', null, 'warmup', ''], ['Bird Dog', 1, '6 / side', null, 'warmup', ''], ['Step-Up (Low Box)', 3, '8 / leg', 60, 'main', 'Hold on for balance'], ['Side-Lying Clamshell', 3, '15 / side', 45, 'main', ''], ['Incline Push-Up', 3, '8-12', 60, 'main', ''], ['Seated Cable Row', 3, '12', 60, 'main', ''], ['Suitcase Carry', 3, '30 m / side', 60, 'main', 'Light, walk tall'], ['Wide-Knee Child\'s Pose', 1, '60 sec', null, 'cooldown', '']]]],
+    guide: '- This plan is for a healthy pregnancy **with your provider\'s OK**.\n- Work at a level where you can still talk. No maxing out.\n- After the first trimester, no lying flat on your back for long: every move here is incline, seated, standing or side-lying.\n- Breathe out on the effort. Don\'t hold your breath.\n- Stop and call your provider with any warning sign (see your guide).',
+    cardioNotes: '- Build toward **150 min a week**: walking, the bike, swimming or the elliptical.\n- Talk test: you should be able to hold a conversation.\n- Stay cool and hydrated.',
+    nutrition: '- 1st trimester: no extra calories. 2nd: about +340 a day. 3rd: about +450 a day.\n- Protein at every meal, lots of water, caffeine under 200 mg, no alcohol.',
+    recovery: '- Daily gentle mobility for hips and upper back.\n- Sleep on your side with a pillow between your knees.' },
+  { name: 'Postpartum · Reconnect (weeks 0–6)', dpw: 3, cardio: [5, 15], phases: [{ name: 'Weeks 0–6', weeks: 6, notes: 'Gentle and short. Rest is training right now.' }],
+    days: [
+      ['Breath & Core A', [['360 Breathing', 1, '10 breaths', null, 'warmup', ''], ['Pelvic Floor Contractions', 3, '8 (3-sec hold)', 30, 'main', 'Fully relax between reps'], ['Heel Slides', 2, '8 / side', 30, 'main', ''], ['Side-Lying Clamshell', 2, '12 / side', 30, 'main', ''], ['Wide-Knee Child\'s Pose', 1, '60 sec', null, 'cooldown', 'Skip if uncomfortable']]],
+      ['Breath & Core B', [['360 Breathing', 1, '10 breaths', null, 'warmup', ''], ['Pelvic Floor Contractions', 3, '10 quick squeezes', 30, 'main', ''], ['Bench-Supported Glute Bridge', 2, '10', 45, 'main', 'Or on the floor if it feels fine'], ['Standing Pelvic Tilts', 2, '10', 30, 'main', ''], ['Seated Figure-4 Stretch', 1, '45 sec / side', null, 'cooldown', '']]],
+      ['Breath & Core C', [['360 Breathing', 1, '10 breaths', null, 'warmup', ''], ['Pelvic Floor Contractions', 3, '6 (5-sec hold)', 30, 'main', ''], ['Heel Slides', 2, '10 / side', 30, 'main', ''], ['Bird Dog', 2, '5 / side', 30, 'main', 'From about week 4, if it feels good'], ['Cat-Cow', 1, '8 breaths', null, 'cooldown', '']]]],
+    guide: '- For the first 6 weeks after birth. Short, gentle, and only if it feels good.\n- C-section: no lifting heavier than your baby until you\'re cleared.\n- Stop with more bleeding, pain, heaviness or leaking, and tell your provider.\n- Your full plan starts after your provider\'s OK.',
+    cardioNotes: '- Short walks: start with 5–10 minutes and add a little each week.',
+    nutrition: '- Breastfeeding: about +330–400 calories a day and lots of water.\n- Protein and fiber at every meal. No dieting right now.',
+    recovery: '- Sleep whenever you can.\n- Accept help. Recovery is part of the plan.' },
+  { name: 'Postpartum · Rebuild (after your provider\'s OK)', dpw: 3, cardio: [3, 30], phases: [
+      { name: 'Weeks 6–12', weeks: 6, notes: 'Light strength, start with loads about the weight of a car seat. No running yet.' },
+      { name: 'Weeks 12+', weeks: 8, notes: 'Build load slowly. Running only after passing the readiness checks in your guide.' }],
+    days: [
+      ['Strength A', [['360 Breathing', 1, '6 breaths', null, 'warmup', ''], ['Cat-Cow', 1, '8 breaths', null, 'warmup', ''], ['Goblet Squat to Box', 3, '10', 75, 'main', 'Exhale as you stand'], ['Incline Push-Up', 3, '10', 60, 'main', ''], ['Bench-Supported Glute Bridge', 3, '12', 60, 'main', ''], ['Seated Cable Row', 3, '12', 60, 'main', ''], ['Pallof Press', 2, '8 / side', 45, 'main', 'Watch for doming'], ['Wide-Knee Child\'s Pose', 1, '60 sec', null, 'cooldown', '']]],
+      ['Strength B', [['360 Breathing', 1, '6 breaths', null, 'warmup', ''], ['Bird Dog', 1, '6 / side', null, 'warmup', ''], ['Dumbbell Romanian Deadlift', 3, '10', 75, 'main', ''], ['Supported Split Squat', 3, '8 / leg', 60, 'main', ''], ['Seated Dumbbell Shoulder Press', 3, '10', 60, 'main', ''], ['Band Pull-Apart', 3, '15', 45, 'main', ''], ['Kneeling Side Plank', 2, '20 sec / side', 45, 'main', ''], ['Seated Figure-4 Stretch', 1, '45 sec / side', null, 'cooldown', '']]],
+      ['Strength C', [['Standing Pelvic Tilts', 1, '10', null, 'warmup', ''], ['Pelvic Floor Contractions', 2, '10 quick + 5 long', null, 'warmup', ''], ['Step-Up (Low Box)', 3, '10 / leg', 60, 'main', ''], ['Seated Cable Row', 3, '12', 60, 'main', ''], ['Side-Lying Clamshell', 3, '15 / side', 45, 'main', ''], ['Suitcase Carry', 3, '30 m / side', 60, 'main', ''], ['Bird Dog', 2, '8 / side', 45, 'main', ''], ['Wide-Knee Child\'s Pose', 1, '60 sec', null, 'cooldown', '']]]],
+    guide: '- Start only after your doctor or midwife says you can exercise.\n- Stop with leaking, heaviness, pain over 3/10, or doming down your belly. Make it easier instead.\n- **Before running or jumping (usually not before 12 weeks):** walk 30 min, stand on one leg, squat, hop and jog on the spot with no leaking, heaviness or pain.\n- A pelvic floor physio check is highly recommended.',
+    cardioNotes: '- Walking, the bike and the elliptical first.\n- Build toward 150 min a week. Running only after the readiness checks.',
+    nutrition: '- Breastfeeding: about +330–400 calories a day.\n- Go slow with fat loss (about 1 lb a week at most).',
+    recovery: '- Sleep and stress count as much as training right now.\n- Scar care (C-section or stitches) once it has healed.' }
+];
+const MOM_ROUTINES = [
+  { name: 'Pregnancy hips & back', focus: 'Hips · low back', minutes: 10, notes: 'No lying flat on your back. Go by feel.', moves: [{ name: 'Cat-Cow', dose: '60 sec', cue: 'Move with your breath' }, { name: 'Standing Pelvic Tilts', dose: '60 sec', cue: 'Soft knees' }, { name: 'Seated Figure-4 Stretch', dose: '45 sec / side', cue: 'Hinge gently' }, { name: 'Wide-Knee Child\'s Pose', dose: '60 sec', cue: 'Knees wide for your belly' }, { name: '360 Breathing', dose: '90 sec', cue: 'Ribs widen all around' }] },
+  { name: 'Postpartum core & pelvic floor reconnect', focus: 'Core · pelvic floor', minutes: 8, notes: 'Gentle. Stop with pain, heaviness or leaking.', moves: [{ name: '360 Breathing', dose: '90 sec', cue: 'Slow exhale' }, { name: 'Pelvic Floor Contractions', dose: '60 sec', cue: 'Squeeze, then fully relax' }, { name: 'Heel Slides', dose: '60 sec', cue: 'Back relaxed' }, { name: 'Side-Lying Clamshell', dose: '45 sec / side', cue: 'Don\'t roll back' }, { name: 'Cat-Cow', dose: '60 sec', cue: 'Easy range' }] }
+];
+async function seedMomPack(btn) {
+  btn.disabled = true; btn.textContent = 'Adding… (about 30 seconds)';
+  try {
+    await loadLibrary(); await loadRoutines();
+    const have = new Set(EXERCISES.map(e => e.name.toLowerCase()));
+    const add = MOM_EX.filter(e => !have.has(e[0].toLowerCase())).map(([name, muscle_group, instructions]) => ({ name, muscle_group, instructions }));
+    if (add.length) await must(sb.from('exercises').insert(add));
+    await loadLibrary();
+    const id = n => (EXERCISES.find(e => e.name.toLowerCase() === n.toLowerCase()) || {}).id;
+    const hr = new Set(ROUTINES.map(r => r.name)), addR = MOM_ROUTINES.filter(r => !hr.has(r.name));
+    if (addR.length) await sb.from('mobility_routines').insert(addR);
+    const existing = new Set(((await sb.from('programs').select('name').eq('is_template', true)).data || []).map(x => x.name));
+    let made = 0;
+    for (const t of MOM_TPL) {
+      if (existing.has(t.name)) continue;
+      const base = { name: t.name, days_per_week: t.dpw, is_template: true, notes: 'Pregnancy & postpartum starter. Edit freely. Always with the client\'s provider OK.', guide: t.guide, cardio_notes: t.cardioNotes, nutrition_notes: t.nutrition, recovery_notes: t.recovery };
+      let pr = await sb.from('programs').insert({ ...base, cardio_sessions: t.cardio[0], cardio_minutes: t.cardio[1] }).select('id').single();
+      if (pr.error && /cardio_/.test(pr.error.message)) pr = await sb.from('programs').insert(base).select('id').single();
+      if (pr.error) throw pr.error;
+      for (let i = 0; i < t.phases.length; i++) {
+        const ph = await must(sb.from('program_phases').insert({ program_id: pr.data.id, phase_number: i + 1, name: t.phases[i].name, weeks: t.phases[i].weeks, notes: t.phases[i].notes }).select('id').single());
+        for (let d = 0; d < t.days.length; d++) {
+          const day = await must(sb.from('program_days').insert({ program_id: pr.data.id, phase_id: ph.id, day_number: d + 1, title: t.days[d][0], kind: 'strength' }).select('id').single());
+          await must(sb.from('program_exercises').insert(t.days[d][1].map(([n, sets, reps, rest, section, notes], k) => ({ program_id: pr.data.id, program_day_id: day.id, exercise_id: id(n) || null, sort_order: k, sets, reps, rest_seconds: rest, section, notes, tempo: '' }))));
+        }
+      }
+      made++;
+    }
+    toast('🤰 Pack added ✓ ' + add.length + ' exercises · ' + addR.length + ' routines · ' + made + ' templates'); renderLibrary();
+  } catch (e) { alert(friendlyErr(e)); btn.disabled = false; btn.textContent = '🤰 Add pregnancy & postpartum pack'; }
+}
+
+async function momStop(row, signs, ate, dayId) {   // a warning sign → no workout today, coach alerted right away
+  const full = { ...row, ...(ate ? { ate } : {}), flags: signs };
+  let r = await sb.from('recovery_logs').upsert(full, { onConflict: 'client_id,log_date' });
+  if (r.error) r = await sb.from('recovery_logs').upsert({ ...row, notes: ['⚠️ ' + signs.join(', '), row.notes].filter(Boolean).join(' · ') }, { onConflict: 'client_id,log_date' });
+  try { localStorage.setItem('coachos_precheck_' + ME.id, todayStr()); } catch (e) {}
+  sb.functions.invoke('push', { body: { action: 'flag' } }).catch(() => {});
+  openSheet('<div style="text-align:center;font-size:2.4rem;">💛</div><h2 style="text-align:center;margin-top:4px;">Let\'s skip training today</h2>' +
+    '<p style="text-align:center;">You noted: <b>' + esc(signs.join(', ')) + '</b>.</p>' +
+    '<div class="card" style="border-color:#f87171;"><b>Please call your doctor or midwife</b> and let them know. If it feels severe or like an emergency, <b>call 911</b>.</div>' +
+    '<p class="muted" style="text-align:center;font-size:0.8rem;">' + esc(COACH_NAME) + ' has been told so they can check on you.</p>' +
+    '<button class="btn block" style="margin-top:12px;" onclick="closeSheet();go(\'home\')">OK</button>');
+}
 /* ════════════════════ CHECK-IN SCHEDULE ════════════════════ */
 const CI_OPTS = [[7, 'Weekly'], [14, 'Every 2 weeks'], [28, 'Monthly']];
 const ciEvery = p => { const n = p && +p.checkin_days; return n > 0 ? n : 28; };
@@ -1520,6 +1736,7 @@ async function renderMe() {
       tile('📈', 'Progress', 'Score, check-ins, charts', "go('progress')") +
       tile('📸', 'Photos', 'Your progress pics', 'openMyPhotos()') +
       tile('😴', 'Recovery', 'Sleep, soreness, mobility', "go('recovery')") +
+      (momOf(who) ? tile(momOf(who).stage === 'pregnant' ? '🤰' : '👶', 'My guide', momOf(who).short.replace(/^\S+ /, ''), 'openMomGuide()', true) : '') +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[ME.id] ? '<b style="color:#f87171">' + UNREAD[ME.id] + ' new</b>' : 'Chat with ' + esc(COACH_NAME), "go('messages')", !!UNREAD[ME.id]) : '') +
       tile('⚙️', 'Settings', 'Alerts, Apple Health, theme', "go('account')") +
     '</div>';
@@ -1582,7 +1799,7 @@ function paintClients() {
     '<p class="muted" style="margin-bottom:8px;">' + on + ' active · ' + (CLIENTS.length - on) + ' turned off · tap a client to open</p>' +
     CLIENTS.map(c => '<button class="card client-row" onclick="openClientHub(\'' + c.id + '\')">' +
       '<div class="client"><div class="avatar">' + esc(initials(c.full_name || c.email)) + '</div>' +
-      '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || '(no name)') + (parqFlag(c.parq) ? ' <span title="PAR-Q: needs doctor OK">⚠️</span>' : '') + '</div><div class="email">' + esc(c.email) + (c.language && c.language !== 'en' ? ' · 🌐 ' + esc(langName(c.language)) : '') + '</div>' + (clientFlags(c).length ? '<div class="flags">' + clientFlags(c).map(([k, t]) => '<span class="flag ' + k + '">' + esc(t) + '</span>').join('') + '</div>' : '') + '</div>' +
+      '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || '(no name)') + (parqFlag(c.parq) ? ' <span title="PAR-Q: needs doctor OK">⚠️</span>' : '') + (momOf(c) ? ' <span class="chip on" style="font-size:0.6rem;">' + momOf(c).short + '</span>' : '') + '</div><div class="email">' + esc(c.email) + (c.language && c.language !== 'en' ? ' · 🌐 ' + esc(langName(c.language)) : '') + '</div>' + (clientFlags(c).length ? '<div class="flags">' + clientFlags(c).map(([k, t]) => '<span class="flag ' + k + '">' + esc(t) + '</span>').join('') + '</div>' : '') + '</div>' +
       '<span class="chip ' + (c.active ? 'on' : 'off') + '">' + (c.active ? 'Active' : 'Off') + '</span><span class="chev">›</span></div></button>').join('');
 }
 
@@ -1610,6 +1827,7 @@ async function openClientHub(cid) {
       tile('📈', 'Progress', 'Score, check-ins, charts', "renderProgress('" + cid + "','" + nm + "',true)") +
       tile('🍽️', 'Food', 'Meals & macros', "openClientFood('" + cid + "')") +
       tile('🎯', 'Goals & targets', 'Steps, water, check-ins', "openGoals('" + cid + "')") +
+      (hasCol(c, 'mom_stage') ? tile('🤰', 'Pregnancy & postpartum', momOf(c) ? momOf(c).short : 'Off · turn on if needed', "openMom('" + cid + "')", !!momOf(c)) : '') +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[cid] ? '<b style="color:#f87171">' + UNREAD[cid] + ' new</b>' : 'Chat with them', "openThread('" + cid + "')", !!UNREAD[cid]) : '') +
       tile('👀', 'View as client', 'See exactly what they see', "viewAsClient('" + cid + "')") +
       (PKG_OK && SHOW_PACKAGES ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
@@ -1844,7 +2062,7 @@ async function openDay(ds) {
   if (d.recovery) {
     const r = d.recovery, sc = (l, v) => v ? '<span class="rc">' + l + ' <b>' + v + '/5</b></span>' : '';
     html += '<div class="day-sec"><div class="day-h" style="color:var(--purple)">😴 Recovery check-in</div><div class="day-item">' + (r.sleep_hours != null ? '<div>Sleep <b>' + r.sleep_hours + ' h</b></div>' : '') +
-      '<div class="rcs">' + sc('Soreness', r.soreness) + sc('Energy', r.energy) + sc('Stress', r.stress) + (r.ate ? '<span class="rc">' + ATE[r.ate] + '</span>' : '') + '</div>' + (r.notes ? '<div class="muted">💬 ' + esc(r.notes) + '</div>' : '') + '</div></div>';
+      '<div class="rcs">' + sc('Soreness', r.soreness) + sc('Energy', r.energy) + sc('Stress', r.stress) + (r.ate ? '<span class="rc">' + ATE[r.ate] + '</span>' : '') + '</div>' + (r.flags && r.flags.length ? '<div style="color:#f87171;font-weight:700;margin-top:4px;">⚠️ ' + esc(r.flags.join(', ')) + '</div>' : '') + (r.notes ? '<div class="muted">💬 ' + esc(r.notes) + '</div>' : '') + '</div></div>';
   }
   if (d.meals.length) {
     const tot = { cal: 0, p: 0, c: 0, f: 0 };
@@ -1917,7 +2135,7 @@ function openAddCardio(ds) {
     e.preventDefault(); const b = $('cBtn'); b.disabled = true;
     try {
       await must(sb.from('cardio_logs').insert({ client_id: ME.id, log_date: $('cDate').value, type: $('cType').dataset.v, minutes: +$('cMin').value, notes: $('cNotes').value.trim() }));
-      closeSheet(); toast('Cardio saved ✓'); refreshCalIfOpen(); if (TAB === 'home') renderClientHome();
+      closeSheet(); toast('Cardio saved ✓'); refreshCalIfOpen(); if (TAB === 'home') renderClientHome(); if (TAB === 'program') paintCardioCard();
     } catch (err) { $('cMsg').textContent = friendlyErr(err); b.disabled = false; }
   });
 }
@@ -2021,6 +2239,7 @@ function budgetHtml(tot) {
     '<table class="bud-t"><tr><th></th><th>Eaten / goal</th><th>Left</th></tr>' + rows + '</table>' + (tip ? '<div class="muted" style="font-size:0.74rem;margin-top:6px;">' + tip + '</div>' : '') + '</div>';
 }
 function paintFood() {
+  setTimeout(() => { const h = momFoodCard(FOODP()); if (h && $('foodRings')) $('foodRings').insertAdjacentHTML('beforebegin', h); }, 0);
   const tot = sumItems(FOOD_MEALS.flatMap(m => m.meal_items || [])), g = k => FOODP()[k] ? +FOODP()[k] : null;
   const cg = g('calorie_goal');
   const bar = ([k, l, u, gk], col) => { const goal = g(gk), v = tot[k];
@@ -2394,6 +2613,7 @@ function paintLibrary() {
     (EXERCISES.length ? '' : '<div class="card" style="margin-top:12px;"><p class="muted">Your library is empty. Start with ready-made exercises, HIIT workouts and 2, 3 and 4-day phased templates — you can edit everything after.</p><button class="btn block" style="margin-top:10px;" onclick="seedStarter(this)">Add starter library & templates</button></div>') +
     '<div id="libList">' + Object.keys(groups).sort().map(g => '<div class="grp">' + esc(g) + '</div>' + groups[g].map(x =>
       '<button class="card li" onclick="editExercise(' + x.id + ')"><b>' + esc(x.name) + (x.video_url || x.video_beginner || x.video_advanced ? ' <span title="Has a demo video" style="font-size:0.8rem;">🎬</span>' : '') + '</b>' + (x.instructions ? '<span class="muted">' + esc(x.instructions.slice(0, 90)) + (x.instructions.length > 90 ? '…' : '') + '</span>' : '') + '</button>').join('')).join('') + '</div>' +
+    '<div class="card mom-card" style="margin-top:16px;"><b>🤰 Pregnancy & postpartum pack</b><p class="muted" style="font-size:0.8rem;margin-top:4px;">21 safe exercises, 2 mobility routines and 3 templates (Strong Mama, Postpartum Reconnect, Postpartum Rebuild) with guides, cardio and nutrition notes. Adds only what\'s missing. Turn the mode on per client in their page.</p><button class="btn ghost block" style="margin-top:10px;" onclick="seedMomPack(this)">🤰 Add pregnancy & postpartum pack</button></div>' +
     (EXERCISES.length ? '<div class="card" style="margin-top:16px;"><p class="muted">Adds any missing warm-up and cool-down moves, 3+ warm-ups and 3+ cool-downs to every workout day that doesn\'t have them (templates and client programs), 5 starter mobility routines, the 5-day template, and fills in swaps, at-home versions, form cues, program guides, daily habits, finishers and superset pairs wherever they are blank. Never overwrites what you wrote. Safe to tap more than once.</p><button class="btn ghost block" style="margin-top:10px;" onclick="updateStarter(this)">Update starter content</button></div>' : '');
   const inp = $('libQ'); inp.oninput = () => { LIB_Q = inp.value; const pos = inp.selectionStart; paintLibrary(); const n = $('libQ'); n.focus(); n.setSelectionRange(pos, pos); };
 }
@@ -2404,7 +2624,8 @@ function openQuickAdd() {
   openSheet('<div class="eyebrow">Library</div><h2 style="margin-top:4px;">⚡ Quick add exercises</h2><p class="muted" style="font-size:0.82rem;">Snap or upload a photo/screenshot, or paste names, descriptions and links. You check everything before it saves.</p>' +
     '<label class="btn block" style="margin-top:14px;cursor:pointer;">📷 Scan a photo or screenshot<input type="file" accept="image/*" id="qaImg" hidden/></label>' +
     '<div class="grp" style="margin-top:16px;">or paste</div><textarea class="in" id="qaText" rows="6" placeholder="One per line, for example:\nGoblet Squat - hold a dumbbell at your chest and squat\nhttps://youtube.com/shorts/…\nHip Thrust: back on a bench, drive hips up"></textarea>' +
-    '<button class="btn ghost block" style="margin-top:10px;" id="qaGo">Find exercises</button><div class="msg err" id="qaMsg"></div>');
+    '<button class="btn ghost block" style="margin-top:10px;" id="qaGo">Find exercises</button><div class="msg err" id="qaMsg"></div>' +
+    '<div class="card mom-card" style="margin-top:14px;padding:10px 12px;"><b style="font-size:0.85rem;">Got a whole program?</b><div class="muted" style="font-size:0.76rem;">Days, sets, reps and rest all at once.</div><button class="btn small block" style="margin-top:8px;" onclick="go(\'programs\');openImport()">✨ Import a full program</button></div>');
   $('qaImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; qaWorking('Reading your photo…'); try { const img = await shrinkImage(f); await qaAI({ image: img.b64, mime: 'image/jpeg' }, null); } catch (err) { qaError(err, null); } };
   $('qaGo').onclick = async () => { const t = $('qaText').value.trim(); if (!t) { $('qaMsg').textContent = 'Paste something first.'; return; } qaWorking('Finding exercises…'); try { await qaAI({ text: t }, t); } catch (err) { qaError(err, t); } };
 }
@@ -2531,7 +2752,8 @@ async function copyProgram(pid, opts) {
   const np = await must(sb.from('programs').insert({
     name: opts.name || P.name, days_per_week: P.days_per_week, is_template: !opts.client_id, client_id: opts.client_id || null,
     copied_from: P.id, start_date: opts.client_id ? todayStr() : null, is_active: true, notes: P.notes,
-    ...(hasCol(P, 'guide') ? { guide: P.guide, cardio_notes: P.cardio_notes, nutrition_notes: P.nutrition_notes, recovery_notes: P.recovery_notes, habits: P.habits } : {})
+    ...(hasCol(P, 'guide') ? { guide: P.guide, cardio_notes: P.cardio_notes, nutrition_notes: P.nutrition_notes, recovery_notes: P.recovery_notes, habits: P.habits } : {}),
+    ...(hasCol(P, 'cardio_sessions') ? { cardio_sessions: P.cardio_sessions, cardio_minutes: P.cardio_minutes } : {})
   }).select('id').single());
   const phaseMap = {}, dayMap = {};
   if (src.phases.length) {
@@ -2621,7 +2843,7 @@ async function openClientProgram(cid) {
 
 
 /* ════════════════════ ✨ PROGRAM IMPORT: screenshots · screen recordings · PDFs · YouTube · text → AI draft → coach approves ════════════════════ */
-let PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' }, PI = null;
+let PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' }, PI = null, PI_TO = '';
 const PI_SEC = { warmup: '🔥 Warm-up', main: '💪 Main', cooldown: '🧘 Cool-down' };
 function imgToJpeg(src, max, q) {   // src: Image / video / canvas element
   const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
@@ -2659,14 +2881,17 @@ function openImport(keep) {
   const have = PI_SRC.labels.length || PI_SRC.pdf;
   openSheet('<div class="eyebrow">Programs</div><h2 style="margin-top:4px;">✨ Import a program</h2>' +
     '<p class="muted" style="font-size:0.82rem;">Add anything and AI builds the whole program: days, exercises, sets, reps, rest and notes. <b>Nothing goes to a client until you approve it.</b></p>' +
-    '<p class="muted" style="font-size:0.76rem;">From Kahunas or any app: take screenshots, or screen-record while you scroll through the program.</p>' +
-    '<label class="btn block" style="margin-top:12px;cursor:pointer;">📸 Screenshots or photos<input type="file" accept="image/*" multiple id="piImg" hidden/></label>' +
+    '<label class="f" for="piLink" style="margin-top:12px;">🔗 Paste a link</label><div class="row"><input class="in grow" id="piLink" type="url" inputmode="url" placeholder="Google Doc, Sheet, PDF, website or YouTube" value="' + esc(PI_SRC.link || '') + '"/><button type="button" class="btn ghost small" id="piPaste">📋 Paste</button></div>' +
+    '<p class="muted" style="font-size:0.72rem;margin-top:4px;">Google Docs/Sheets/Drive: set sharing to "Anyone with the link". App links that need a login (like Kahunas): screen-record or screenshot it instead.</p>' +
+    '<div class="grp" style="margin-top:14px;">or add</div>' +
+    '<label class="btn ghost block" style="margin-top:4px;cursor:pointer;">📸 Screenshots or photos<input type="file" accept="image/*" multiple id="piImg" hidden/></label>' +
     '<label class="btn ghost block" style="margin-top:8px;cursor:pointer;">🎥 Screen recording or video<input type="file" accept="video/*" id="piVid" hidden/></label>' +
     '<label class="btn ghost block" style="margin-top:8px;cursor:pointer;">📄 PDF<input type="file" accept="application/pdf" id="piPdf" hidden/></label>' +
     '<label class="f" for="piText">YouTube link, program text, or just describe it</label><textarea class="in" id="piText" rows="5" placeholder="Paste a YouTube link, copy-paste a program, or type it, e.g.\nDay 1 Lower: hip thrust 4x8-10, RDL 3x10, walking lunges 3x12/leg\nDay 2 Upper: …">' + esc(PI_SRC.text || '') + '</textarea>' +
     '<div id="piHave" style="margin-top:10px;">' + (have ? '<div class="card" style="padding:10px 12px;"><div class="row"><span class="grow" style="font-size:0.85rem;">' + esc([PI_SRC.labels.join(' · '), PI_SRC.pdfName ? '📄 ' + PI_SRC.pdfName : ''].filter(Boolean).join(' · ')) + '</span><button class="x-sm" aria-label="Clear" onclick="openImport()">✕</button></div></div>' : '') + '</div>' +
     '<button class="btn block" style="margin-top:12px;" id="piGo">✨ Build my program</button><div class="msg err" id="piMsg"></div>');
-  const keepText = () => { PI_SRC.text = $('piText').value; };
+  const keepText = () => { PI_SRC.text = $('piText').value; PI_SRC.link = $('piLink').value; };
+  $('piPaste').onclick = async () => { try { const t = (await navigator.clipboard.readText() || '').trim(); if (t) { $('piLink').value = t; PI_SRC.link = t; } else toast('Nothing copied yet'); } catch (e) { $('piLink').focus(); toast('Long-press the box and tap Paste'); } };
   $('piImg').onchange = async e => { keepText(); const fs = [...e.target.files]; if (!fs.length) return; $('piMsg').textContent = 'Reading ' + fs.length + ' image(s)…';
     try { for (const f of fs.slice(0, 24 - PI_SRC.images.length)) PI_SRC.images.push(imgToJpeg(await fileToImage(f), 1600, 0.75).b64); PI_SRC.labels.push('📸 ' + fs.length + ' screenshot' + (fs.length > 1 ? 's' : '')); openImport(true); }
     catch (err) { $('piMsg').textContent = friendlyErr(err); } };
@@ -2677,11 +2902,12 @@ function openImport(keep) {
   $('piPdf').onchange = async e => { keepText(); const f = e.target.files[0]; if (!f) return; if (f.size > 9.5e6) { $('piMsg').textContent = 'That PDF is too big (max 9 MB). Try screenshots of the pages.'; return; }
     PI_SRC.pdf = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(f); }); PI_SRC.pdfName = f.name; openImport(true); };
   $('piGo').onclick = async () => {
-    const t = $('piText').value.trim(); PI_SRC.text = t;
-    if (!t && !PI_SRC.images.length && !PI_SRC.pdf) { $('piMsg').textContent = 'Add screenshots, a video, a PDF, or paste something first.'; return; }
+    const t = $('piText').value.trim(), lk = $('piLink').value.trim(); PI_SRC.text = t; PI_SRC.link = lk;
+    if (lk && !/^https?:\/\//i.test(lk)) { $('piMsg').textContent = 'That doesn\'t look like a link. It should start with https://'; return; }
+    if (!t && !lk && !PI_SRC.images.length && !PI_SRC.pdf) { $('piMsg').textContent = 'Paste a link, add screenshots, a video or a PDF, or type the program first.'; return; }
     openSheet('<div style="text-align:center;padding:30px 0;"><div class="spin" style="margin:0 auto 14px;"></div><b>Building your program…</b><p class="muted" style="font-size:0.8rem;margin-top:6px;">Usually 20–60 seconds. Keep this screen open.</p></div>');
     try {
-      const links = (t.match(/https?:\/\/\S+/g) || []).slice(0, 5);
+      const links = [...new Set([lk, ...(t.match(/https?:\/\/\S+/g) || [])].filter(Boolean))].slice(0, 5);
       const data = await callAI({ kind: 'program', images: PI_SRC.images, pdf: PI_SRC.pdf || undefined, links, text: t });
       const P = data && data.program;
       if (!P || !P.phases || !P.phases.length) throw new Error((P && P.warnings && P.warnings[0]) || 'No workout program found in that. Try clearer screenshots or paste the text.');
@@ -2702,6 +2928,8 @@ function piMatch(name) {   // exact name first; then the same move without the e
 }
 function piBadge(name) { return piMatch(name) ? '<span class="chip on" title="Already in your library">✓ library</span>' : '<span class="chip" title="Will be added to your library">➕ new</span>'; }
 function piReview() {
+  if ($('piTo')) PI_TO = $('piTo').value;
+  if (!CLIENTS.length && !piReview.loading) { piReview.loading = true; sb.from('profiles').select('*').eq('role', 'client').order('full_name').then(r => { if (!r.error) CLIENTS = r.data; piReview.loading = false; if (PI && $('piSave')) piReview(); }); }
   const P = PI, nEx = P.phases.reduce((a, ph) => a + ph.days.reduce((b, d) => b + d.exercises.length, 0), 0), nNew = new Set(P.phases.flatMap(ph => ph.days.flatMap(d => d.exercises.filter(x => !piMatch(x.name)).map(x => piNorm(x.name))))).size;
   const exRow = (pi, di, xi, x) => { const at = pi + ',' + di + ',' + xi;
     return '<div class="card" style="padding:10px;margin:6px 0;"><div class="row" style="gap:6px;">' +
@@ -2723,7 +2951,8 @@ function piReview() {
       ph.days.map((d, di) => '<div class="card" style="margin-top:10px;background:transparent;"><div class="row"><input class="in grow" style="font-weight:800;" value="' + esc(d.title) + '" oninput="PI.phases[' + pi + '].days[' + di + '].title=this.value"/><button class="x-sm" aria-label="Remove day" onclick="piDelDay(' + pi + ',' + di + ')">✕</button></div>' +
         d.exercises.map((x, xi) => exRow(pi, di, xi, x)).join('') +
         '<button class="btn ghost small block" style="margin-top:6px;" onclick="piAdd(' + pi + ',' + di + ')">+ Add exercise</button></div>').join('')).join('') +
-    '<button class="btn block" style="margin-top:18px;" id="piSave" onclick="piSave(this)">✅ Approve & save as template</button>' +
+    '<label class="f" for="piTo" style="margin-top:18px;">Also give it to a client right away? (optional)</label><select class="in" id="piTo"><option value="">No, just save it as a template</option>' + CLIENTS.filter(c => c.active).map(c => '<option value="' + c.id + '"' + (PI_TO === c.id ? ' selected' : '') + '>' + esc(c.full_name || c.email) + '</option>').join('') + '</select>' +
+    '<button class="btn block" style="margin-top:12px;" id="piSave" onclick="piSave(this)">✅ Approve & save</button>' +
     '<button class="btn ghost block" style="margin-top:8px;" onclick="openImport(true)">Start over</button><div class="msg err" id="piMsg"></div>');
 }
 function piSet(pi, di, xi, k, v) { PI.phases[pi].days[di].exercises[xi][k] = v; }
@@ -2733,7 +2962,7 @@ function piAdd(pi, di) { PI.phases[pi].days[di].exercises.push({ name: '', muscl
 async function piSave(btn) {
   const P = PI; P.phases.forEach(ph => ph.days.forEach(d => { d.exercises = d.exercises.filter(x => String(x.name).trim()); })); P.phases = P.phases.map(ph => ({ ...ph, days: ph.days.filter(d => d.exercises.length) })).filter(ph => ph.days.length);
   if (!P.phases.length) { $('piMsg').textContent = 'Add at least one exercise.'; return; }
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; btn.textContent = 'Saving…'; const toId = $('piTo') ? $('piTo').value : ''; PI_TO = '';
   try {
     await loadLibrary();
     const all = P.phases.flatMap(ph => ph.days.flatMap(d => d.exercises)), need = {};
@@ -2750,10 +2979,19 @@ async function piSave(btn) {
         await must(sb.from('program_exercises').insert(d.exercises.map((x, k) => ({ program_id: pr.id, program_day_id: dr.id, exercise_id: piMatch(x.name).id, sort_order: k, sets: x.sets || 3, reps: String(x.reps || '10-12'), tempo: x.tempo || '', rest_seconds: x.rest_seconds ?? null, notes: x.notes || '', section: x.section || 'main', label: x.label || '' }))));
       }
     }
+    let given = null;
+    if (toId) {   // same as Assign: the client gets their own copy, their old program is archived (logs kept)
+      const c = CLIENTS.find(x => x.id === toId);
+      await must(sb.from('programs').update({ is_active: false }).eq('client_id', toId).eq('is_active', true));
+      const cpId = await copyProgram(pr.id, { client_id: toId, name: String(P.name || 'Imported program').trim().slice(0, 80) });
+      given = { id: cpId, name: c ? (c.full_name || c.email) : 'your client' };
+    }
     PI = null; PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' };
     if (TAB === 'programs') renderPrograms();
-    openSheet('<div style="text-align:center;padding:10px 0 4px;"><div style="font-size:2.6rem;">✅</div><h2 style="margin-top:6px;">Saved as a template</h2><p class="muted" style="font-size:0.82rem;">Nothing was sent to any client.' + (rows.length ? ' ' + rows.length + ' new exercise' + (rows.length > 1 ? 's were' : ' was') + ' added to your library (add demo videos anytime).' : '') + '</p></div>' +
-      '<button class="btn block" style="margin-top:12px;" onclick="openAssign(' + pr.id + ')">Assign to a client</button><button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet();openProgramEditor(' + pr.id + ')">Open & fine-tune</button><button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet()">Done</button>');
+    const newEx = rows.length ? ' ' + rows.length + ' new exercise' + (rows.length > 1 ? 's were' : ' was') + ' added to your library (add demo videos anytime).' : '';
+    openSheet('<div style="text-align:center;padding:10px 0 4px;"><div style="font-size:2.6rem;">✅</div><h2 style="margin-top:6px;">' + (given ? 'Done! ' + esc(given.name) + ' has it' : 'Saved as a template') + '</h2><p class="muted" style="font-size:0.82rem;">' + (given ? 'It\'s on their Program tab now, and saved as a template too.' : 'Nothing was sent to any client.') + newEx + '</p></div>' +
+      (given ? '<button class="btn block" style="margin-top:12px;" onclick="closeSheet();openProgramEditor(' + given.id + ')">See their program</button>' : '<button class="btn block" style="margin-top:12px;" onclick="openAssign(' + pr.id + ')">Assign to a client</button>') +
+      '<button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet();openProgramEditor(' + pr.id + ')">Open the template</button><button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet()">Done</button>');
   } catch (err) { btn.disabled = false; btn.textContent = '✅ Approve & save as template'; $('piMsg').textContent = friendlyErr(err); }
 }
 
@@ -2774,7 +3012,7 @@ function paintEditor() {
     '<div class="eyebrow">' + (P.is_template ? 'Template' : 'Program for ' + esc(cl ? (cl.full_name || cl.email) : 'client')) + ' · ' + P.days_per_week + '-day</div>' +
     '<div class="row"><h1 class="grow" style="margin-bottom:6px;">' + esc(P.name) + '</h1><button class="btn ghost small" onclick="renameProgram()">Rename</button></div>' +
     (P.is_template ? '<div class="row" style="margin-bottom:10px;"><button class="btn small grow" onclick="openAssign(' + P.id + ')">Assign to client</button><button class="btn ghost small grow" onclick="dupTemplate(' + P.id + ', this)">Copy</button></div>' : '') +
-    '<div class="row" style="margin-bottom:10px;"><button class="btn ghost small grow" onclick="editGuide()">📋 Guide & habits</button><button class="btn ghost small grow" onclick="printProgram(PE)">🖨️ Print</button></div>' +
+    '<div class="row" style="margin-bottom:10px;"><button class="btn ghost small grow" onclick="editCardio()">🏃 Cardio</button><button class="btn ghost small grow" onclick="editGuide()">📋 Guide</button><button class="btn ghost small grow" onclick="printProgram(PE)">🖨️ Print</button></div>' +
     '<div class="phases">' + PE.phases.map(p => '<button class="' + (p.id === PE_PHASE ? 'on' : '') + '" onclick="PE_PHASE=' + p.id + ';paintEditor()">' + esc(p.name || 'Phase ' + p.phase_number) + '</button>').join('') +
       '<button onclick="addPhase()">+ Phase</button></div>' +
     (phase ? '<div class="card"><div class="row"><div class="grow"><b>' + esc(phase.name) + '</b><div class="muted" style="font-size:0.78rem;">' + phase.weeks + ' weeks' + (phase.notes ? ' · ' + esc(phase.notes) : '') + '</div></div><button class="btn ghost small" onclick="editPhase()">Edit</button></div></div>' +
@@ -3644,6 +3882,20 @@ function editGuide() {
     catch (e) { $('gdMsg').textContent = /guide|habits|notes/.test(e.message) ? 'Run the latest database script in Supabase first.' : friendlyErr(e); }
   };
 }
+function editCardio() {
+  const P = PE.program, ok = hasCol(P, 'cardio_sessions');
+  openSheet('<div class="eyebrow" style="color:var(--blue)">🏃 Cardio</div><h2 style="margin-top:4px;">' + esc(P.name) + '</h2><p class="muted" style="font-size:0.78rem;">Shows under the client\'s Program with a weekly progress bar and a one-tap log button.</p>' +
+    '<div class="row" style="gap:8px;"><label class="grow"><span class="f">Sessions per week</span><select class="in" id="cdS">' + [0, 1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + ((+P.cardio_sessions || 0) === n ? ' selected' : '') + '>' + (n ? n + '× a week' : 'No target') + '</option>').join('') + '</select></label>' +
+    '<label style="width:120px;"><span class="f">Minutes each</span><input class="in" id="cdM" type="number" min="0" max="180" step="5" value="' + (P.cardio_minutes ?? '') + '" placeholder="30"/></label></div>' +
+    '<label class="f" for="cdP">Cardio plan (what to do)</label><textarea class="in" id="cdP" rows="6" placeholder="e.g.&#10;- Incline walk 12% at 3.0 mph&#10;- Keep it easy: you can still talk&#10;- Stairmaster on Saturdays">' + esc(P.cardio_notes || '') + '</textarea>' +
+    '<button class="btn block" style="margin-top:14px;" id="cdSave">Save cardio</button><div class="msg err" id="cdMsg"></div>');
+  $('cdSave').onclick = async () => {
+    const row = { cardio_notes: $('cdP').value.trim() };
+    if (ok) Object.assign(row, { cardio_sessions: +$('cdS').value || null, cardio_minutes: $('cdM').value === '' ? null : Math.round(+$('cdM').value) });
+    try { await must(sb.from('programs').update(row).eq('id', P.id)); closeSheet(); toast(ok ? 'Cardio saved ✓' : 'Plan saved ✓ (weekly target needs the latest database update)'); reloadEditor(); }
+    catch (e) { $('cdMsg').textContent = /cardio/.test(e.message) ? 'Run the latest database update in Supabase first.' : friendlyErr(e); }
+  };
+}
 function editFinisher(dayId) {
   const d = PE.days.find(x => x.id === dayId), f = d.finisher || { name: '', rounds: 5, on: 30, off: 30 };
   openSheet('<div class="eyebrow">🔥 Finisher</div><h2 style="margin-top:4px;">' + esc(dayLabel(d)) + '</h2><p class="muted" style="font-size:0.78rem;">A short interval burst at the end of the workout. Clients get a one-tap timer.</p>' +
@@ -3846,7 +4098,7 @@ const greetWord = () => { const h = new Date().getHours(); return h < 12 ? 'Good
 async function renderClientHome() {
   const first = (ME.full_name || '').split(' ')[0] || 'there';
   $('screen').innerHTML = '<div class="eyebrow">' + esc(greetWord()) + '</div><h1 style="margin-bottom:2px;">Hey ' + esc(first) + ' 👋</h1><p class="affirm">' + esc(AFFIRM[(new Date().getDate() + first.length) % AFFIRM.length]) + '</p>' +
-    '<div id="homeAlerts"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
+    momBanner(VIEW_AS || ME) + '<div id="homeAlerts"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
     '<div class="quick"><button onclick="openAddCardio()">🏃 Cardio</button><button onclick="openAddMobility()">🧘 Mobility</button><button onclick="go(\'food\')">🍽️ Food</button></div>';
   TODO_X = null; loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
   paintHomeAlerts(); loadTodoExtras(); paintClientPkg();
@@ -3897,7 +4149,24 @@ function paintMyProgram() {
       return '<button class="card li day-btn' + (done ? ' done' : '') + (up ? ' next' : '') + '" onclick="openWorkout(' + d.id + ')"><div class="row"><b class="grow">' + (d.kind === 'hiit' ? '⚡ ' : '🏋️ ') +
         (d.kind === 'hiit' ? esc(d.title || 'HIIT') : 'Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + esc(d.title) : '')) + '</b>' + (done ? '<span class="chip on">✓ This week</span>' : up ? '<span class="chip up">Up next</span>' : '') + '</div>' +
         '<span class="muted">' + (d.kind === 'hiit' ? 'HIIT workout' : n + ' exercises' + (d.finisher ? ' + finisher' : '')) + '</span></button>';
-    }).join('') + '<p class="muted" style="font-size:0.75rem;margin-top:8px;">✓ = completed in the last 7 days. Missed a day? Just do the next one — slide, don\'t skip.</p>';
+    }).join('') + '<p class="muted" style="font-size:0.75rem;margin-top:8px;">✓ = completed in the last 7 days. Missed a day? Just do the next one — slide, don\'t skip.</p>' +
+    '<div id="cardioCard"></div>';
+  paintCardioCard();
+}
+/* ── 🏃 Cardio under the program: the coach's weekly target + plan, this week's progress, one-tap log ── */
+async function paintCardioCard() {
+  const box = $('cardioCard'); if (!box || !MYP) return;
+  const P = MYP.program, goal = +P.cardio_sessions || 0, mins = +P.cardio_minutes || 0, plan = String(P.cardio_notes || '').trim();
+  const r = await sb.from('cardio_logs').select('log_date, minutes, type').eq('client_id', WHO()).gte('log_date', weekStart(todayStr()));
+  if (!$('cardioCard')) return;
+  const rows = r.error ? [] : r.data, done = rows.length, total = rows.reduce((a, x) => a + (x.minutes || 0), 0);
+  const dots = goal ? '<div class="row" style="gap:6px;margin:8px 0 2px;">' + Array.from({ length: goal }, (_, i) => '<span style="flex:1;height:10px;border-radius:6px;background:' + (i < done ? 'var(--green)' : 'var(--line)') + ';"></span>').join('') + '</div>' : '';
+  box.innerHTML = '<div class="card" style="margin-top:14px;"><div class="row"><b class="grow" style="font-size:1.05rem;">🏃 Cardio</b>' + (goal && done >= goal ? '<span class="chip on">✓ Done this week</span>' : '') + '</div>' +
+    (goal ? '<div class="muted" style="font-size:0.85rem;margin-top:2px;">Goal: <b style="color:var(--white)">' + goal + '× a week' + (mins ? ' · ' + mins + ' min each' : '') + '</b></div>' + dots +
+      '<div class="muted" style="font-size:0.75rem;">' + Math.min(done, goal) + ' of ' + goal + ' this week · ' + total + ' min total</div>'
+      : '<div class="muted" style="font-size:0.82rem;margin-top:2px;">' + (done ? done + ' session' + (done > 1 ? 's' : '') + ' this week · ' + total + ' min' : 'Walks, bike, stairs: every bit counts.') + '</div>') +
+    (plan ? '<details style="margin-top:8px;"><summary class="muted" style="font-size:0.8rem;cursor:pointer;">📋 Your cardio plan from ' + esc(COACH_NAME) + '</summary><div class="md" style="font-size:0.85rem;margin-top:6px;">' + mdText(plan) + '</div></details>' : '') +
+    (VIEW_AS ? '' : '<button class="btn block" style="margin-top:10px;" onclick="openAddCardio()">+ Log cardio</button>') + '</div>';
 }
 /* ── body stats: private, never pushed in anyone's face. Only wins get shown, as a celebration. ── */
 const BODY_GOALS = [['lose', 'Lose fat'], ['build', 'Build muscle'], ['maintain', 'Maintain'], ['scale', 'Not about the scale']];
@@ -4019,6 +4288,7 @@ function paintWorkout() {
     (LOG_FOR ? '<div class="log-for">🏋️ Logging for <b>' + esc(LOG_FOR_NAME) + '</b></div>' : '') +
     '<div class="eyebrow">' + esc(ph ? ph.name : '') + '</div><h1>' + esc(dayLabel(d)) + '</h1>' +
     (PRE_TIP && !LOG_FOR && WK.date === todayStr() ? '<div class="card" style="padding:10px 12px;font-size:0.85rem;">' + PRE_TIP + '</div>' : '') +
+    (momOf(LOG_FOR ? null : (VIEW_AS || ME)) ? '<div class="card mom-card" style="padding:10px 12px;font-size:0.8rem;">' + (momOf(VIEW_AS || ME).stage === 'pregnant' ? '🤰 Talk test: you should be able to talk. No lying flat on your back for long. Breathe out on the effort.' : '👶 Stop if you feel leaking, heaviness, pain or doming. Easier is always OK.') + ' <a href="#" onclick="openMomSigns();return false;">Warning signs</a></div>' : '') +
     '<div class="row" style="margin-bottom:12px;"><label class="muted" for="wkDate" style="font-size:0.75rem;">Logging for</label><input class="in grow" id="wkDate" type="date" max="' + todayStr() + '" value="' + WK.date + '" onchange="openWorkout(' + d.id + ', this.value)" style="min-height:40px;padding:6px 10px;"/></div>' +
     body +
     '<label class="f" for="wkNotes" style="margin-top:16px;">📝 How did it go? (your coach sees this)</label><textarea class="in" id="wkNotes" rows="2" maxlength="600" placeholder="Energy, what felt hard, anything that hurt…" onchange="workoutNotes(this.value.trim())">' + esc((WK.log && WK.log.notes) || '') + '</textarea>' +
