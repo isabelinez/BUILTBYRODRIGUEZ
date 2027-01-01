@@ -263,6 +263,8 @@ select.in.rpe { width: 112px; flex: none; min-height: 40px; padding: 6px 8px; fo
 /* messages · to-do · view-as */
 .me-btn { font-size: 0.8rem; font-weight: 800; background: var(--orange); color: var(--on-acc); border-color: transparent; letter-spacing: 0.5px; }
 .has-pfp { color: transparent !important; border: 2px solid var(--orange) !important; }
+.bub-who { display: block; font-size: 0.68rem; font-weight: 800; opacity: 0.75; margin-bottom: 2px; }
+.with-co { color: var(--orange); font-weight: 700; }
 .me-btn.on { box-shadow: 0 0 0 3px var(--bg, #0a0a0a), 0 0 0 5px var(--orange); }
 .hdr-btn { position: relative; margin-left: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--white); font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .nb { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 0.66rem; font-weight: 800; line-height: 18px; text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--black); }
@@ -667,7 +669,7 @@ const TOUR = {
 const tourKey = () => 'coachos_tour_' + (ME && ME.id);
 function tourSeen() { try { return localStorage.getItem(tourKey()) === '1'; } catch (e) { return true; } }
 function markTourSeen() { try { localStorage.setItem(tourKey(), '1'); } catch (e) {} }
-function maybeStartTour() { if (ME && !tourSeen()) setTimeout(() => { if (!tourSeen()) startIntro(); }, 900); }
+function maybeStartTour() { if (isCo()) return; if (ME && !tourSeen()) setTimeout(() => { if (!tourSeen()) startIntro(); }, 900); }
 
 function startIntro() {
   const first = (ME.full_name || '').split(' ')[0] || '';
@@ -1174,10 +1176,11 @@ async function renderInbox() {
   const last = {}; (r.data || []).forEach(m => { if (!last[m.client_id]) last[m.client_id] = m; });
   const rows = CLIENTS.filter(c => c.active || last[c.id]).sort((a, b) => (UNREAD[b.id] ? 1 : 0) - (UNREAD[a.id] ? 1 : 0) || String((last[b.id] || {}).created_at || '').localeCompare(String((last[a.id] || {}).created_at || '')) || String(a.full_name).localeCompare(String(b.full_name)));
   $('inbox').innerHTML = rows.length ? rows.map(c => { const m = last[c.id], u = UNREAD[c.id];
-    return '<button class="card client-row inbox-row" onclick="openThread(\'' + c.id + '\')"><div class="client"><div class="avatar">' + esc(initials(c.full_name || c.email)) + '</div>' +
+    return '<button class="card client-row inbox-row" onclick="openThread(\'' + c.id + '\')"><div class="client"><div class="avatar" data-pfp="' + c.id + '">' + esc(initials(c.full_name || c.email)) + '</div>' +
       '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || c.email) + '</div><div class="snip">' + (m ? (m.sender_id === ME.id ? 'You: ' : '') + esc(m.body) : '<i>No messages yet — say hi 👋</i>') + '</div></div>' +
       (u ? '<span class="nb" style="position:static;box-shadow:none;">' + u + '</span>' : m ? '<span class="muted" style="font-size:0.68rem;">' + esc(msgWhen(m.created_at, true)) + '</span>' : '') + '</div></button>'; }).join('')
     : '<div class="empty">No clients yet.</div>';
+  paintListPhotos();
 }
 function msgWhen(ts, short) {
   const d = new Date(ts), now = new Date(), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -1208,7 +1211,7 @@ async function openThread(cid, prefill, touch) {
 function useQuick(b) { const i = $('msgIn'); i.value = (i.value ? i.value.trim() + ' ' : '') + b.textContent; i.focus(); i.dispatchEvent(new Event('input')); }
 async function loadThread(first) {
   const cid = MSG_FOR; if (!cid) return;
-  const r = await sb.from('messages').select('*').eq('client_id', cid).order('created_at', { ascending: false }).limit(300);
+  const [r] = await Promise.all([sb.from('messages').select('*').eq('client_id', cid).order('created_at', { ascending: false }).limit(300), first ? loadTeam(cid) : null]);
   if (MSG_FOR !== cid || !$('thread')) return;
   if (r.error) { if (first) $('thread').innerHTML = '<div class="card soon"><p class="muted">' + (/messages/.test(r.error.message) ? 'Messages need one setup step from your coach.' : esc(friendlyErr(r.error))) + '</p></div>'; return; }
   const rows = r.data.slice().reverse(), sig = rows.map(m => m.id + (m.read_at ? 'r' : '')).join(',');
@@ -1226,7 +1229,8 @@ function paintThread() {
     const day = new Date(m.created_at).toDateString();
     if (day !== lastDay) { html += '<div class="tday">' + esc(day === new Date().toDateString() ? 'Today' : new Date(m.created_at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + '</div>'; lastDay = day; }
     const mine = m.sender_id === ME.id, lastMine = mine && !MSG_ROWS.slice(i + 1).some(x => x.sender_id === ME.id);
-    html += '<div class="bub ' + (mine ? 'me' : 'them') + '">' + esc(m.body) + '<small>' + esc(new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + (lastMine ? (m.pending ? ' · sending…' : m.read_at ? ' · Seen' : ' · Sent') : '') + '</small></div>';
+    const team = TEAMS[m.client_id] || [], who = !mine && m.sender_id !== m.client_id && team.length > 1 ? coFirst(team.find(t => t.id === m.sender_id)) : '';
+    html += '<div class="bub ' + (mine ? 'me' : 'them') + '">' + (who ? '<span class="bub-who">' + esc(who) + '</span>' : '') + esc(m.body) + '<small>' + esc(new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + (lastMine ? (m.pending ? ' · sending…' : m.read_at ? ' · Seen' : ' · Sent') : '') + '</small></div>';
   });
   box.innerHTML = html;
 }
@@ -1695,11 +1699,11 @@ async function boot() {
   const freshQ = sb.from('profiles').select('*').eq('id', session.user.id).single();
   let prof, error;
   if (cachedMe && cachedMe.id === session.user.id && cachedMe.active) {
-    prof = cachedMe;
-    freshQ.then(({ data }) => { if (!data) return; try { localStorage.setItem(pk, JSON.stringify(data)); } catch (e) {}
+    prof = normRole(cachedMe);
+    freshQ.then(({ data }) => { if (!data) return; normRole(data); try { localStorage.setItem(pk, JSON.stringify(data)); } catch (e) {}
       if (!data.active) { sb.auth.signOut(); try { localStorage.removeItem(pk); } catch (e) {} showLogin('This account is turned off. Message your coach.'); return; }
       if (ME && ME.id === data.id && !VIEW_AS) { const roleChanged = ME.role !== data.role; Object.assign(ME, data); if (roleChanged) location.reload(); } });
-  } else { ({ data: prof, error } = await freshQ); if (prof) try { localStorage.setItem(pk, JSON.stringify(prof)); } catch (e) {} }
+  } else { ({ data: prof, error } = await freshQ); normRole(prof); if (prof) try { localStorage.setItem(pk, JSON.stringify(prof)); } catch (e) {} }
   if (error || !prof) {
     if (navigator.onLine === false) { setNet('bad', 'Offline'); }
     return showLogin(error ? 'Couldn\'t load your account. Try again.' : 'Account not set up yet. Message your coach.');
@@ -1714,17 +1718,60 @@ async function boot() {
     if (!once) { try { localStorage.setItem('coachos_lang', prof.language); } catch (e) {} clearTransCookies(); location.reload(); return; }
   }
   $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
-  $('whoName').textContent = (ME.full_name || ME.email) + (ME.role === 'coach' ? ' · Coach' : '');
+  $('whoName').textContent = (ME.full_name || ME.email) + (isCo() ? ' · Co-coach' : ME.role === 'coach' ? ' · Coach' : '');
   setNet(navigator.onLine === false ? 'bad' : 'ok', navigator.onLine === false ? 'Offline' : 'Online');
   buildTabs();
   go(ME.role === 'coach' ? 'clients' : 'home');
   maybeStartTour();
   startUnreadWatch();
   const op = (location.search.match(/[?&]open=(\w+)/) || [])[1];
-  if (op && SCREENS[op] && (TABS[ME.role].some(t => t[0] === op) || op === 'messages')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go(op), 50); }
+  if (op && SCREENS[op] && (myTabs().some(t => t[0] === op) || op === 'messages')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => go(op), 50); }
   try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && ME.tz !== tz) sb.from('profiles').update({ tz }).eq('id', ME.id).then(r => { if (!r.error) ME.tz = tz; }); } catch (e) {}
-  if (ME.role === 'coach') autoStarter();
+  if (ME.role === 'coach' && !isCo()) autoStarter();
 }
+/* A co-coach works like a coach, but the database only shows them the clients shared with them */
+let COCOACHES = [], SHARES = [], CO_LOADED = false, TEAMS = {};
+async function loadCo() {
+  CO_LOADED = true; if (!ME || ME.role !== 'coach' || isCo()) return;
+  const a = await sb.from('profiles').select('id, full_name, email, active').eq('role', 'cocoach'); if (a.error) return;
+  COCOACHES = (a.data || []).filter(x => x.active);
+  const b = COCOACHES.length ? await sb.from('coach_shares').select('*') : { data: [] }; SHARES = b.error ? [] : (b.data || []);
+}
+const coFirst = p => p ? String(p.full_name || p.email || '').split(/[ @]/)[0] : '';
+function coNames(cid) { return SHARES.filter(x => x.client_id === cid).map(x => coFirst(COCOACHES.find(c => c.id === x.cocoach_id))).filter(Boolean).join(', '); }
+function openShare(cid) {
+  const c = CLIENTS.find(x => x.id === cid) || {};
+  openSheet('<div class="eyebrow">🤝 Co-coach</div><h2 style="margin-top:4px;">Share ' + esc(coFirst(c) || 'this client') + '</h2><p class="muted" style="font-size:0.8rem;">A co-coach sees and logs for <b>only</b> the clients you share. Your other clients stay private.</p>' +
+    COCOACHES.map(co => { const on = SHARES.some(x => x.client_id === cid && x.cocoach_id === co.id);
+      return '<button class="btn ' + (on ? '' : 'ghost ') + 'block" style="margin-top:10px;" onclick="toggleShare(\'' + cid + '\',\'' + co.id + '\',' + !on + ')">' + (on ? '✅ ' + esc(co.full_name || co.email) + ' · coaching with you' : '+ Share with ' + esc(co.full_name || co.email)) + '</button>'; }).join('') +
+    '<p class="muted" id="shMsg" style="font-size:0.75rem;margin-top:10px;">Tap a name to turn sharing on or off. Nothing they logged is ever deleted.</p>');
+}
+async function toggleShare(cid, coid, on) {
+  if (!on && !confirm('Stop sharing? They won\'t see this client anymore. Everything already logged stays.')) return;
+  try {
+    if (on) await must(sb.from('coach_shares').insert({ client_id: cid, cocoach_id: coid }));
+    else await must(sb.from('coach_shares').delete().eq('client_id', cid).eq('cocoach_id', coid));
+    const b = await sb.from('coach_shares').select('*'); if (!b.error) SHARES = b.data || []; delete TEAMS[cid];
+    openShare(cid); toast(on ? '🤝 Shared' : 'Sharing off'); const h = $('hubCo'); if (h) h.textContent = coNames(cid) || 'Share with a co-coach';
+  } catch (e) { $('shMsg').textContent = friendlyErr(e); }
+}
+async function loadTeam(cid) {
+  if (!cid) return []; if (TEAMS[cid]) return TEAMS[cid];
+  const r = await sb.rpc('team_names', { cid }); TEAMS[cid] = !r.error && Array.isArray(r.data) ? r.data : (!r.error && r.data ? [r.data] : []); return TEAMS[cid];
+}
+function pickWith(dayId) {
+  const d = PE.days.find(x => x.id === dayId), team = TEAMS[PE.program.client_id] || [];
+  openSheet('<div class="eyebrow">🤝 Who\'s training them</div><h2 style="margin-top:4px;">Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + esc(d.title) : '') + '</h2><p class="muted" style="font-size:0.8rem;">They\'ll see "with ___" on this workout. Change it anytime.</p>' +
+    team.map(t => { const n = coFirst(t); return '<button class="btn ' + (d.with_coach === n ? '' : 'ghost ') + 'block" style="margin-top:10px;" onclick="setWith(' + dayId + ',\'' + esc(n).replace(/'/g, '&#39;') + '\')">' + (d.with_coach === n ? '✅ ' : '') + 'With ' + esc(n) + '</button>'; }).join('') +
+    '<button class="btn ghost block" style="margin-top:10px;" onclick="setWith(' + dayId + ',\'\')">' + (!d.with_coach ? '✅ ' : '') + 'Not set</button><p class="muted" id="wMsg" style="font-size:0.75rem;margin-top:8px;"></p>');
+}
+async function setWith(dayId, n) {
+  try { await must(sb.from('program_days').update({ with_coach: n || null }).eq('id', dayId)); closeSheet(); reloadEditor(); }
+  catch (e) { $('wMsg').textContent = /with_coach/.test(e.message) ? 'Needs the latest database update first.' : friendlyErr(e); }
+}
+function normRole(p) { if (p && p.role === 'cocoach') { p.role = 'coach'; p.cocoach = true; } return p; }
+const isCo = () => !!(ME && ME.cocoach);
+function myTabs() { return isCo() ? TABS.cocoach : TABS[ME.role]; }
 /* A brand-new coach never sees an empty library: fill the starter library once, only if it has no exercises at all. */
 let AUTO_STARTER_RAN = false;
 async function autoStarter() {
@@ -1758,12 +1805,13 @@ if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' && ME) { M
 
 /* ════════════════════ TABS ════════════════════ */
 const TABS = {
+  cocoach: [['clients', '👥', 'Clients'], ['account', '⚙️', 'Account']],
   coach:  [['clients', '👥', 'Clients'], ['business', '💼', 'Business'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
   client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['food', '🍽️', 'Food'], ['calendar', '📅', 'Calendar'], ['recovery', '😴', 'Recovery']]
 };
 function buildTabs() {
   if ($('meBtn')) { const client = ME.role === 'client'; $('meBtn').classList.toggle('hidden', !client); if (client) paintMeBtn(); }
-  $('tabs').innerHTML = TABS[ME.role].map(([id, ic, label]) =>
+  $('tabs').innerHTML = myTabs().map(([id, ic, label]) =>
     '<button data-tab="' + id + '" onclick="go(\'' + id + '\')"><span class="ic">' + ic + '</span>' + label + '<i class="nb hidden" id="tb-' + id + '"></i></button>').join('');
 }
 function go(tab) {
@@ -1831,7 +1879,7 @@ let CLIENTS = [];
 async function renderClients() {
   const s = $('screen');
   s.innerHTML = '<div class="eyebrow">' + esc(COACH_NAME) + '</div><h1>Clients</h1>' +
-    '<button class="btn block" onclick="openAddClient()">+ Add client</button>' +
+    (isCo() ? '<p class="muted" style="font-size:0.8rem;">🤝 Clients you share with ' + esc(COACH_NAME) + '. Everything you both log saves in one place.</p>' : '<button class="btn block" onclick="openAddClient()">+ Add client</button>') +
     '<div id="clientList" style="margin-top:14px;">' + (CLIENTS.length ? '' : '<div class="empty">Loading…</div>') + '</div>';
   if (!CLIENTS.length) { try { CLIENTS = JSON.parse(localStorage.getItem('coachos_clients_' + ME.id) || '[]'); } catch (e) { CLIENTS = []; } }
   if (CLIENTS.length) paintClients();
@@ -1869,14 +1917,32 @@ function clientFlags(c) {
 }
 function paintClients() {
   const list = $('clientList'); if (!list) return;
-  if (!CLIENTS.length) { list.innerHTML = '<div class="empty">No clients yet.<br>Tap <b>+ Add client</b> to create their login.</div>'; return; }
+  if (!CLIENTS.length) { list.innerHTML = '<div class="empty">' + (isCo() ? 'No shared clients yet.<br>' + esc(COACH_NAME) + ' adds them for you.' : 'No clients yet.<br>Tap <b>+ Add client</b> to create their login.') + '</div>'; return; }
   const on = CLIENTS.filter(c => c.active).length, need = CLIENTS.filter(c => clientFlags(c).length).length;
   list.innerHTML = (need ? '<div class="card alert-card" style="padding:12px 14px;"><b>🔥 ' + need + ' client' + (need === 1 ? '' : 's') + ' need' + (need === 1 ? 's' : '') + ' you today</b><div class="muted" style="font-size:0.76rem;margin-top:2px;">Unread messages, missed workouts or a check-in due. A quick message keeps them training (and paying).</div></div>' : '') +
     '<p class="muted" style="margin-bottom:8px;">' + on + ' active · ' + (CLIENTS.length - on) + ' turned off · tap a client to open</p>' +
     CLIENTS.map(c => '<button class="card client-row" onclick="openClientHub(\'' + c.id + '\')">' +
-      '<div class="client"><div class="avatar">' + esc(initials(c.full_name || c.email)) + '</div>' +
+      '<div class="client"><div class="avatar" data-pfp="' + c.id + '">' + esc(initials(c.full_name || c.email)) + '</div>' +
       '<div class="grow notranslate" translate="no" style="min-width:0;flex:1;text-align:left;"><div class="name">' + esc(c.full_name || '(no name)') + (parqFlag(c.parq) ? ' <span title="PAR-Q: needs doctor OK">⚠️</span>' : '') + (momOf(c) ? ' <span class="chip on" style="font-size:0.6rem;">' + momOf(c).short + '</span>' : '') + '</div><div class="email">' + esc(c.email) + (c.language && c.language !== 'en' ? ' · 🌐 ' + esc(langName(c.language)) : '') + '</div>' + (clientFlags(c).length ? '<div class="flags">' + clientFlags(c).map(([k, t]) => '<span class="flag ' + k + '">' + esc(t) + '</span>').join('') + '</div>' : '') + '</div>' +
       '<span class="chip ' + (c.active ? 'on' : 'off') + '">' + (c.active ? 'Active' : 'Off') + '</span><span class="chev">›</span></div></button>').join('');
+  paintListPhotos();
+}
+/* client list + inbox: each client's newest Pulse check photo as their picture (one lookup for everyone) */
+async function paintListPhotos() {
+  const els = [...document.querySelectorAll('[data-pfp]')]; if (!els.length) return;
+  const ids = [...new Set(els.map(e => e.dataset.pfp))], need = ids.filter(id => !(PFP[id] && PFP[id].exp > Date.now()));
+  if (need.length) {
+    const r = await sb.from('progress_photos').select('client_id, path, taken_on, id').in('client_id', need).eq('pose', 'Pulse check').order('taken_on', { ascending: false }).order('id', { ascending: false }).limit(1000);
+    if (!r.error) {
+      const pick = {}; (r.data || []).forEach(p => { if (!pick[p.client_id]) pick[p.client_id] = p; });
+      await Promise.all(need.map(async id => {
+        if (!pick[id]) { PFP[id] = { url: '', exp: Date.now() + 600000 }; return; }
+        const u = await sb.storage.from(PH_BUCKET).createSignedUrl(pick[id].path, 43200);
+        PFP[id] = { url: (u.data && u.data.signedUrl) || '', exp: Date.now() + 40000000 };
+      }));
+    }
+  }
+  document.querySelectorAll('[data-pfp]').forEach(el => { const p = PFP[el.dataset.pfp]; if (p && p.url) pfpStyle(el, p.url, el.textContent); });
 }
 
 /* ════════════════════ COACH · CLIENT PAGE (everything about one client) ════════════════════ */
@@ -1884,6 +1950,7 @@ let HUB_ID = null;
 function backToHub() { const id = HUB_ID; if (id) openClientHub(id); else go('clients'); }
 const hubName = c => (c.full_name || c.email || 'Client');
 async function openClientHub(cid) {
+  if (!CO_LOADED) await loadCo();
   let c = CLIENTS.find(x => x.id === cid);
   if (!c) { const r = await sb.from('profiles').select('*').eq('id', cid).single(); if (r.error) return go('clients'); c = r.data; CLIENTS.push(c); }
   closeSheet(); LOG_FOR = null; FOOD_FOR = null; HUB_ID = cid; TAB = 'clients';
@@ -1903,17 +1970,18 @@ async function openClientHub(cid) {
       tile('📅', 'Calendar', 'Every day logged', "openCalendar('" + cid + "','" + nm + "',true)") +
       tile('📈', 'Progress', 'Score, check-ins, charts', "renderProgress('" + cid + "','" + nm + "',true)") +
       tile('🍽️', 'Food', 'Meals & macros', "openClientFood('" + cid + "')") +
-      tile('🎯', 'Goals & targets', 'Steps, water, check-ins', "openGoals('" + cid + "')") +
-      (hasCol(c, 'mom_stage') ? tile('🤰', 'Pregnancy & postpartum', momOf(c) ? momOf(c).short : 'Off · turn on if needed', "openMom('" + cid + "')", !!momOf(c)) : '') +
+      (isCo() ? '' : tile('🎯', 'Goals & targets', 'Steps, water, check-ins', "openGoals('" + cid + "')")) +
+      (!isCo() && COCOACHES.length ? tile('🤝', 'Co-coach', '<span id="hubCo">' + esc(coNames(cid) || 'Share with a co-coach') + '</span>', "openShare('" + cid + "')", !!coNames(cid)) : '') +
+      (!isCo() && hasCol(c, 'mom_stage') ? tile('🤰', 'Pregnancy & postpartum', momOf(c) ? momOf(c).short : 'Off · turn on if needed', "openMom('" + cid + "')", !!momOf(c)) : '') +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[cid] ? '<b style="color:#f87171">' + UNREAD[cid] + ' new</b>' : 'Chat with them', "openThread('" + cid + "')", !!UNREAD[cid]) : '') +
       tile('👀', 'View as client', 'See exactly what they see', "viewAsClient('" + cid + "')") +
-      (PKG_OK && SHOW_PACKAGES ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
+      (!isCo() && PKG_OK && SHOW_PACKAGES ? tile('📦', 'Package', '<span id="hubPkg">…</span>', "openPackage('" + cid + "')") : '') +
     '</div>' +
-    '<div class="grp">Account</div><div class="card hub-acct">' +
+    (isCo() ? '<div class="card hub-acct"><button class="row-btn" onclick="openParq(CLIENTS.find(x=>x.id===\'' + cid + '\'))">🩺 Health check answers' + (parqFlag(c.parq) ? ' ⚠️' : '') + '<span class="chev">›</span></button></div>' : '<div class="grp">Account</div><div class="card hub-acct">' +
       '<button class="row-btn" onclick="openResend(\'' + cid + '\')">📨 Resend their link<span class="chev">›</span></button>' +
       '<button class="row-btn" onclick="openResetPassword(\'' + cid + '\')">🔑 Reset password<span class="chev">›</span></button>' +
       '<button class="row-btn" onclick="openParq(CLIENTS.find(x=>x.id===\'' + cid + '\'))">🩺 Health check answers' + (parqFlag(c.parq) ? ' ⚠️' : '') + '<span class="chev">›</span></button>' +
-      '<button class="row-btn ' + (c.active ? 'danger-t' : '') + '" onclick="toggleClient(\'' + cid + '\', ' + !c.active + ', this)">' + (c.active ? '⏸ Turn off account' : '▶ Turn account back on') + '</button></div>';
+      '<button class="row-btn ' + (c.active ? 'danger-t' : '') + '" onclick="toggleClient(\'' + cid + '\', ' + !c.active + ', this)">' + (c.active ? '⏸ Turn off account' : '▶ Turn account back on') + '</button></div>');
   window.scrollTo(0, 0);
   const t = todayStr(), ws = periodStart('week', t);
   const [wl, dl, rl, ml, last] = await Promise.all([
@@ -2838,7 +2906,7 @@ async function copyProgram(pid, opts) {
     src.phases.forEach(x => phaseMap[x.id] = rows.find(r => r.phase_number === x.phase_number).id);
   }
   for (const dd of src.days) {   // one at a time keeps the id mapping simple and safe
-    const r = await must(sb.from('program_days').insert({ program_id: np.id, phase_id: phaseMap[dd.phase_id], day_number: dd.day_number, title: dd.title, kind: dd.kind, hiit_workout_id: dd.hiit_workout_id, ...(dd.finisher ? { finisher: dd.finisher } : {}) }).select('id').single());
+    const r = await must(sb.from('program_days').insert({ program_id: np.id, phase_id: phaseMap[dd.phase_id], day_number: dd.day_number, title: dd.title, kind: dd.kind, hiit_workout_id: dd.hiit_workout_id, ...(dd.finisher ? { finisher: dd.finisher } : {}), ...(dd.with_coach ? { with_coach: dd.with_coach } : {}) }).select('id').single());
     dayMap[dd.id] = r.id;
   }
   if (src.exercises.length) await must(sb.from('program_exercises').insert(src.exercises.map(e => ({
@@ -3106,7 +3174,7 @@ let PE = null, PE_PHASE = null;
 async function openProgramEditor(pid) {
   TAB = HUB_ID ? 'clients' : 'programs'; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
   $('screen').innerHTML = '<div class="empty">Loading…</div>';
-  try { if (!EXERCISES.length || !HIITS.length) await loadLibrary(); PE = await loadProgram(pid); } catch (e) { $('screen').innerHTML = '<div class="empty">' + esc(friendlyErr(e)) + '</div>'; return; }
+  try { if (!EXERCISES.length || !HIITS.length) await loadLibrary(); PE = await loadProgram(pid); await loadTeam(PE.program.client_id); } catch (e) { $('screen').innerHTML = '<div class="empty">' + esc(friendlyErr(e)) + '</div>'; return; }
   if (!PE.phases.find(p => p.id === PE_PHASE)) PE_PHASE = PE.phases.length ? PE.phases[0].id : null;
   paintEditor();
 }
@@ -3142,7 +3210,7 @@ function dayBlock(d) {
         '<span class="muted">' + (sec === 'main' || x.sets > 1 ? x.sets + ' × ' : '') + esc(x.reps) + (x.tempo ? ' · tempo ' + esc(x.tempo) : '') + (x.rest_seconds ? ' · rest ' + x.rest_seconds + 's' : '') + '</span></div>' +
         '<button class="mv" onclick="moveSlot(' + x.id + ',-1)" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button class="mv" onclick="moveSlot(' + x.id + ',1)" aria-label="Move down"' + (i < ex.length - 1 ? '' : ' disabled') + '>↓</button></div>').join('') + '</div>';
   };
-  return '<div class="card day-card"><div class="row"><b class="grow">🏋️ Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + esc(d.title) : '') + '</b><button class="btn ghost small" onclick="renameDay(' + d.id + ')">Name</button></div>' +
+  return '<div class="card day-card"><div class="row"><b class="grow">🏋️ Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + esc(d.title) : '') + '</b>' + ((TEAMS[PE.program.client_id] || []).length > 1 ? '<button class="btn ghost small" onclick="pickWith(' + d.id + ')" style="margin-right:6px;">🤝 ' + (d.with_coach ? esc(d.with_coach) : 'Who') + '</button>' : '') + '<button class="btn ghost small" onclick="renameDay(' + d.id + ')">Name</button></div>' +
     part('warmup') + part('main') +
     '<div class="pe-sec"><div class="row"><span class="pe-h grow">🔥 Finisher' + (d.finisher ? '' : ' <span class="muted">(optional)</span>') + '</span><button class="btn ghost small" onclick="editFinisher(' + d.id + ')">' + (d.finisher ? 'Edit' : '+ Add') + '</button></div>' +
       (d.finisher ? '<div class="muted" style="font-size:0.8rem;padding:4px 0;">' + esc(d.finisher.name) + ' · ' + d.finisher.rounds + ' × ' + d.finisher.on + 's / ' + d.finisher.off + 's</div>' : '') + '</div>' +
@@ -4256,7 +4324,7 @@ function paintMyProgram() {
       const n = MYP.exercises.filter(x => x.program_day_id === d.id && secOf(x) === 'main').length, done = doneThisWeek(d.id), up = d.id === next && !done;
       return '<button class="card li day-btn' + (done ? ' done' : '') + (up ? ' next' : '') + '" onclick="openWorkout(' + d.id + ')"><div class="row"><b class="grow">' + (d.kind === 'hiit' ? '⚡ ' : '🏋️ ') +
         (d.kind === 'hiit' ? esc(d.title || 'HIIT') : 'Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + esc(d.title) : '')) + '</b>' + (done ? '<span class="chip on">✓ This week</span>' : up ? '<span class="chip up">Up next</span>' : '') + '</div>' +
-        '<span class="muted">' + (d.kind === 'hiit' ? 'HIIT workout' : n + ' exercises' + (d.finisher ? ' + finisher' : '')) + '</span></button>';
+        '<span class="muted">' + (d.kind === 'hiit' ? 'HIIT workout' : n + ' exercises' + (d.finisher ? ' + finisher' : '')) + (d.with_coach ? ' · <b class="with-co">🤝 with ' + esc(d.with_coach) + '</b>' : '') + '</span></button>';
     }).join('') + '<p class="muted" style="font-size:0.72rem;margin:6px 2px 0;">Missed a day? Just do the next one. Slide, don\'t skip.</p>' +
     '<div id="cardioCard"></div>';
   paintCardioCard();
@@ -4625,7 +4693,7 @@ function renderAccount() {
     e.preventDefault(); const name = $('accName').value.trim(), m = $('nameMsg');
     const { error } = await sb.from('profiles').update({ full_name: name }).eq('id', ME.id);
     m.className = 'msg ' + (error ? 'err' : 'ok'); m.textContent = error ? 'Couldn\'t save. Try again.' : 'Saved ✓';
-    if (!error) { ME.full_name = name; $('whoName').textContent = name + (ME.role === 'coach' ? ' · Coach' : ''); }
+    if (!error) { ME.full_name = name; $('whoName').textContent = name + (isCo() ? ' · Co-coach' : ME.role === 'coach' ? ' · Coach' : ''); }
   });
   $('pwForm').addEventListener('submit', async e => {
     e.preventDefault(); const m = $('pwMsg');
