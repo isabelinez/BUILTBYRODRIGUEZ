@@ -3011,6 +3011,19 @@ function piMatch(name) {   // exact name first; then the same move without the e
   return hits.length === 1 ? hits[0] : null;
 }
 function piBadge(name) { return piMatch(name) ? '<span class="chip on" title="Already in your library">✓ library</span>' : '<span class="chip" title="Will be added to your library">➕ new</span>'; }
+function piExtras() {   // cardio, nutrition, recovery, guide (+ warm-up / cool-down notes) from the pasted program, all editable before saving
+  const P = PI; P.cardio = P.cardio || {}; const ta = (k, label, ph, val, path) => '<label class="f">' + label + '</label><textarea class="in" rows="3" placeholder="' + ph + '" oninput="' + path + '=this.value">' + esc(val || '') + '</textarea>';
+  const wc = [P.warmup_note ? '🔥 Warm-up: ' + P.warmup_note : '', P.cooldown_note ? '🧊 Cool-down: ' + P.cooldown_note : ''].filter(Boolean).join('\n');
+  if (wc && !P._wcMerged) { P.guide = [wc, P.guide || ''].filter(Boolean).join('\n'); P._wcMerged = true; }
+  const have = [P.guide, P.cardio.notes, P.cardio.sessions_per_week, P.nutrition_notes, P.recovery_notes, (P.habits || []).length].filter(Boolean).length;
+  return '<details class="card" style="margin-top:14px;"' + (have ? ' open' : '') + '><summary style="cursor:pointer;"><b>📋 Everything else in the program</b> <span class="muted" style="font-size:0.78rem;">' + (have ? have + ' found' : 'nothing found, add your own') + '</span></summary>' +
+    ta('g', '📋 Guide · warm-up, cool-down, schedule, safety', 'e.g. Warm-up: breathing + mobility 6 min', P.guide, 'PI.guide') +
+    '<div class="row" style="gap:8px;margin-top:4px;"><label class="grow"><span class="f">🏃 Cardio times / week</span><input class="in" type="number" min="0" max="7" value="' + (P.cardio.sessions_per_week ?? '') + '" oninput="PI.cardio.sessions_per_week=this.value===\'\'?null:+this.value"/></label><label class="grow"><span class="f">Minutes each</span><input class="in" type="number" min="0" max="600" value="' + (P.cardio.minutes ?? '') + '" oninput="PI.cardio.minutes=this.value===\'\'?null:+this.value"/></label></div>' +
+    ta('c', '🏃 Cardio plan', 'e.g. Sled 8 × 20 s on / 20 s walk', P.cardio.notes, 'PI.cardio.notes') +
+    ta('n', '🍽️ Nutrition', 'e.g. 150 g protein a day', P.nutrition_notes, 'PI.nutrition_notes') +
+    ta('r', '😴 Recovery · sleep, steps, stress', 'e.g. Sleep 7-8 h, 8,000 steps', P.recovery_notes, 'PI.recovery_notes') +
+    ((P.habits || []).length ? '<label class="f">✅ Daily habits</label><input class="in" value="' + esc(P.habits.join(', ')) + '" oninput="PI.habits=this.value.split(\',\').map(x=>x.trim()).filter(Boolean).slice(0,6)"/>' : '') + '</details>';
+}
 function piReview() {
   if ($('piTo')) PI_TO = $('piTo').value;
   if (!CLIENTS.length && !piReview.loading) { piReview.loading = true; sb.from('profiles').select('*').eq('role', 'client').order('full_name').then(r => { if (!r.error) CLIENTS = r.data; piReview.loading = false; if (PI && $('piSave')) piReview(); }); }
@@ -3030,6 +3043,7 @@ function piReview() {
     '<p class="muted" style="font-size:0.8rem;">' + nEx + ' exercises' + (nNew ? ' · ' + nNew + ' new to your library' : ' · all already in your library') + '. Fix anything, then approve. It saves as a <b>template</b>: no client sees it until you assign it.</p>' +
     (P.warnings && P.warnings.length ? '<div class="card warn-card" style="padding:10px 12px;"><b>⚠️ Double-check</b>' + P.warnings.map(w => '<div class="muted" style="font-size:0.78rem;margin-top:4px;">• ' + esc(w) + '</div>').join('') + '</div>' : '') +
     '<label class="f" for="piName">Program name</label><input class="in" id="piName" maxlength="80" value="' + esc(P.name) + '" oninput="PI.name=this.value"/>' +
+    piExtras() +
     '<datalist id="piLib">' + EXERCISES.map(e => '<option value="' + esc(e.name) + '">').join('') + '</datalist>' +
     P.phases.map((ph, pi) => '<div class="grp" style="margin-top:18px;">Phase ' + (pi + 1) + '</div><div class="row" style="gap:6px;"><input class="in grow" value="' + esc(ph.name) + '" oninput="PI.phases[' + pi + '].name=this.value"/><label style="width:80px;"><input class="in" type="number" min="1" max="52" value="' + ph.weeks + '" oninput="PI.phases[' + pi + '].weeks=Math.max(1,+this.value||1)"/></label><span class="muted" style="font-size:0.75rem;">weeks</span></div>' +
       ph.days.map((d, di) => '<div class="card" style="margin-top:10px;background:transparent;"><div class="row"><input class="in grow" style="font-weight:800;" value="' + esc(d.title) + '" oninput="PI.phases[' + pi + '].days[' + di + '].title=this.value"/><button class="x-sm" aria-label="Remove day" onclick="piDelDay(' + pi + ',' + di + ')">✕</button></div>' +
@@ -3055,7 +3069,14 @@ async function piSave(btn) {
     if (rows.length) { const added = await must(sb.from('exercises').insert(rows).select('*')); EXERCISES.push(...added); }
     for (const x of all) { const e = piMatch(x.name); if (e && x.video_url && !e.video_url) { await sb.from('exercises').update({ video_url: x.video_url }).eq('id', e.id); e.video_url = x.video_url; } }   // only fills an empty video — never replaces yours
     const dpw = Math.max(1, Math.min(7, Math.max(...P.phases.map(ph => ph.days.length))));
-    const pr = await must(sb.from('programs').insert({ name: String(P.name || 'Imported program').trim().slice(0, 80), days_per_week: dpw, is_template: true, notes: String(P.notes || '').slice(0, 1000) }).select('id').single());
+    const base = { name: String(P.name || 'Imported program').trim().slice(0, 80), days_per_week: dpw, is_template: true, notes: String(P.notes || '').slice(0, 1000) }, cd = P.cardio || {};
+    if (P.warmup_note || P.cooldown_note) { const wc = [P.warmup_note ? '🔥 Warm-up: ' + P.warmup_note : '', P.cooldown_note ? '🧊 Cool-down: ' + P.cooldown_note : ''].filter(Boolean).join('\n'); if (!P._wcMerged) P.guide = [wc, P.guide || ''].filter(Boolean).join('\n'); }
+    const more = { guide: String(P.guide || '').slice(0, 4000), cardio_notes: String(cd.notes || '').slice(0, 2000), nutrition_notes: String(P.nutrition_notes || '').slice(0, 3000), recovery_notes: String(P.recovery_notes || '').slice(0, 3000), ...((P.habits || []).length ? { habits: P.habits.slice(0, 6) } : {}) };
+    const cardioN = { cardio_sessions: cd.sessions_per_week ?? null, cardio_minutes: cd.minutes ?? null };
+    let prr = await sb.from('programs').insert({ ...base, ...more, ...cardioN }).select('id').single();
+    if (prr.error && /cardio_/.test(prr.error.message)) prr = await sb.from('programs').insert({ ...base, ...more }).select('id').single();
+    if (prr.error && /guide|notes|habits/.test(prr.error.message)) prr = await sb.from('programs').insert(base).select('id').single();
+    const pr = await must(prr);
     for (let i = 0; i < P.phases.length; i++) {
       const ph = P.phases[i], phr = await must(sb.from('program_phases').insert({ program_id: pr.id, phase_number: i + 1, name: ph.name || 'Phase ' + (i + 1), weeks: ph.weeks || 4 }).select('id').single());
       for (let j = 0; j < ph.days.length; j++) {
