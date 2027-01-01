@@ -2888,10 +2888,13 @@ function openImport(keep) {
     '<label class="btn ghost block" style="margin-top:8px;cursor:pointer;">🎥 Screen recording or video<input type="file" accept="video/*" id="piVid" hidden/></label>' +
     '<label class="btn ghost block" style="margin-top:8px;cursor:pointer;">📄 PDF<input type="file" accept="application/pdf" id="piPdf" hidden/></label>' +
     '<label class="f" for="piText">YouTube link, program text, or just describe it</label><textarea class="in" id="piText" rows="5" placeholder="Paste a YouTube link, copy-paste a program, or type it, e.g.\nDay 1 Lower: hip thrust 4x8-10, RDL 3x10, walking lunges 3x12/leg\nDay 2 Upper: …">' + esc(PI_SRC.text || '') + '</textarea>' +
+    '<label class="f" for="piTo0">Give it to (optional)</label><select class="in" id="piTo0"><option value="">Nobody yet, just make a template</option>' + CLIENTS.filter(c => c.active).map(c => '<option value="' + c.id + '"' + (PI_TO === c.id ? ' selected' : '') + '>' + esc(c.full_name || c.email) + '</option>').join('') + '</select>' +
     '<label class="f" for="piLang">Save the program in</label><select class="in" id="piLang">' + [['English', '🇺🇸 English (translates it if needed)'], ['Spanish', '🇪🇸 Español (lo traduce si hace falta)'], ['original', '↔️ Same language as the source']].map(([v, l]) => '<option value="' + v + '"' + ((PI_SRC.lang || 'English') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
     '<div id="piHave" style="margin-top:10px;">' + (have ? '<div class="card" style="padding:10px 12px;"><div class="row"><span class="grow" style="font-size:0.85rem;">' + esc([PI_SRC.labels.join(' · '), PI_SRC.pdfName ? '📄 ' + PI_SRC.pdfName : ''].filter(Boolean).join(' · ')) + '</span><button class="x-sm" aria-label="Clear" onclick="openImport()">✕</button></div></div>' : '') + '</div>' +
     '<button class="btn block" style="margin-top:12px;" id="piGo">✨ Build my program</button><div class="msg err" id="piMsg"></div>');
-  const keepText = () => { PI_SRC.text = $('piText').value; PI_SRC.link = $('piLink').value; PI_SRC.lang = $('piLang').value; };
+  const keepText = () => { PI_SRC.text = $('piText').value; PI_SRC.link = $('piLink').value; PI_SRC.lang = $('piLang').value; PI_TO = $('piTo0').value; };
+  $('piTo0').onchange = () => { PI_TO = $('piTo0').value; };
+  if (!CLIENTS.length) sb.from('profiles').select('*').eq('role', 'client').order('full_name').then(r => { if (!r.error && r.data.length && $('piTo0')) { CLIENTS = r.data; const cur = PI_TO; $('piTo0').innerHTML = '<option value="">Nobody yet, just make a template</option>' + CLIENTS.filter(c => c.active).map(c => '<option value="' + c.id + '"' + (cur === c.id ? ' selected' : '') + '>' + esc(c.full_name || c.email) + '</option>').join(''); } });
   $('piPaste').onclick = async () => { try { const t = (await navigator.clipboard.readText() || '').trim(); if (t) { $('piLink').value = t; PI_SRC.link = t; } else toast('Nothing copied yet'); } catch (e) { $('piLink').focus(); toast('Long-press the box and tap Paste'); } };
   $('piImg').onchange = async e => { keepText(); const fs = [...e.target.files]; if (!fs.length) return; $('piMsg').textContent = 'Reading ' + fs.length + ' image(s)…';
     try { for (const f of fs.slice(0, 24 - PI_SRC.images.length)) PI_SRC.images.push(imgToJpeg(await fileToImage(f), 1600, 0.75).b64); PI_SRC.labels.push('📸 ' + fs.length + ' screenshot' + (fs.length > 1 ? 's' : '')); openImport(true); }
@@ -2903,18 +2906,21 @@ function openImport(keep) {
   $('piPdf').onchange = async e => { keepText(); const f = e.target.files[0]; if (!f) return; if (f.size > 9.5e6) { $('piMsg').textContent = 'That PDF is too big (max 9 MB). Try screenshots of the pages.'; return; }
     PI_SRC.pdf = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(f); }); PI_SRC.pdfName = f.name; openImport(true); };
   $('piGo').onclick = async () => {
-    const t = $('piText').value.trim(), lk = $('piLink').value.trim(); PI_SRC.text = t; PI_SRC.link = lk; PI_SRC.lang = $('piLang').value;
+    const t = $('piText').value.trim(), lk = $('piLink').value.trim(); PI_SRC.text = t; PI_SRC.link = lk; PI_SRC.lang = $('piLang').value; PI_TO = $('piTo0').value;
     if (lk && !/^https?:\/\//i.test(lk)) { $('piMsg').textContent = 'That doesn\'t look like a link. It should start with https://'; return; }
     if (!t && !lk && !PI_SRC.images.length && !PI_SRC.pdf) { $('piMsg').textContent = 'Paste a link, add screenshots, a video or a PDF, or type the program first.'; return; }
-    openSheet('<div style="text-align:center;padding:30px 0;"><div class="spin" style="margin:0 auto 14px;"></div><b>Building your program…</b><p class="muted" style="font-size:0.8rem;margin-top:6px;">Usually 20–60 seconds. Keep this screen open.</p></div>');
+    openSheet('<div style="text-align:center;padding:30px 0;"><div class="spin" style="margin:0 auto 14px;"></div><b id="piStep">' + (lk ? '🔗 Opening your link…' : '📖 Reading it…') + '</b><p class="muted" style="font-size:0.8rem;margin-top:6px;"><span id="piSec">0</span>s · usually under 15 seconds</p></div>');
+    const st = Date.now(), steps = ['📖 Reading the program…', '🏋️ Building the days…', '🔢 Adding sets, reps & rest…', '✨ Almost done…'];
+    const tick = setInterval(() => { const s2 = Math.round((Date.now() - st) / 1000); if (!$('piSec')) return clearInterval(tick); $('piSec').textContent = s2; $('piStep').textContent = steps[Math.min(steps.length - 1, Math.floor(s2 / 4))]; }, 500);
     try {
       const links = [...new Set([lk, ...(t.match(/https?:\/\/\S+/g) || [])].filter(Boolean))].slice(0, 5);
       const data = await callAI({ kind: 'program', images: PI_SRC.images, pdf: PI_SRC.pdf || undefined, links, text: t, out_lang: PI_SRC.lang });
       const P = data && data.program;
       if (!P || !P.phases || !P.phases.length) throw new Error((P && P.warnings && P.warnings[0]) || 'No workout program found in that. Try clearer screenshots or paste the text.');
       if (!EXERCISES.length) await loadLibrary();
-      PI = P; if (!PI.name) PI.name = 'Imported program'; piReview();
+      clearInterval(tick); PI = P; if (!PI.name) PI.name = 'Imported program'; piReview();
     } catch (err) {
+      clearInterval(tick);
       openSheet('<div class="eyebrow" style="color:var(--red)">Couldn\'t finish that</div><h2 style="margin-top:4px;">No worries</h2><p class="muted">' + esc(/not found|404|Failed to send|FunctionsFetchError/i.test(String(err && err.message)) ? 'Program import needs the latest update on your Supabase.' : friendlyErr(err)) + '</p><button class="btn block" style="margin-top:16px;" onclick="openImport(true)">Back</button>');
     }
   };
@@ -2952,7 +2958,7 @@ function piReview() {
       ph.days.map((d, di) => '<div class="card" style="margin-top:10px;background:transparent;"><div class="row"><input class="in grow" style="font-weight:800;" value="' + esc(d.title) + '" oninput="PI.phases[' + pi + '].days[' + di + '].title=this.value"/><button class="x-sm" aria-label="Remove day" onclick="piDelDay(' + pi + ',' + di + ')">✕</button></div>' +
         d.exercises.map((x, xi) => exRow(pi, di, xi, x)).join('') +
         '<button class="btn ghost small block" style="margin-top:6px;" onclick="piAdd(' + pi + ',' + di + ')">+ Add exercise</button></div>').join('')).join('') +
-    '<label class="f" for="piTo" style="margin-top:18px;">Also give it to a client right away? (optional)</label><select class="in" id="piTo"><option value="">No, just save it as a template</option>' + CLIENTS.filter(c => c.active).map(c => '<option value="' + c.id + '"' + (PI_TO === c.id ? ' selected' : '') + '>' + esc(c.full_name || c.email) + '</option>').join('') + '</select>' +
+    '<label class="f" for="piTo" style="margin-top:18px;">👤 Give it to</label><select class="in" id="piTo"><option value="">Nobody yet, just save the template</option>' + CLIENTS.filter(c => c.active).map(c => '<option value="' + c.id + '"' + (PI_TO === c.id ? ' selected' : '') + '>' + esc(c.full_name || c.email) + '</option>').join('') + '</select>' +
     '<button class="btn block" style="margin-top:12px;" id="piSave" onclick="piSave(this)">✅ Approve & save</button>' +
     '<button class="btn ghost block" style="margin-top:8px;" onclick="openImport(true)">Start over</button><div class="msg err" id="piMsg"></div>');
 }
