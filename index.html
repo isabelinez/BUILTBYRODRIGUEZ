@@ -2941,7 +2941,7 @@ function piReview() {
   const exRow = (pi, di, xi, x) => { const at = pi + ',' + di + ',' + xi;
     return '<div class="card" style="padding:10px;margin:6px 0;"><div class="row" style="gap:6px;">' +
       '<select class="in" style="width:auto;padding:6px;font-size:0.78rem;" onchange="PI.phases[' + pi + '].days[' + di + '].exercises[' + xi + '].section=this.value">' + Object.keys(PI_SEC).map(k => '<option value="' + k + '"' + (x.section === k ? ' selected' : '') + '>' + PI_SEC[k] + '</option>').join('') + '</select>' +
-      '<span class="grow"></span><span id="pib-' + pi + '-' + di + '-' + xi + '">' + piBadge(x.name) + '</span><button class="x-sm" aria-label="Remove" onclick="piDel(' + at + ')">✕</button></div>' +
+      '<span class="grow"></span>' + (x.video_url ? '<a href="' + esc(x.video_url) + '" target="_blank" rel="noopener" class="chip" title="Video from your link" style="text-decoration:none;">🎬</a>' : '') + '<span id="pib-' + pi + '-' + di + '-' + xi + '">' + piBadge(x.name) + '</span><button class="x-sm" aria-label="Remove" onclick="piDel(' + at + ')">✕</button></div>' +
       '<input class="in" style="margin-top:6px;font-weight:700;" list="piLib" value="' + esc(x.name) + '" oninput="piSet(' + at + ',\'name\',this.value);$(\'pib-' + pi + '-' + di + '-' + xi + '\').innerHTML=piBadge(this.value)"/>' +
       '<div class="row" style="gap:6px;margin-top:6px;">' +
         '<label style="width:58px;"><span class="f" style="margin:0;font-size:0.66rem;">Sets</span><input class="in" type="number" min="1" max="20" value="' + x.sets + '" oninput="piSet(' + at + ',\'sets\',Math.max(1,+this.value||1))"/></label>' +
@@ -2995,7 +2995,8 @@ async function piSave(btn) {
     }
     PI = null; PI_SRC = { images: [], labels: [], pdf: null, pdfName: '' };
     if (TAB === 'programs') renderPrograms();
-    const newEx = rows.length ? ' ' + rows.length + ' new exercise' + (rows.length > 1 ? 's were' : ' was') + ' added to your library (add demo videos anytime).' : '';
+    const withVid = rows.filter(r => r.video_url).length, noVid = rows.length - withVid;
+    const newEx = rows.length ? ' ' + rows.length + ' new exercise' + (rows.length > 1 ? 's were' : ' was') + ' added to your library' + (withVid ? ', ' + withVid + ' with the videos from your link' : '') + (noVid ? (withVid ? '. ' : ' (') + noVid + ' need' + (noVid > 1 ? '' : 's') + ' a video, add it anytime in Library' + (withVid ? '.' : ').') : '.') : '';
     openSheet('<div style="text-align:center;padding:10px 0 4px;"><div style="font-size:2.6rem;">✅</div><h2 style="margin-top:6px;">' + (given ? 'Done! ' + esc(given.name) + ' has it' : 'Saved as a template') + '</h2><p class="muted" style="font-size:0.82rem;">' + (given ? 'It\'s on their Program tab now, and saved as a template too.' : 'Nothing was sent to any client.') + newEx + '</p></div>' +
       (given ? '<button class="btn block" style="margin-top:12px;" onclick="closeSheet();openProgramEditor(' + given.id + ')">See their program</button>' : '<button class="btn block" style="margin-top:12px;" onclick="openAssign(' + pr.id + ')">Assign to a client</button>') +
       '<button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet();openProgramEditor(' + pr.id + ')">Open the template</button><button class="btn ghost block" style="margin-top:8px;" onclick="closeSheet()">Done</button>');
