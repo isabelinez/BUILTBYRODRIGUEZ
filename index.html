@@ -820,7 +820,7 @@ async function paintPushCard() {
   box.innerHTML = '<b>🔔 Alerts on this phone</b><div style="margin-top:4px;">' + body + '</div>';
 }
 /* ════════════════════ APPLE HEALTH (steps fill in by themselves via an iPhone Shortcut) ════════════════════ */
-const HEALTH_SHORTCUT = '';   // iCloud link to the shared "Sync my steps" Shortcut (same for every coach)
+const HEALTH_SHORTCUT = 'https://www.icloud.com/shortcuts/c08936e2077645e181c6c1f2f92972d2';   // iCloud link to the shared "Sync my steps" Shortcut (same for every coach)
 let HEALTH_LINK = null;
 async function healthLink() {
   if (HEALTH_LINK) return HEALTH_LINK;
