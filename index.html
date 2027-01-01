@@ -50,6 +50,15 @@ button { cursor: pointer; }
 
 /* ── layout ── */
 main { max-width: 640px; margin: 0 auto; padding: 18px 16px calc(96px + var(--safe-b)); }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 8px; font-size: 0.7rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--acc-text); }
+.sec-h small { font-size: 0.72rem; letter-spacing: 0.5px; text-transform: none; color: var(--grey); font-weight: 700; }
+.cardio-card.hit { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
+.cs-row { display: flex; gap: 10px; margin: 14px 0 6px; justify-content: flex-start; }
+.cs { flex: 1; max-width: 72px; aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.78rem; line-height: 1.15; border: 2px dashed var(--acc-text); color: var(--acc-text); opacity: 0.6; background: transparent; padding: 0; cursor: pointer; }
+.cs .e { font-size: 1.25rem; }
+.cs.done { background: var(--orange); color: var(--on-acc); border: 2px solid var(--orange); cursor: default; opacity: 1; }
+.cs-plan { font-size: 0.82rem; margin-top: 8px; color: var(--light); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.cs-plan.open { -webkit-line-clamp: unset; display: block; }
 .eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--acc-text); }
 h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 2.6rem; letter-spacing: 2px; line-height: 1; margin: 4px 0 14px; }
 h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: 1.5px; margin: 22px 0 10px; }
@@ -244,6 +253,9 @@ select.in.rpe { width: 112px; flex: none; min-height: 40px; padding: 6px 8px; fo
 .chip.up { color: var(--on-acc); background: var(--orange); }
 
 /* messages · to-do · view-as */
+.me-btn { font-size: 0.8rem; font-weight: 800; background: var(--orange); color: var(--on-acc); border-color: transparent; letter-spacing: 0.5px; }
+.has-pfp { color: transparent !important; border: 2px solid var(--orange) !important; }
+.me-btn.on { box-shadow: 0 0 0 3px var(--bg, #0a0a0a), 0 0 0 5px var(--orange); }
 .hdr-btn { position: relative; margin-left: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--white); font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .nb { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 0.66rem; font-weight: 800; line-height: 18px; text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--black); }
 nav.tabs button { position: relative; } nav.tabs button .nb { top: 4px; right: calc(50% - 22px); }
@@ -490,6 +502,7 @@ label.btn { cursor: pointer; }
     <div class="logo notranslate brand-logo" translate="no">BUILT BY <span>RODRIGUEZ</span></div>
     <div class="who"><div id="whoName" class="notranslate" translate="no"></div><span class="badge"><span class="dot" id="netDot"></span><span id="netText">Online</span></span></div>
     <button class="hdr-btn hidden" id="msgBtn" onclick="go('messages')" aria-label="Messages">💬<i class="nb hidden" id="msgBadge"></i></button>
+    <button class="hdr-btn me-btn hidden" id="meBtn" onclick="go('me')" aria-label="Me: progress, photos, messages, settings"></button>
   </header>
   <button class="sub-back hidden" id="subBack" onclick="go('me')">‹ Me</button>
   <main id="screen"></main>
@@ -629,9 +642,10 @@ const TOUR = {
     { sel: '#chBox .card', tab: 'home', t: '🎯 Your challenges', d: 'Set goals for today, this week, month or year. Finish one and you unlock a surprise reward.' },
     { sel: '[data-tab=program]', tab: 'home', t: '🏋️ Your program', d: 'Tap a day to start. You\'ll get a warm-up, your exercises with how-to videos, a timer and a cool-down. Tap Day Completed at the end — your coach gets notified.' },
     { sel: '[data-tab=food]', tab: 'home', t: '🍽️ Food', d: 'Snap a photo of your meal and AI fills in the calories and macros. Log every meal here, one tap from anywhere.' },
+    { sel: '[data-tab=calendar]', tab: 'home', t: '📅 Calendar', d: 'Every workout, cardio, mobility session and meal shows up here. Tap any day to see what you did.' },
     { sel: '#ciBox .card', tab: 'home', t: '👋 Daily check-in', d: 'Tell your coach how you slept and how you feel, once a day, in 20 seconds. If you skip it here, it pops up before your workout.' },
     { sel: '[data-tab=recovery]', tab: 'home', t: '😴 Recovery', d: 'Sleep, soreness, stress and mobility routines. Your check-ins show up here too.' },
-    { sel: '[data-tab=me]', tab: 'home', t: '👤 Me', d: 'Everything else lives here: 📈 Progress, 📸 Photos, 📅 Calendar, 💬 Messages and ⚙️ Settings. Your calendar is also on Home.' }
+    { sel: '#meBtn', tab: 'home', t: '👤 Your profile', d: 'Tap your initials (top right) for 📈 Progress, 📸 Photos, 🎯 Challenges, 💬 Messages and ⚙️ Settings.' }
   ],
   coach: [
     { sel: '#screen .btn.block', tab: 'clients', t: '👥 Add clients', d: 'Create a login for each client. You get a ready-to-send message with their link, email and password.' },
@@ -858,7 +872,7 @@ async function paintHomeCheckin() {   // the daily check-in lives on Home; the p
 function paintWeekStrip() {   // this week at a glance on Home + the way into the full calendar
   const box = $('weekBox'); if (!box) return;
   const t = todayStr(), dow = (new Date(t + 'T12:00:00').getDay() + 6) % 7, mon = addDays(t, -dow), L = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  const draw = done => { if (!$('weekBox')) return; box.innerHTML = '<div class="card"><div class="row" style="margin-bottom:10px;"><b class="grow">📅 This week</b><button class="btn ghost small" onclick="go(\'calendar\')">Full calendar ›</button></div><div class="row" style="justify-content:space-between;">' +
+  const draw = done => { if (!$('weekBox')) return; box.innerHTML = '<div class="card"><div class="row" style="margin-bottom:10px;"><b class="grow">📅 This week</b><button class="btn ghost small" onclick="go(\'calendar\')">Calendar ›</button></div><div class="row" style="justify-content:space-between;">' +
     L.map((l, i) => { const d = addDays(mon, i), on = done.has(d), today = d === t; return '<div style="text-align:center;flex:1;"><div class="muted" style="font-size:0.7rem;">' + l + '</div><div style="margin:4px auto 0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;' + (on ? 'background:var(--orange);color:var(--on-acc);' : today ? 'border:2px solid var(--orange);' : 'background:rgba(127,127,127,0.12);') + '">' + (on ? '✓' : +d.slice(8)) + '</div></div>'; }).join('') + '</div></div>'; };
   draw(new Set());
   sb.from('workout_logs').select('log_date').eq('client_id', (VIEW_AS || ME).id).eq('day_completed', true).gte('log_date', mon).then(r => { if (!r.error) draw(new Set((r.data || []).map(x => x.log_date))); });
@@ -1482,7 +1496,31 @@ async function copyLeadMsg(id) {
 }
 
 /* ════════════════════ PROGRESS PHOTOS (private: the client + coach only) ════════════════════ */
-const PH_BUCKET = 'progress-photos', POSES = ['Front', 'Side', 'Back', 'Other'];
+const PH_BUCKET = 'progress-photos', POSES = ['Front', 'Side', 'Back', 'Pulse check', 'Other'];   // 'Pulse check' = client + coach with the sign → becomes the profile picture
+/* Profile picture = the client's newest 'Pulse check' photo (client + coach holding the sign). Falls back to initials. */
+const PFP = {};
+const pfpOn = () => { try { return localStorage.getItem('coachos_pfp') !== '0'; } catch (e) { return true; } };
+function setPfp(on) { try { localStorage.setItem('coachos_pfp', on ? '1' : '0'); } catch (e) {} delete PFP[ME.id]; paintMeBtn(); toast(on ? 'Profile picture: latest progress photo' : 'Profile picture: your initials'); }
+async function profilePhoto(cid, fresh) {
+  if (!fresh && PFP[cid] && PFP[cid].exp > Date.now()) return PFP[cid].url;
+  const r = await sb.from('progress_photos').select('path, pose, taken_on, id').eq('client_id', cid).eq('pose', 'Pulse check').order('taken_on', { ascending: false }).order('id', { ascending: false }).limit(1);
+  if (r.error || !r.data || !r.data.length) { PFP[cid] = { url: '', exp: Date.now() + 600000 }; return ''; }
+  const pick = r.data[0];
+  const u = await sb.storage.from(PH_BUCKET).createSignedUrl(pick.path, 43200);
+  const url = (u.data && u.data.signedUrl) || ''; PFP[cid] = { url, exp: Date.now() + 40000000 }; return url;
+}
+function pfpStyle(el, url, txt) {
+  if (!el) return;
+  if (url) { el.textContent = ''; el.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center 18%'; el.classList.add('has-pfp'); }
+  else { el.style.backgroundImage = ''; el.classList.remove('has-pfp'); el.textContent = txt; }
+}
+async function paintMeBtn() {
+  const b = $('meBtn'); if (!b || !ME || ME.role !== 'client') return;
+  const txt = initials(ME.full_name || ME.email || 'Me'); pfpStyle(b, '', txt);
+  if (!pfpOn()) return;
+  try { const url = await profilePhoto(ME.id); pfpStyle($('meBtn'), url, txt); const a = document.querySelector('.hub-head .avatar.big.me-av'); if (a) pfpStyle(a, url, txt); } catch (e) {}
+}
+
 let PHOTOS = [], PH_NEW = [];
 function photosShell(isMe) {
   return isMe ? '<details class="card body-stats" id="phWrap"><summary><b class="grow">📸 My progress photos</b><span class="muted">Tap to view ›</span></summary><p class="muted" style="font-size:0.74rem;margin:6px 0 2px;">Private — only you and your coach can see these.</p><div id="pgPhotos"><div class="empty">Loading…</div></div></details>'
@@ -1508,7 +1546,7 @@ function paintPhotos() {
   const dates = [...new Set(PHOTOS.map(p => p.taken_on))];
   let cmp = '';
   if (dates.length > 1) {
-    const first = dates[dates.length - 1], last = dates[0], pose = POSES.find(po => PHOTOS.some(p => p.taken_on === first && p.pose === po) && PHOTOS.some(p => p.taken_on === last && p.pose === po));
+    const first = dates[dates.length - 1], last = dates[0], pose = POSES.filter(po => po !== 'Pulse check').find(po => PHOTOS.some(p => p.taken_on === first && p.pose === po) && PHOTOS.some(p => p.taken_on === last && p.pose === po));
     if (pose) { const a = PHOTOS.filter(p => p.taken_on === first && p.pose === pose).pop(), b = PHOTOS.find(p => p.taken_on === last && p.pose === pose);
       cmp = '<div class="ph-cmp"><div><img src="' + esc(a.url) + '" alt="' + esc(pose) + ' ' + esc(first) + '" onclick="openPhoto(' + a.id + ')"/><span>' + esc(fmtDate(first)) + '</span></div><div><img src="' + esc(b.url) + '" alt="' + esc(pose) + ' ' + esc(last) + '" onclick="openPhoto(' + b.id + ')"/><span>' + esc(fmtDate(last)) + '</span></div></div><div class="muted" style="font-size:0.7rem;text-align:center;margin-top:4px;">' + esc(pose) + ' · first vs latest</div>'; }
   }
@@ -1538,6 +1576,7 @@ function pickPhotos(input) {
   openSheet('<div class="eyebrow">📸 Add progress photos</div><h2 style="margin-top:4px;">' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '</h2>' +
     '<label class="f" for="phDate">Date taken</label><input class="in" id="phDate" type="date" value="' + todayStr() + '" max="' + todayStr() + '"/>' +
     '<div class="ph-new">' + PH_NEW.map((p, i) => '<div><img src="' + p.url + '" alt=""/><select class="in" onchange="PH_NEW[' + i + '].pose=this.value">' + POSES.map(po => '<option' + (po === p.pose ? ' selected' : '') + '>' + po + '</option>').join('') + '</select></div>').join('') + '</div>' +
+    '<p class="muted" style="font-size:0.75rem;margin-top:8px;">📸 Tip: pick <b>Pulse check</b> for the photo of you two holding the sign. It becomes their profile picture.</p>' +
     '<label class="f" for="phNote">Note (optional)</label><input class="in" id="phNote" maxlength="200" placeholder="e.g. Week 8, morning, fasted"/>' +
     '<button class="btn block" id="phSave" style="margin-top:14px;" onclick="savePhotos()">Save photos</button><div class="msg err" id="phMsg"></div>');
 }
@@ -1552,7 +1591,7 @@ async function savePhotos() {
       if (up.error) throw up.error;
       rows.push({ client_id: cid, path, taken_on: day, pose: PH_NEW[i].pose, note });
     }
-    await must(sb.from('progress_photos').insert(rows));
+    await must(sb.from('progress_photos').insert(rows)); delete PFP[rows[0].client_id]; if (ME.role === 'client') paintMeBtn();
     PH_NEW.forEach(p => URL.revokeObjectURL(p.url)); PH_NEW = [];
     closeSheet(); toast('Photos saved ✓'); loadPhotos();
   } catch (e) { $('phMsg').textContent = /bucket|not found/i.test(e.message || '') ? 'Photos need one setup step (the latest database script).' : friendlyErr(e); b.disabled = false; b.textContent = 'Try again'; }
@@ -1710,9 +1749,10 @@ if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' && ME) { M
 /* ════════════════════ TABS ════════════════════ */
 const TABS = {
   coach:  [['clients', '👥', 'Clients'], ['business', '💼', 'Business'], ['library', '📚', 'Library'], ['programs', '🗂️', 'Programs'], ['account', '⚙️', 'Account']],
-  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['food', '🍽️', 'Food'], ['recovery', '😴', 'Recovery'], ['me', '👤', 'Me']]
+  client: [['home', '🏠', 'Home'], ['program', '🏋️', 'Program'], ['food', '🍽️', 'Food'], ['calendar', '📅', 'Calendar'], ['recovery', '😴', 'Recovery']]
 };
 function buildTabs() {
+  if ($('meBtn')) { const client = ME.role === 'client'; $('meBtn').classList.toggle('hidden', !client); if (client) paintMeBtn(); }
   $('tabs').innerHTML = TABS[ME.role].map(([id, ic, label]) =>
     '<button data-tab="' + id + '" onclick="go(\'' + id + '\')"><span class="ic">' + ic + '</span>' + label + '<i class="nb hidden" id="tb-' + id + '"></i></button>').join('');
 }
@@ -1724,6 +1764,7 @@ function go(tab) {
   if ($('subBack')) { $('subBack').classList.toggle('hidden', !sub); $('subBack').textContent = '‹ ' + (parent === 'home' ? 'Home' : 'Me'); $('subBack').onclick = () => go(parent); }
   window.scrollTo(0, 0); closeSheet(); LOG_FOR = null; FOOD_FOR = null; HUB_ID = null; MSG_FOR = null; if ($('tourOv') && !(TOUR[ME && ME.role] || []).some(s => s.tab === tab)) endTour();
   if ($('tFab')) showTimerFab(false);
+  if ($('meBtn')) $('meBtn').classList.toggle('on', tab === 'me' || sub);
   (SCREENS[tab] || SCREENS.soon)(tab);
 }
 const SCREENS = {
@@ -1740,6 +1781,7 @@ const SCREENS = {
   business: renderBusiness,
   program: renderProgramTab,
   me: renderMe,
+  goals: () => { $('screen').innerHTML = '<div class="eyebrow">Me</div><h1>Challenges</h1><div id="chBox"></div>'; renderGoalsBox(); },
   soon: tab => {
     const what = { library: 'Exercise library', programs: 'Program templates', calendar: 'Your calendar', food: 'Food log' }[tab] || 'This';
     $('screen').innerHTML = '<div class="eyebrow">Coming next</div><h1>' + esc(what) + '</h1><div class="card soon"><p class="muted"><b>' + esc(what) + '</b> is being built. It\'ll show up here automatically.</p></div>';
@@ -1747,22 +1789,23 @@ const SCREENS = {
 };
 
 /* ════════════════════ CLIENT · ME (Instagram-style: everything else lives here as tiles) ════════════════════ */
-const ME_SUBS = ['progress', 'account', 'messages', 'calendar'];
-const SUB_PARENT = { calendar: 'home' };   // opened from Home; everything else in ME_SUBS belongs to Me
+const ME_SUBS = ['progress', 'account', 'messages', 'goals'];
+const SUB_PARENT = {};   // everything in ME_SUBS belongs to Me (the profile circle, top right)
 async function renderMe() {
   const nm = ME.full_name || ME.email || 'Me', who = VIEW_AS || ME;
   const tile = (ic, t, sub, fn, hot) => '<button class="hub-tile' + (hot ? ' hot' : '') + '" onclick="' + fn + '"><span class="ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small></button>';
-  $('screen').innerHTML = '<div class="hub-head"><div class="avatar big">' + esc(initials(nm)) + '</div><div class="grow notranslate" translate="no"><h1 style="margin:0;font-size:2.1rem;">' + esc(nm) + '</h1>' +
+  $('screen').innerHTML = '<div class="hub-head"><div class="avatar big me-av">' + esc(initials(nm)) + '</div><div class="grow notranslate" translate="no"><h1 style="margin:0;font-size:2.1rem;">' + esc(nm) + '</h1>' +
       '<div class="muted" style="font-size:0.8rem;">Coached by ' + esc(COACH_NAME) + '</div></div></div>' +
     '<div class="me-stats"><div><b id="msStreak">–</b><small>🔥 week streak</small></div><div><b id="msMonth">–</b><small>💪 this month</small></div><div><b id="msTotal">–</b><small>🏆 workouts</small></div></div>' +
     '<div class="hub-grid">' +
       tile('📈', 'Progress', 'Score, check-ins, charts', "go('progress')") +
       tile('📸', 'Photos', 'Your progress pics', 'openMyPhotos()') +
-      tile('📅', 'Calendar', 'Every workout, cardio & meal', "go('calendar')") +
+      tile('🎯', 'Challenges', 'Goals & rewards', "go('goals')") +
       (momOf(who) ? tile(momOf(who).stage === 'pregnant' ? '🤰' : '👶', 'My guide', momOf(who).short.replace(/^\S+ /, ''), 'openMomGuide()', true) : '') +
       (MSG_READY ? tile('💬', 'Messages', UNREAD[ME.id] ? '<b style="color:#f87171">' + UNREAD[ME.id] + ' new</b>' : 'Chat with ' + esc(COACH_NAME), "go('messages')", !!UNREAD[ME.id]) : '') +
       tile('⚙️', 'Settings', 'Alerts, Apple Health, theme', "go('account')") +
     '</div>';
+  if (pfpOn() || VIEW_AS) profilePhoto(who.id).then(u => pfpStyle(document.querySelector('.hub-head .avatar.big.me-av'), u, initials(nm))).catch(() => {});
   const r = await sb.from('workout_logs').select('log_date').eq('client_id', who.id).eq('day_completed', true).gte('log_date', addDays(todayStr(), -400));
   if (r.error || TAB !== 'me' || !$('msStreak')) return;
   const dates = [...new Set((r.data || []).map(x => x.log_date))], mon = todayStr().slice(0, 7);
@@ -1837,8 +1880,9 @@ async function openClientHub(cid) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'clients'));
   const nm = esc(hubName(c)).replace(/'/g, '&#39;');
   const tile = (ic, t, sub, fn, hot) => '<button class="hub-tile' + (hot ? ' hot' : '') + '" onclick="' + fn + '"><span class="ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small></button>';
+  setTimeout(() => profilePhoto(c.id).then(u => { if ($('hubAv')) pfpStyle($('hubAv'), u, initials(hubName(c))); }).catch(() => {}), 0);
   $('screen').innerHTML = '<button class="btn ghost small" onclick="go(\'clients\')" style="margin-bottom:10px;">← All clients</button>' +
-    '<div class="hub-head"><div class="avatar big">' + esc(initials(hubName(c))) + '</div><div class="grow notranslate" translate="no"><h1 style="margin:0;font-size:2.1rem;">' + esc(hubName(c)) + '</h1>' +
+    '<div class="hub-head"><div class="avatar big" id="hubAv">' + esc(initials(hubName(c))) + '</div><div class="grow notranslate" translate="no"><h1 style="margin:0;font-size:2.1rem;">' + esc(hubName(c)) + '</h1>' +
       '<div class="muted" style="font-size:0.8rem;word-break:break-all;">' + esc(c.email) + (c.language && c.language !== 'en' ? ' · 🌐 ' + esc(langName(c.language)) : '') + '</div></div>' +
       '<span class="chip ' + (c.active ? 'on' : 'off') + '">' + (c.active ? 'Active' : 'Off') + '</span></div>' +
     (parqFlag(c.parq) ? '<div class="card warn-card alert-card"><b>⚠️ Health check: needs doctor\'s OK</b><span class="muted">They answered YES on the PAR-Q. Tap "Health check answers" below.</span></div>' : '') +
@@ -2149,7 +2193,7 @@ function openAddCardio(ds) {
     '<form id="cardioForm"><label class="f" for="cDate">Day</label><input class="in" id="cDate" type="date" value="' + ds + '" max="' + todayStr() + '" required/>' +
     '<label class="f">Type</label><div class="pick" id="cType">' + CARDIO_TYPES.map((t, i) =>
       '<button type="button" class="pk' + (i === 0 ? ' on' : '') + '" data-v="' + t + '">' + CARDIO_IC[t] + ' ' + t[0].toUpperCase() + t.slice(1) + '</button>').join('') + '</div>' +
-    '<label class="f" for="cMin">Minutes</label><input class="in" id="cMin" type="number" inputmode="numeric" min="1" max="600" required/>' +
+    '<label class="f" for="cMin">Minutes</label><div class="pick" style="margin-bottom:8px;">' + [10, 20, 30, 45, 60].map(m => '<button type="button" class="pk" onclick="$(\'cMin\').value=' + m + ';this.parentNode.querySelectorAll(\'.pk\').forEach(b=>b.classList.toggle(\'on\',b===this))">' + m + '</button>').join('') + '</div><input class="in" id="cMin" type="number" inputmode="numeric" min="1" max="600" placeholder="or type minutes" required/>' +
     '<label class="f" for="cNotes">Notes (optional)</label><input class="in" id="cNotes" maxlength="300" placeholder="e.g. incline 8, Zone 2"/>' +
     '<button class="btn block" style="margin-top:16px;" id="cBtn">Save cardio</button><div class="msg err" id="cMsg"></div></form><div id="coachNote"></div>');
   showCoachNote('cardio_notes', '🏃 Your cardio plan');
@@ -4129,12 +4173,11 @@ const greetWord = () => { const h = new Date().getHours(); return h < 12 ? 'Good
 async function renderClientHome() {
   const first = (ME.full_name || '').split(' ')[0] || 'there';
   $('screen').innerHTML = '<div class="eyebrow">' + esc(greetWord()) + '</div><h1 style="margin-bottom:2px;">Hey ' + esc(first) + ' 👋</h1><p class="affirm">' + esc(AFFIRM[(new Date().getDate() + first.length) % AFFIRM.length]) + '</p>' +
-    momBanner(VIEW_AS || ME) + '<div id="homeAlerts"></div><div id="ciBox"></div><div id="todoBox"></div><div id="todayBox"></div><div id="pkgBox"></div><div id="chBox"></div>' +
-    '<div id="weekBox"></div><div class="quick"><button onclick="openAddCardio()">🏃 Cardio</button><button onclick="openAddMobility()">🧘 Mobility</button><button onclick="go(\'food\')">🍽️ Food</button></div>';
+    momBanner(VIEW_AS || ME) + '<div id="homeAlerts"></div><div id="ciBox"></div><div id="todoBox"></div><div id="todayBox"></div>' +
+    '<div id="weekBox"></div>';
   paintHomeCheckin(); paintWeekStrip();
   TODO_X = null; loadDaily(todayStr()).then(d => { DAILY = d; paintDaily(); paintHabits(); });
-  paintHomeAlerts(); loadTodoExtras(); paintClientPkg();
-  renderGoalsBox();
+  paintHomeAlerts(); loadTodoExtras();
   loadMyProg('home');
 }
 function renderProgramTab() {
@@ -4174,14 +4217,16 @@ function paintMyProgram() {
   const P = MYP.program, hasGuide = P.guide || P.notes || P.cardio_notes || P.nutrition_notes || P.recovery_notes;
   $('myProg').innerHTML = '<div class="row"><div class="grow"><div class="eyebrow" style="color:var(--grey)">Your program</div><h2 style="margin:2px 0 10px;">' + esc(P.name) + '</h2></div>' +
     '<button class="btn ghost small" onclick="openGuide()">📋 Guide</button></div>' +
+    '<label class="row rest-sw" style="cursor:pointer;margin:-4px 0 12px;font-size:0.85rem;"><span class="grow">⏱️ <b>Rest countdown</b> <span class="muted">after each set</span></span><input type="checkbox" style="width:22px;height:22px;" ' + (autoRest() ? 'checked' : '') + ' onchange="setAutoRest(this.checked)"/></label>' +
     (MYP.phases.length > 1 ? '<div class="phases">' + MYP.phases.map(p => '<button class="' + (p.id === MY_PHASE ? 'on' : '') + '" onclick="MY_PHASE=' + p.id + ';try{localStorage.setItem(\'coachos_phase_' + P.id + '\',' + p.id + ')}catch(e){};paintMyProgram()">' + esc(p.name || 'Phase ' + p.phase_number) + '</button>').join('') + '</div>' : '') +
     (ph && ph.notes ? '<p class="muted" style="margin-bottom:10px;">' + esc(ph.notes) + '</p>' : '') +
+    (() => { const w = days.filter(d => d.kind !== 'hiit'); return '<div class="sec-h"><span>💪 Workouts</span><small>' + w.filter(d => doneThisWeek(d.id)).length + ' of ' + w.length + ' this week</small></div>'; })() +
     days.map(d => {
       const n = MYP.exercises.filter(x => x.program_day_id === d.id && secOf(x) === 'main').length, done = doneThisWeek(d.id), up = d.id === next && !done;
       return '<button class="card li day-btn' + (done ? ' done' : '') + (up ? ' next' : '') + '" onclick="openWorkout(' + d.id + ')"><div class="row"><b class="grow">' + (d.kind === 'hiit' ? '⚡ ' : '🏋️ ') +
         (d.kind === 'hiit' ? esc(d.title || 'HIIT') : 'Day ' + d.day_number + (d.title && d.title !== 'Day ' + d.day_number ? ' · ' + esc(d.title) : '')) + '</b>' + (done ? '<span class="chip on">✓ This week</span>' : up ? '<span class="chip up">Up next</span>' : '') + '</div>' +
         '<span class="muted">' + (d.kind === 'hiit' ? 'HIIT workout' : n + ' exercises' + (d.finisher ? ' + finisher' : '')) + '</span></button>';
-    }).join('') + '<p class="muted" style="font-size:0.75rem;margin-top:8px;">✓ = completed in the last 7 days. Missed a day? Just do the next one — slide, don\'t skip.</p>' +
+    }).join('') + '<p class="muted" style="font-size:0.72rem;margin:6px 2px 0;">Missed a day? Just do the next one. Slide, don\'t skip.</p>' +
     '<div id="cardioCard"></div>';
   paintCardioCard();
 }
@@ -4191,14 +4236,18 @@ async function paintCardioCard() {
   const P = MYP.program, goal = +P.cardio_sessions || 0, mins = +P.cardio_minutes || 0, plan = String(P.cardio_notes || '').trim();
   const r = await sb.from('cardio_logs').select('log_date, minutes, type').eq('client_id', WHO()).gte('log_date', weekStart(todayStr()));
   if (!$('cardioCard')) return;
-  const rows = r.error ? [] : r.data, done = rows.length, total = rows.reduce((a, x) => a + (x.minutes || 0), 0);
-  const dots = goal ? '<div class="row" style="gap:6px;margin:8px 0 2px;">' + Array.from({ length: goal }, (_, i) => '<span style="flex:1;height:10px;border-radius:6px;background:' + (i < done ? 'var(--green)' : 'var(--line)') + ';"></span>').join('') + '</div>' : '';
-  box.innerHTML = '<div class="card" style="margin-top:14px;"><div class="row"><b class="grow" style="font-size:1.05rem;">🏃 Cardio</b>' + (goal && done >= goal ? '<span class="chip on">✓ Done this week</span>' : '') + '</div>' +
-    (goal ? '<div class="muted" style="font-size:0.85rem;margin-top:2px;">Goal: <b style="color:var(--white)">' + goal + '× a week' + (mins ? ' · ' + mins + ' min each' : '') + '</b></div>' + dots +
-      '<div class="muted" style="font-size:0.75rem;">' + Math.min(done, goal) + ' of ' + goal + ' this week · ' + total + ' min total</div>'
-      : '<div class="muted" style="font-size:0.82rem;margin-top:2px;">' + (done ? done + ' session' + (done > 1 ? 's' : '') + ' this week · ' + total + ' min' : 'Walks, bike, stairs: every bit counts.') + '</div>') +
-    (plan ? '<details style="margin-top:8px;"><summary class="muted" style="font-size:0.8rem;cursor:pointer;">📋 Your cardio plan from ' + esc(COACH_NAME) + '</summary><div class="md" style="font-size:0.85rem;margin-top:6px;">' + mdText(plan) + '</div></details>' : '') +
-    (VIEW_AS ? '' : '<button class="btn block" style="margin-top:10px;" onclick="openAddCardio()">+ Log cardio</button>') + '</div>';
+  const rows = r.error ? [] : (r.data || []).slice().sort((a, b) => a.log_date < b.log_date ? -1 : 1), done = rows.length, total = rows.reduce((a, x) => a + (x.minutes || 0), 0);
+  const hit = goal && done >= goal, slots = Math.max(goal, done) || 0, can = !VIEW_AS;
+  const circ = slots ? '<div class="cs-row">' + Array.from({ length: Math.min(slots, 7) }, (_, i) => { const x = rows[i];
+      return x ? '<div class="cs done"><span class="e">' + (CARDIO_IC[x.type] || '🏃') + '</span>' + (x.minutes || 0) + 'm</div>'
+        : '<button class="cs" ' + (can ? 'onclick="openAddCardio()"' : 'disabled') + ' aria-label="Log cardio"><span class="e">+</span>' + (mins ? mins + 'm' : '') + '</button>'; }).join('') + '</div>' : '';
+  box.innerHTML = '<div class="sec-h"><span>🏃 Cardio</span><small>' + (goal ? Math.min(done, goal) + ' of ' + goal + ' this week' : done ? done + ' this week' : 'This week') + '</small></div>' +
+    '<div class="card cardio-card' + (hit ? ' hit' : '') + '">' +
+    '<div class="row"><b class="grow" style="font-size:1.02rem;">' + (hit ? '✅ Cardio goal hit 🔥' : goal ? goal + '× a week' + (mins ? ' · ' + mins + ' min' : '') : 'Walks, bike, stairs') + '</b>' +
+      '<span class="muted" style="font-size:0.8rem;font-weight:700;">' + total + ' min</span></div>' +
+    (circ || '<div class="muted" style="font-size:0.82rem;margin-top:6px;">Every bit counts. Log any walk, ride or run.</div>') +
+    (plan ? '<div class="cs-plan" onclick="this.classList.toggle(\'open\')">📋 ' + esc(plan.replace(/\s+/g, ' ')) + '</div>' : '') +
+    (can ? '<button class="btn block" style="margin-top:12px;" onclick="openAddCardio()">+ Log cardio</button>' : '') + '</div>';
 }
 /* ── body stats: private, never pushed in anyone's face. Only wins get shown, as a celebration. ── */
 const BODY_GOALS = [['lose', 'Lose fat'], ['build', 'Build muscle'], ['maintain', 'Maintain'], ['scale', 'Not about the scale']];
@@ -4360,7 +4409,7 @@ async function saveSets(pexId) {
     }
     WK.sets = WK.sets.filter(s => s.program_exercise_id !== pexId).concat(rows.map(r => Object.assign({ program_exercise_id: pexId }, r)));
     b.textContent = 'Saved ✓ — update';
-    const rest = x.rest_seconds; if (rest && rows.length) startRest(rest);
+    const rest = x.rest_seconds; if (rest && rows.length && autoRest()) startRest(rest);
     checkPR(name, rows, log.id);
   } catch (e) { b.textContent = 'Couldn\'t save — tap to retry'; toast(friendlyErr(e)); }
   b.disabled = false;
@@ -4427,6 +4476,7 @@ function timerPanel() {
     '<button id="tFab" class="t-fab" onclick="toggleTimer()">⏱ Timer</button>' +
     '<div id="tPanel" class="t-panel hidden"><div class="row"><b class="grow t-h">Rest</b><button class="xbtn" onclick="toggleTimer(false)" aria-label="Close timer">✕</button></div>' +
     '<div class="t-big" id="rCount">0:00</div><div class="muted t-sub" id="rSub">Pick a rest time.</div>' +
+    '<label class="row" style="cursor:pointer;font-size:0.75rem;margin-top:6px;"><span class="grow">Auto countdown after each set</span><input type="checkbox" style="width:20px;height:20px;" ' + (autoRest() ? 'checked' : '') + ' onchange="setAutoRest(this.checked)"/></label>' +
     '<div class="t-pre">' + [30, 45, 60, 90, 120].map(s => '<button onclick="startRest(' + s + ')">' + (s < 120 ? s + 's' : '2m') + '</button>').join('') + '</div>' +
     '<button class="btn danger small block" onclick="stopRest()">Stop rest</button>' +
     '<div class="t-div"></div><b class="t-h" id="sTitle">Set · tempo</b><div class="muted t-sub" id="sMeta">Tap ⏱ Timer on an exercise.</div>' +
@@ -4441,6 +4491,8 @@ function toggleTimer(open) { const p = timerPanel(); open = open ?? p.classList.
 function showTimerFab(show) { timerPanel(); $('tFab').classList.toggle('hidden', !show); if (!show) { $('tPanel').classList.add('hidden'); } }
 
 let REST = null;
+const autoRest = () => { try { return localStorage.getItem('coachos_autorest') !== '0'; } catch (e) { return true; } };
+function setAutoRest(on) { try { localStorage.setItem('coachos_autorest', on ? '1' : '0'); } catch (e) {} toast(on ? 'Rest countdown on ⏱️' : 'Rest countdown off'); }
 function startRest(sec) {
   audioUnlock(); startWorkoutMode(); timerPanel(); clearInterval(REST && REST.iv);
   const t0 = Date.now(), end = t0 + sec * 1000, ticks = [3, 2, 1].filter(s => sec > s).map(s => ({ at: end - s * 1000 }));
@@ -4508,7 +4560,7 @@ function startSet() {
     }
     let cur = null; while (T.q.length && T.q[0].t <= clk()) cur = T.q.shift();
     if (cur) {
-      if (cur.fin) { stopSet(true); $('sCount').textContent = SET_REPS + '/' + SET_REPS; $('sSub').textContent = 'Set done — log it.'; buzz([120, 80, 120]); if (SET_X.rest_seconds) startRest(SET_X.rest_seconds); return; }
+      if (cur.fin) { stopSet(true); $('sCount').textContent = SET_REPS + '/' + SET_REPS; $('sSub').textContent = 'Set done — log it.'; buzz([120, 80, 120]); if (SET_X.rest_seconds && autoRest()) startRest(SET_X.rest_seconds); return; }
       $('sCount').textContent = cur.b; $('sSub').textContent = cur.a + (cur.rep ? ' · rep ' + cur.rep + ' of ' + T.target : '');
     }
     if (Date.now() - T.started > 900000) stopSet();
