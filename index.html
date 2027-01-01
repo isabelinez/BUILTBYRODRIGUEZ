@@ -871,7 +871,7 @@ async function paintHomeCheckin() {   // the daily check-in lives on Home; the p
   if (!$('ciBox') || TAB !== 'home') return;
   if (r.error) { box.innerHTML = ''; return; }
   const x = r.data;
-  if (!x) { box.innerHTML = '<div class="ci-hero"><div class="ci-t">How are you feeling today?</div><div class="ci-s">Tap one. 20 seconds for ' + esc(COACH_NAME) + '</div><div class="ci-e">' +
+  if (!x) { box.innerHTML = '<div class="ci-hero" style="cursor:pointer;" onclick="if (!event.target.closest(\'button\')) preCheck()"><div class="ci-t">How are you feeling today?</div><div class="ci-s">Tap one. 20 seconds for ' + esc(COACH_NAME) + '</div><div class="ci-e">' +
       [[1, '😩'], [2, '😕'], [3, '🙂'], [4, '😃'], [5, '🔥']].map(([v, e]) => '<button type="button" onclick="ciQuick(' + v + ')" aria-label="Energy ' + v + ' of 5">' + e + '</button>').join('') + '</div></div>'; return; }
   try { localStorage.setItem('coachos_precheck_' + ME.id, ds); } catch (e) {}
   const E = ['', '😩', '😕', '🙂', '😃', '🔥'], S = ['', '😌', '🙂', '😐', '😣', '🤯'], bits = [];
@@ -1633,12 +1633,12 @@ function todoItems() {
     if (X.workedOut) out.push({ ic: '🏋️', t: 'Today\'s workout', sub: 'Done — nice work', done: true });
     else if (nx) out.push({ ic: '🏋️', t: 'Day ' + nx.day_number + (nx.title && nx.title !== 'Day ' + nx.day_number ? ' · ' + nx.title : ''), sub: 'Up next in your program', done: false, fn: 'openWorkout(' + nx.id + ')' });
   }
-  out.push({ ic: '💧', t: 'Drink ' + wg + ' oz of water', sub: (DAILY.water_oz || 0) + ' / ' + wg + ' oz', done: wg > 0 && (DAILY.water_oz || 0) >= wg, fn: "document.getElementById('todayBox').scrollIntoView({behavior:'smooth',block:'center'})" });
-  out.push({ ic: '👟', t: 'Hit ' + sg.toLocaleString() + ' steps', sub: DAILY.steps != null ? (+DAILY.steps).toLocaleString() + ' logged' : 'Log them before bed', done: sg > 0 && (DAILY.steps || 0) >= sg, fn: "document.getElementById('stepsIn').focus()" });
+  // (shown in its own card on Home, not repeated in the to-do list)
+  // (shown in its own card on Home, not repeated in the to-do list)
   out.push({ ic: '🍽️', t: 'Log your meals', sub: X.meals ? X.meals + ' meal' + (X.meals > 1 ? 's' : '') + ' logged' : 'Snap a photo — AI does the rest', done: X.meals >= 3, fn: "go('food')" });
   const hab = (MYP && MYP.program && Array.isArray(MYP.program.habits)) ? MYP.program.habits.filter(Boolean) : [];
   if (hab.length && hasCol(DAILY, 'habits') || hab.length && !DAILY.id) hab.forEach((h, i) => { const on = !!(DAILY.habits || {})[h]; out.push({ ic: '✅', t: h, sub: 'Daily habit', done: on, fn: 'toggleHabit(' + i + ',' + !on + ')' }); });
-  if (X.recOk) out.push({ ic: '😴', t: 'How did you sleep?', sub: 'Quick recovery check — 20 seconds', done: X.recovery, fn: "go('recovery')" });
+  // (shown in its own card on Home, not repeated in the to-do list)
   if (X.ciOk && X.ciDue) out.push({ ic: '📏', t: X.firstCi ? 'Set your starting point' : ciName(ME) + ' check-in', sub: X.firstCi ? 'How you feel + measurements — 2 minutes, totally private' : 'Due now — 2 minutes', done: false, fn: "go('progress')" });
   return out;
 }
